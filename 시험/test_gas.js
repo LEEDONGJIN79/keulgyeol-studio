@@ -1,8 +1,8 @@
 // node 시험/test_gas.js : 저장부 시험 (가상 학생)
 const assert = require('assert'), { world } = require('./mock_gas.js');
-const w = world(), T = w.token, A = 'a1', K = '1-3-1|김하늘';
+const w = world(), T = w.token, A = 'a1', K = '1-3-1|남가상';
 const ok = (f, ...a) => { const r = w.call(f, ...a); assert(r && !r.error, f + ': ' + JSON.stringify(r)); return r; };
-const me = { aid: A, grade: '1', classNum: '3', number: '1', name: '김하늘', password: '1234' };
+const me = { aid: A, grade: '1', classNum: '3', number: '1', name: '남가상', password: '1234' };
 let s = ok('studentLoginOrRegister', me).sessionToken;
 const save = (answers, more) => w.call('saveStudentWriting', Object.assign({ sessionToken: s, started: true, answers, newEvents: [], updateDoc: false }, more));
 const v1 = ['도서관이 조용하기만 해서 아쉽다.', '이야기하는 자리가 생긴다.'], v2 = ['도서관이 조용하기만 해서 아쉽다. 설문에서 열 명 중 일곱이 그렇게 답했다.', '이야기하는 자리가 생긴다.'];
@@ -16,8 +16,8 @@ const at = ok('submitWork', s).submittedAt; assert.equal(ok('getTeacherDashboard
 // 인증 없는 요청은 막는다
 for (const f of ['getFeedbackSettings', 'saveFeedbackSettings', 'getFeedbackDetail', 'saveFeedbackItem', 'returnFeedback', 'setRevisionOpen', 'getClassReport', 'writeScoreSheet', 'getWritingTrace']) assert(w.call(f, s, A, K).authExpired, f);
 assert(w.call('getMyFeedback', T).error); assert(w.call('submitRevision', 'x.y').error);
-ok('saveFeedbackSettings', T, A, { modes: ['glow', 'score', '없는것'], strength: 9, criteria: [{ name: '논리', max: 5 }, { name: '' }] }, '세명고');
-let st = ok('getFeedbackSettings', T, A); assert.deepEqual(st.settings.modes, ['glow', 'score']); assert.equal(st.settings.strength, 2); assert.equal(st.settings.criteria.length, 1); assert.equal(st.hide, '세명고');
+ok('saveFeedbackSettings', T, A, { modes: ['glow', 'score', '없는것'], strength: 9, criteria: [{ name: '논리', max: 5 }, { name: '' }] }, '가나고');
+let st = ok('getFeedbackSettings', T, A); assert.deepEqual(st.settings.modes, ['glow', 'score']); assert.equal(st.settings.strength, 2); assert.equal(st.settings.criteria.length, 1); assert.equal(st.hide, '가나고');
 const fb = n => ({ summary: '총평 ' + n, teacher_note: '교사만', strengths: [{ quote: '도서관', comment: '좋아요' }, { quote: '없는 구절', comment: '확인', ok: false }], scores: [{ name: '논리', max: 5, score: n, quote: '', comment: '까닭' }] });
 ok('saveFeedbackItem', T, A, K, fb(3), { ai: 'x', modes: ['glow', 'score'], strength: 3, basis: 'h' });
 assert.equal(ok('getMyFeedback', s).bundle, null, '초안은 학생에게 보이지 않는다');

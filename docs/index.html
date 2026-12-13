@@ -555,12 +555,14 @@ html[lang=de] h2{hyphens:auto}html[lang=de] .top nav a{padding:10px 8px;font-siz
 <footer id="foot">
   <div class="wrap end"><p class="say">학생이 글을 쓴 시간까지 함께 읽어 주세요</p><a class="btn" href="#install">설치하기</a></div>
   <svg class="sky" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg>
-  <div class="sig"><div class="wrap"><span class="brand" translate="no"><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="186" style="fill:var(--accent)"/><g transform="translate(248 248) scale(22)" fill="none" stroke="#fffdf9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></g></svg><span>글결 스튜디오 v2</span></span><p>세명고 이동진 제작</p><p><span>문의</span><a href="mailto:gappaywam@hanmail.net" translate="no">gappaywam@hanmail.net</a></p></div></div>
+  <div class="sig"><div class="wrap"><span class="brand" translate="no"><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="186" style="fill:var(--accent)"/><g transform="translate(248 248) scale(22)" fill="none" stroke="#fffdf9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></g></svg><span>글결 스튜디오 v2</span></span><p>세명고 이동진 제작</p><p><span>문의</span><a href="mailto:gappaywam@hanmail.net" target="_top" translate="no">gappaywam@hanmail.net</a></p></div></div>
 </footer>
 
 <script>
 /* 공개할 때 여기에 주소만 넣으면 단추가 살아납니다. 비어 있으면 "준비 중"으로 보입니다. */
-var LINKS = { mac: '', win: '', linux: '' };
+var LINKS = { mac: 'https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-mac.pkg', win: 'https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-windows.zip', linux: 'https://drive.google.com/uc?export=download&id=16HBL2598I_q64dUvR_5N3UEtwU57UuBD' };
+/* 앱스크립트에서는 주소의 ?lang= 값을 Code.gs 가 여기에 넣어 준다 */
+var ASKED = '/*주소 언어*/';
 
 (function () {
 'use strict';
@@ -953,10 +955,16 @@ requestAnimationFrame(function loop(now) {
 })();
 }
 
+/* 페이지 안 이동: 앱스크립트처럼 틀 안에서 열려도 움직이게 직접 옮긴다 */
+document.addEventListener('click', function (e) {
+  var a = e.target.closest && e.target.closest('a[href^="#"]'), to = a && document.getElementById(a.getAttribute('href').slice(1));
+  if (to) { e.preventDefault(); to.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' }); }
+});
+
 /* ══ 언어 고르기 ══ */
 (function () {
   var s = $('#lang'), k = '';
-  try { k = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ggIntroLang') || ''; } catch (e) {}
+  try { k = new URLSearchParams(location.search).get('lang') || (LANGS.indexOf(ASKED) < 0 ? '' : ASKED) || localStorage.getItem('ggIntroLang') || ''; } catch (e) {}
   if (LANGS.indexOf(k) < 0) k = (navigator.language || 'ko').slice(0, 2).toLowerCase();
   if (LANGS.indexOf(k) < 0) k = 'en';
   LANG = s.value = k; boot();

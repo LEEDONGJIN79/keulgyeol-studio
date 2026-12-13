@@ -27,7 +27,7 @@ python3 -B 시험/test_helper.py
 
 둘 다 "통과"가 나오는지 확인하고 Pull Request를 보내 주세요. 번역 파일을 고쳤다면 `python3 -I 언어/검사.py en` 처럼 언어 이름을 붙여 검사하고, `python3 -I 언어/넣기.py` 로 앱에 넣습니다. 큰 변경은 먼저 이슈로 이야기해 주세요.
 
-사용 조건(라이선스)은 아직 정해지지 않았습니다. 정해지기 전에 보낸 기여를 어떤 조건으로 받을지는 그때 다시 여쭙겠습니다.
+사용 조건은 [MIT 라이선스](LICENSE)입니다. 보내 주신 기여도 같은 조건으로 받습니다.
 
 ## English
 
@@ -56,4 +56,4 @@ python3 -B 시험/test_helper.py
 
 Check that both print "통과" (pass), then open a Pull Request. For translation changes, check with a language code, for example `python3 -I 언어/검사.py en`, then run `python3 -I 언어/넣기.py`. For large changes, please open an issue first.
 
-No license has been chosen yet. Contributions sent before one is chosen will be confirmed with you again at that time.
+The project uses the [MIT License](LICENSE). Contributions are accepted under the same terms.

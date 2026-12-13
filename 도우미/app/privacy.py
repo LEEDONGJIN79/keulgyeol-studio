@@ -54,7 +54,7 @@ def nfc(s):
 
 
 def _spaced(word):
-    """'김하늘'이 '김 하늘'로 적혀 있어도 찾는다."""
+    """'남가상'이 '남 가상'로 적혀 있어도 찾는다."""
     return r"\s?".join(re.escape(c) for c in word)
 
 
@@ -125,7 +125,7 @@ class Masker:
 
         def looks_like_name(v):
             return v not in NOT_NAMES and v[0] in SURNAMES
-        # 명단에 없는 사람: '박민수 선생님', '친구 이서준'
+        # 명단에 없는 사람: '박민수 선생님', '친구 이보기'
         t = self._sub(re.compile(r"(?<![가-힣])([가-힣]{3})(?=\s?%s(?![가-힣]{2}))" % ROLE), "사람", t, 1, looks_like_name)
         t = self._sub(re.compile(r"%s(?:인|이었던|였던)?\s([가-힣]{3})(?=(?:이가|이는|이랑|이와|이에게|이의|이를|이도|이나|이하고|이한테|이|가|는|은|와|과|랑|의|를|을|에게|한테|하고|께서|께|부터|까지|처럼|나|도|만)?(?![가-힣]))" % RELATION), "사람", t, 1, looks_like_name)
         return t

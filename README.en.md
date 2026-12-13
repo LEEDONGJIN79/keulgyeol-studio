@@ -5,7 +5,7 @@
 **A classroom writing tool that lets the teacher read the writing process, not only the result.**
 For essay and short-answer lessons: it records how each student writes, and drafts feedback and scores with AI according to the criteria the teacher sets.
 
-Made by Lee Dong-jin, Semyung High School (세명고 이동진 제작)
+Made by Lee Dongjin, Semyeong High School (세명고 이동진 제작)
 
 ![Minute-by-minute bars grow as a student writes; the teacher replays the process and picks the AI they subscribe to, names are masked, the teacher edits the AI draft, and the text before and after revision is shown side by side](docs/demo.en.gif)
 
@@ -26,13 +26,15 @@ All students and texts shown are fictional. The screens are shown in Korean.
 
 ## Download
 
-**[Get the latest installer (Releases)](https://github.com/OWNER/REPO/releases/latest)**
+Website: https://leedongjin79.github.io/keulgyeol-studio/?lang=en
+
+**[Get the latest installer (Releases)](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest)**
 
 | Your computer | File |
 |---|---|
-| Mac (macOS 12 or later) | `글결 스튜디오 v2 (맥).pkg` |
-| Windows | `글결 스튜디오 v2 (윈도우).zip` |
-| Linux | `글결 스튜디오 v2 (리눅스).tar.gz` |
+| Mac (macOS 12 or later) | `KeulgyeolStudio-v2-mac.pkg` |
+| Windows | `KeulgyeolStudio-v2-windows.zip` |
+| Linux | `KeulgyeolStudio-v2-linux.tar.gz` |
 
 Please read [Status](#현재-상태--status) below before downloading.
 
@@ -92,7 +94,7 @@ Mac: move Keulgyeol Studio v2 (글결 스튜디오 v2) from Applications to the 
 
 ## Reporting problems
 
-Please open an [Issue](https://github.com/OWNER/REPO/issues). Say which computer you use (Mac, Windows, Linux), what you clicked, and what appeared.
+Please open an [Issue](https://github.com/LEEDONGJIN79/keulgyeol-studio/issues). Say which computer you use (Mac, Windows, Linux), what you clicked, and what appeared.
 
 **Do not post screens or files that show student names, student writing, or rosters.** Cover them in screenshots. Do not post your Google deployment address (`https://script.google.com/macros/s/.../exec`) or your password either.
 
@@ -117,7 +119,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Terms of use
 
-Not decided yet. They will be written here once chosen. Until then, please ask before redistributing.
+[MIT License](LICENSE). Anyone may use, change and share it as long as the copyright notice is kept.
 
 ---
 

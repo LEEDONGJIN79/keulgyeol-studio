@@ -26,13 +26,15 @@
 
 ## 내려받기
 
-**[최신 설치 파일 받기 (Releases)](https://github.com/OWNER/REPO/releases/latest)**
+소개 페이지: https://leedongjin79.github.io/keulgyeol-studio/
+
+**[최신 설치 파일 받기 (Releases)](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest)**
 
 | 쓰는 컴퓨터 | 받을 파일 |
 |---|---|
-| 맥 (macOS 12 이상) | `글결 스튜디오 v2 (맥).pkg` |
-| 윈도우 | `글결 스튜디오 v2 (윈도우).zip` |
-| 리눅스 | `글결 스튜디오 v2 (리눅스).tar.gz` |
+| 맥 (macOS 12 이상) | `KeulgyeolStudio-v2-mac.pkg` |
+| 윈도우 | `KeulgyeolStudio-v2-windows.zip` |
+| 리눅스 | `KeulgyeolStudio-v2-linux.tar.gz` |
 
 내려받기 전에 아래 [현재 상태](#현재-상태--status)를 꼭 읽어 주세요.
 
@@ -92,7 +94,7 @@ AI 피드백과 채점을 쓰려면 선생님 본인의 AI 구독(Claude, ChatGP
 
 ## 문제를 알리려면
 
-[Issues](https://github.com/OWNER/REPO/issues)에 글을 남겨 주세요. 어떤 컴퓨터(맥·윈도우·리눅스)인지, 무엇을 눌렀을 때 어떤 화면이 나왔는지 적어 주시면 됩니다.
+[Issues](https://github.com/LEEDONGJIN79/keulgyeol-studio/issues)에 글을 남겨 주세요. 어떤 컴퓨터(맥·윈도우·리눅스)인지, 무엇을 눌렀을 때 어떤 화면이 나왔는지 적어 주시면 됩니다.
 
 **학생 이름, 학생 글, 명단이 보이는 화면이나 파일은 올리지 말아 주세요.** 화면을 찍을 때는 가려 주세요. 구글 배포 주소(`https://script.google.com/macros/s/.../exec`)와 비밀번호도 올리지 마세요.
 
@@ -115,7 +117,7 @@ python3 -B 시험/test_helper.py
 
 ## 사용 조건
 
-아직 정하지 않았습니다. 정해지면 이 자리에 적겠습니다. 그 전에는 다시 배포하기 전에 먼저 물어봐 주세요.
+[MIT 라이선스](LICENSE)입니다. 저작권 표시를 남기면 누구나 쓰고, 고치고, 나눌 수 있습니다.
 
 함께 쓰는 다른 분들의 결과물은 [THIRD_PARTY.md](THIRD_PARTY.md)에 적었습니다.
 
