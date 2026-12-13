@@ -1,58 +1,102 @@
-# Keulgyeol Studio v2
+<p align="center"><a href="https://leedongjin79.github.io/keulgyeol-studio/?lang=en"><img src="docs/img/banner.en.png" alt="Keulgyeol Studio v2. Read the writing as it happens" width="100%"></a></p>
 
-[한국어](README.md)
+<p align="center">
+  <a href="https://leedongjin79.github.io/keulgyeol-studio/?lang=en"><b>See the website</b></a> &nbsp;|&nbsp;
+  <a href="#download"><b>Download for free</b></a> &nbsp;|&nbsp;
+  <a href="README.md">한국어</a>
+</p>
 
-**A classroom writing tool that lets the teacher read the writing process, not only the result.**
-For essay and short-answer lessons: it records how each student writes, and drafts feedback and scores with AI according to the criteria the teacher sets.
+A finished essay shows only the result. You cannot see how often the first sentence was deleted, where the student stopped to think, or which paragraph suddenly arrived in one piece.
 
-Made by Lee Dongjin, Semyeong High School (세명고 이동진 제작)
+**Keulgyeol Studio keeps that time.** It records how much a student writes each minute, and lets the teacher play the writing back like a video. An AI then drafts feedback by the teacher's own criteria, and the teacher reads it, edits it and returns it.
 
 ![Minute-by-minute bars grow as a student writes; the teacher replays the process and picks the AI they subscribe to, names are masked, the teacher edits the AI draft, and the text before and after revision is shown side by side](docs/demo.en.gif)
 
-All students and texts shown are fictional. The screens are shown in Korean.
+## If this sounds familiar
 
-> **AI feedback and scoring are for reference only. The teacher must read and check each student's writing before using them.**
+- You stopped halfway through an essay and wondered, **“Did this student really write it?”**
+- You want to write a comment for all thirty students, but **there is not enough time**
+- You would like help from an AI, but worry about **student names and writing leaving the classroom**
+- You gave feedback and never found out **what the student changed**
 
----
+A Korean language teacher built this to solve these four problems.
 
-## Three promises
+## What it does
 
-1. **The writing process is visible.**
-   The amount written each minute builds up as bars. Text pasted from outside and moments when the student leaves the window are recorded, and the whole writing session can be replayed from the start.
-2. **Student information never goes to the AI.**
-   Student writing is stored only in the teacher's own Google Drive. Names and student numbers are masked before any text is sent to an AI.
-3. **Free, and installed by the teacher alone.**
-   There is no charge. It installs for the teacher's own account, with no IT staff and no administrator rights.
+### 1. See the whole class writing at a glance
+
+Each student has a small graph, and one bar is one minute of writing. Text pasted from outside leaves a red bar, and leaving the window leaves a dashed box. Texts to check first are marked “Needs review” or “Suspected copy-paste”.
+
+<!--사진 dashboard-->
+
+### 2. Play the writing process back
+
+Deleted sentences, rewritten passages and pauses replay at 2×, 8× or 30×. The graph is not a verdict. It is a reason to ask: “What were you thinking about here?”
+
+<!--사진 replay-->
+
+### 3. Students just open a link
+
+They install nothing and need no Google account. They follow a link or QR code, enter their number and name, and write. With the full-screen lock on, the text locks the moment they leave the window.
+
+<!--사진 student-->
+
+### 4. Feedback follows the method you choose
+
+Combine any of the ten methods below, at one of three depths. Upload your own rubric as an Excel, Hangul or Word file and the feedback follows it.
+
+| | |
+|---|---|
+| **Strengths and next steps** | **Logic and evidence check** |
+| **Feedback by scoring criterion** | **Structure check** |
+| **What to do next** | **Sentences and spelling** |
+| **Comments by sentence** | **Reader's response** |
+| **Questions that open up thinking** | **Essay scoring** |
+
+The AI does not rewrite the text for the student. It is told to explain what to improve and why, and not to judge who wrote the text or guess at the student's character. Every instruction sent to the AI is public in [prompting.py](도우미/app/prompting.py) (in Korean).
+
+<!--사진 options-->
+
+### 5. Edit the draft, then return it
+
+What the AI writes is a draft. You change, delete and add anything, scores included. Students see nothing until you return it.
+
+<!--사진 review-->
+
+> **AI feedback and scores are for reference only. Teachers must read each student's writing themselves and check the result before using it.**
+
+### 6. Compare before and after
+
+Removed words are red and new words are green. Students can see how their own writing improved in the same way.
+
+<!--사진 compare-->
+
+## Student names do not go to the AI
+
+Writing is stored only in the teacher's own Google Drive. There is no server run by the author, so the author cannot see it either. Names and numbers on the class list are replaced with marks before sending, and if even one remains, nothing is sent. You see the exact text first.
+
+<!--사진 mask-->
+
+## Use the AI you already subscribe to
+
+Sign in with your own Claude, ChatGPT or Gemini (Google Antigravity) account. Keulgyeol charges nothing. Without an AI subscription, assignments, writing records, replay and feedback you write yourself all still work.
+
+<!--사진 ai-->
 
 ## Download
 
-Website: https://leedongjin79.github.io/keulgyeol-studio/?lang=en
+| Mac | Windows | Linux |
+|:---:|:---:|:---:|
+| [**Get for Mac**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-mac.pkg) | [**Get for Windows**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-windows.zip) | [**Get for Linux**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-linux.tar.gz) |
+| macOS 12 or later | Windows 10, 11 (preview) | Python 3.8 or later (preview) |
 
-**[Get the latest installer (Releases)](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest)**
+1. **Install.** Mac: open the `.pkg`. Windows: extract the zip and double-click [설치하기] (Install). Linux: extract it and run `bash install.sh`.
+2. **Follow the first-setup page.** You make a copy in your own Google Drive and deploy it, once. Choose your language at the top right.
+3. **Open the dashboard.** From then on, just click the icon.
 
-| Your computer | File |
-|---|---|
-| Mac (macOS 12 or later) | `KeulgyeolStudio-v2-mac.pkg` |
-| Windows | `KeulgyeolStudio-v2-windows.zip` |
-| Linux | `KeulgyeolStudio-v2-linux.tar.gz` |
+You do not need IT staff or administrator rights. The screens are available in Korean, English, Japanese, German and Chinese. The pictures on this page show the Korean version.
 
-Please read [Status](#현재-상태--status) below before downloading.
-
-## Install in three steps
-
-1. **Run the installer.**
-   - Mac: open the `.pkg` file. If macOS warns about an "unidentified developer", see the [FAQ](#faq).
-   - Windows: extract the zip first, then double-click [설치하기] (Install) in the extracted folder. If "Windows protected your PC" appears, click [More info] > [Run anyway].
-   - Linux: extract the archive and run `bash install.sh` in the extracted folder. (Python 3.8 or later is required.)
-2. **Follow the first-setup page that opens in your browser.** You do this once. Choose your language at the top right.
-   Make a copy in your Google Drive → deploy from the copy → paste the address.
-3. **Open the dashboard.** From then on, just click the Keulgyeol Studio v2 icon.
-
-AI feedback and scoring need the teacher's own AI subscription (one of Claude, ChatGPT, or Google Antigravity). Without AI, writing assignments, process recording, and Drive organisation still work.
-
-## 현재 상태 / Status
-
-Stated plainly:
+### Before you download
 
 - **The Windows and Linux builds have never been run on a real machine.** They were only built on a Mac. Installation or launch may fail. Reports from people who try them are very welcome.
 - **The Mac installer is not notarized by Apple.** macOS therefore shows an "unidentified developer" warning.
@@ -60,7 +104,63 @@ Stated plainly:
 - On Linux, reading text from photos (OCR) and PDFs is not supported.
 - This is a one-person project. Replies may be slow.
 
-## Privacy
+## A star helps
+
+If you think this could be useful in a classroom, press **☆ Star** at the top right. Stars make it easier for other teachers to find. Tell us how it went, or what you wish it did, in [Issues](https://github.com/LEEDONGJIN79/keulgyeol-studio/issues). One line is enough.
+
+## FAQ
+
+<details>
+<summary><b>Is it really free?</b></summary>
+
+Yes. Keulgyeol Studio charges nothing. The AI features need an AI subscription that the teacher has signed up for separately; that cost is paid to the AI company.
+
+</details>
+
+<details>
+<summary><b>macOS says it cannot be opened because the developer is unidentified.</b></summary>
+
+The installer is not notarized. Go to [System Settings] > [Privacy & Security] and click [Open Anyway] near the bottom. If you are not comfortable with that, do not install it.
+
+</details>
+
+<details>
+<summary><b>During setup Google says "Google hasn't verified this app".</b></summary>
+
+This appears because the copy made in your own Drive has not gone through Google's review. The developer address shown on that screen is your own account, the one that made the copy. Follow the instructions on the first-setup page.
+
+</details>
+
+<details>
+<summary><b>I cannot choose [Anyone] for access.</b></summary>
+
+Your school's Google account blocks it. Try a personal Google account.
+
+</details>
+
+<details>
+<summary><b>Do students need to install anything?</b></summary>
+
+No. Students write in the browser, using the link or QR code the teacher gives them.
+
+</details>
+
+<details>
+<summary><b>Can I use the AI's scores as they are?</b></summary>
+
+No. AI feedback and scoring are reference drafts only. The teacher must read, check, and correct them before use.
+
+</details>
+
+<details>
+<summary><b>How do I uninstall?</b></summary>
+
+Mac: move Keulgyeol Studio v2 (글결 스튜디오 v2) from Applications to the Trash. Windows: double-click [지우기] (Uninstall) in the extracted folder. Linux: run `bash ~/.local/share/keulgyeol-studio/uninstall.sh`. Student writing saved in Google Drive is not deleted.
+
+</details>
+
+<details>
+<summary><b>How exactly is personal data handled?</b></summary>
 
 - Student writing, rosters, and scores are stored only in **the teacher's Google Drive**. Nothing is collected on anyone else's server, including the author's.
 - The small helper program installed on the computer listens **only on this computer (127.0.0.1)**. It cannot be reached from outside.
@@ -69,28 +169,7 @@ Stated plainly:
 - Automatic masking is not perfect. If a student writes identifying details inside the text itself (a nickname, a home address, family circumstances), those may remain. Please read sensitive writing yourself before sending it to an AI.
 - Fonts and the QR-code library are loaded from outside addresses (Google Fonts, jsDelivr). No student writing is sent to them, but connection records such as IP addresses may be kept by those services.
 
-## FAQ
-
-**Is it really free?**
-Yes. Keulgyeol Studio charges nothing. The AI features need an AI subscription that the teacher has signed up for separately; that cost is paid to the AI company.
-
-**macOS says it cannot be opened because the developer is unidentified.**
-The installer is not notarized. Go to [System Settings] > [Privacy & Security] and click [Open Anyway] near the bottom. If you are not comfortable with that, do not install it.
-
-**During setup Google says "Google hasn't verified this app".**
-This appears because the copy made in your own Drive has not gone through Google's review. The developer address shown on that screen is your own account, the one that made the copy. Follow the instructions on the first-setup page.
-
-**I cannot choose [Anyone] for access.**
-Your school's Google account blocks it. Try a personal Google account.
-
-**Do students need to install anything?**
-No. Students write in the browser, using the link or QR code the teacher gives them.
-
-**Can I use the AI's scores as they are?**
-No. AI feedback and scoring are reference drafts only. The teacher must read, check, and correct them before use.
-
-**How do I uninstall?**
-Mac: move Keulgyeol Studio v2 (글결 스튜디오 v2) from Applications to the Trash. Windows: double-click [지우기] (Uninstall) in the extracted folder. Linux: run `bash ~/.local/share/keulgyeol-studio/uninstall.sh`. Student writing saved in Google Drive is not deleted.
+</details>
 
 ## Reporting problems
 
@@ -119,8 +198,9 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Terms of use
 
-[MIT License](LICENSE). Anyone may use, change and share it as long as the copyright notice is kept.
+[MIT License](LICENSE). Anyone may use, change and share it as long as the copyright notice is kept. Third-party work is listed in [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ---
 
-Keulgyeol Studio v2 · 세명고 이동진 제작
+Made by Lee Dongjin, Semyeong High School. Contact [gappaywam@hanmail.net](mailto:gappaywam@hanmail.net)<br>
+The students and texts shown are made up.
