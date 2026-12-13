@@ -1,0 +1,217 @@
+<style>
+  /* 학생 화면과 교사 화면이 함께 쓰는 피드백·비교·출력 모양 */
+  .gk-fb h4 { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: var(--accent); }
+  .gk-fb p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+  .gk-fb > p:first-child { font-size: 15px; }
+  .gk-note { padding: 11px 0; border-top: 1px solid var(--line); }
+  .gk-note:first-of-type { border-top: 0; padding-top: 0; }
+  .gk-quote { font-family: var(--gk-serif); color: var(--ink-secondary, #5e5448); font-size: 14px; line-height: 1.7; margin: 0 0 4px; }
+  .gk-quote::before { content: '“'; } .gk-quote::after { content: '”'; }
+  .gk-score { width: 100%; border-collapse: collapse; font-size: 14px; margin: 4px 0 14px; }
+  .gk-score th, .gk-score td { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 9px 8px; text-align: left; vertical-align: top; line-height: 1.65; }
+  .gk-score th { font-size: 12.5px; background: var(--surface-subtle, #f7f0e2); } .gk-score .n { text-align: right; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .gk-total { font-family: var(--gk-serif); font-size: 26px; font-weight: 700; margin: 0 0 8px; } .gk-total small { font-size: 15px; font-weight: 500; color: var(--ink-secondary, #6e6253); }
+  .gk-cmp-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13.5px; margin-bottom: 12px; }
+  .gk-cmp-bar select { font: inherit; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface, #fffdf9); color: inherit; }
+  .gk-change { display: flex; gap: 8px 26px; flex-wrap: wrap; margin: 0 0 14px; font-size: 13.5px; color: var(--ink-secondary, #5e5448); }
+  .gk-change b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .gk-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  .gk-two > div { background: var(--surface, #fffefb); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+  .gk-two h5 { margin: 0 0 8px; font-size: 12.5px; color: var(--ink-secondary, #6e6253); }
+  .gk-text { font-family: var(--gk-serif); font-size: 15px; line-height: 1.95; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .gk-text del { color: #9a3324; background: #fbe9e5; text-decoration-thickness: 1px; } .gk-text ins { color: #1e5b3b; background: #e3f3e9; text-decoration: underline; text-underline-offset: 4px; }
+  .gk-q { font-size: 13.5px; font-weight: 700; margin: 16px 0 8px; }
+  :root { --gk-serif: 'Noto Serif KR', 'Nanum Myeongjo', AppleMyungjo, Batang, serif; }
+  #gk-print { display: none; }
+  @media (max-width: 720px) { .gk-two { grid-template-columns: 1fr; } }
+  @media print {
+    html:has(body.gk-printing), body.gk-printing { background: #fff !important; min-height: 0; }
+    body.gk-printing::before, body.gk-printing::after { display: none !important; }
+    body.gk-printing > *:not(#gk-print) { display: none !important; }
+    body.gk-printing #gk-print { display: block; }
+  }
+</style>
+<style id="gk-paper">
+  .pg { color: var(--ink, #1d1915); font-family: Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 10.5pt; line-height: 1.7; word-break: keep-all; break-after: page; --line: var(--line-strong, #cfc6b4); --accent: var(--obsidian-2, #8f3f23); --ink: var(--ink, #1d1915); }
+  .pg:last-child { break-after: auto; }
+  .pg .hd { border-bottom: 1.5pt solid var(--obsidian-2, #8f3f23); padding-bottom: 7pt; margin-bottom: 13pt; display: flex; justify-content: space-between; align-items: flex-end; gap: 14pt; }
+  .pg h1 { font: 700 16pt/1.35 'Noto Serif KR', AppleMyungjo, Batang, serif; margin: 0; } .pg .who { white-space: nowrap; font-size: 10.5pt; text-align: right; }
+  .pg .kind { font-size: 9.5pt; color: var(--obsidian-2, #8f3f23); font-weight: 700; }
+  .pg h4 { break-after: avoid; } .pg .gk-note, .pg tr { break-inside: avoid; }
+  .pg .gk-fb p, .pg .gk-score { font-size: 10.5pt; } .pg .gk-quote { font-size: 10pt; } .pg .gk-text { font-size: 10.5pt; line-height: 1.9; font-family: 'Noto Serif KR', AppleMyungjo, Batang, serif; }
+  .pg .gk-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-right: .5pt; } .pg .gk-two > div { border-radius: 0; padding: 9pt 10pt; box-sizing: border-box; min-width: 0; }
+  .pg * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .wg { display: grid; grid-template-columns: repeat(20, 8.3mm); justify-content: center; row-gap: 2.4mm; }
+  .wg span { height: 8.3mm; border: .25mm solid var(--accent-line, #c98a70); margin-left: -.25mm; display: flex; align-items: center; justify-content: center; font: 13pt/1 'Noto Serif KR', AppleMyungjo, Batang, serif; white-space: nowrap; }
+  .wg span.two { font-size: 10pt; } .wgno { text-align: right; font-size: 8.5pt; color: var(--obsidian-2, #8f3f23); margin-top: 3mm; }
+  .pg table.list { width: 100%; border-collapse: collapse; font-size: 9.5pt; } .pg table.list th, .pg table.list td { border: .5pt solid var(--ink-muted, #b9ad97); padding: 4pt 6pt; text-align: center; } .pg table.list th { background: var(--surface-subtle, #f3ecdc); } .pg table.list td.l { text-align: left; }
+  .sign { margin-top: 18pt; border: .5pt solid var(--ink-muted, #b9ad97); padding: 10pt; min-height: 70pt; color: var(--ink-secondary, #6e6253); font-size: 9.5pt; }
+</style>
+<script>
+  var GK = (function() {
+    function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+    var LABEL = { strengths: '잘한 점', growth: '자랄 점', logic: '논리와 근거', structure: '글의 짜임', language: '문장과 맞춤법', reader: '독자의 반응', inline: '문장별 댓글' };
+
+    function pairs(title, rows) {
+      if (!rows || !rows.length) return '';
+      return '<h4>' + title + '</h4>' + rows.map(function(x) {
+        return '<div class="gk-note">' + (x.quote && x.ok !== false ? '<p class="gk-quote">' + esc(x.quote) + '</p>' : '') + '<p>' + esc(x.comment) + '</p></div>';
+      }).join('');
+    }
+    function total(rows) {
+      var got = 0, max = 0, left = 0;
+      (rows || []).forEach(function(r) { max += Number(r.max) || 0; if (typeof r.score === 'number') got += r.score; else left++; });
+      return { got: Math.round(got * 10) / 10, max: max, left: left };
+    }
+    // 채점표의 열 이름. 문항이 다르면 같은 이름의 채점 요소라도 따로 둔다
+    function scoreNames(rows) {
+      var seen = {};
+      return (rows || []).map(function(c) {
+        var t = (c.q ? (window.ggT||function(x){return x})('문항' + c.q) + ' ' : '') + c.name + ' (' + c.max + ')';
+        seen[t] = (seen[t] || 0) + 1;
+        return seen[t] > 1 ? t + ' #' + seen[t] : t;
+      });
+    }
+    function scoreHtml(rows) {
+      if (!rows || !rows.length) return '';
+      var t = total(rows);
+      return (t.left ? '<p class="gk-total"><small>아직 채점하지 않은 요소가 ' + t.left + '개 있어 합계를 내지 않았습니다.</small></p>' : '<p class="gk-total">' + t.got + '<small> / ' + t.max + '점</small></p>') + '<table class="gk-score"><thead><tr><th>채점 요소</th><th class="n">점수</th><th>까닭</th></tr></thead><tbody>' + rows.map(function(r) {
+        return '<tr><td>' + esc(r.name) + '</td><td class="n">' + (typeof r.score === 'number' ? r.score : '-') + ' / ' + r.max + '</td><td>' + (r.quote && r.ok !== false ? '<span class="gk-quote">' + esc(r.quote) + '</span><br>' : '') + esc(r.comment) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+    }
+    function list(title, rows) {
+      return rows && rows.length ? '<h4>' + title + '</h4>' + rows.map(function(x) { return '<div class="gk-note"><p>' + esc(x) + '</p></div>'; }).join('') : '';
+    }
+    function feedbackHtml(fb, hideScore) {
+      var out = '<div class="gk-fb">' + (hideScore ? '' : scoreHtml(fb.scores)) + (fb.summary ? '<p>' + esc(fb.summary) + '</p>' : '');
+      ['strengths', 'growth'].forEach(function(k) { out += pairs(LABEL[k], fb[k]); });
+      if (fb.rubric && fb.rubric.length) out += '<h4>채점 기준별 피드백</h4>' + fb.rubric.map(function(x) { return '<div class="gk-note"><p><b>' + esc(x.criterion) + (x.level && !hideScore ? ' (' + esc(x.level) + ')' : '') + '</b></p><p>' + esc(x.comment) + '</p></div>'; }).join('');
+      ['logic', 'structure', 'language', 'reader', 'inline'].forEach(function(k) { out += pairs(LABEL[k], fb[k]); });
+      return out + list('생각해 볼 질문', fb.questions) + list('다음에 할 일', fb.next_steps) + '</div>';
+    }
+
+    // ── 전·후 비교 ──
+    function diff(a, b) {
+      var A = String(a || '').match(/\s+|[^\s]+/g) || [], B = String(b || '').match(/\s+|[^\s]+/g) || [], s = 0, e = 0;
+      while (s < A.length && s < B.length && A[s] === B[s]) s++;
+      while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+      var x = A.slice(s, A.length - e), y = B.slice(s, B.length - e), n = x.length, m = y.length, out = [];
+      function add(k, t) { if (!t) return; var l = out[out.length - 1]; if (l && l[0] === k) l[1] += t; else out.push([k, t]); }
+      add('=', A.slice(0, s).join(''));
+      if (n * m > 16e6) { add('-', x.join('')); add('+', y.join('')); }
+      else {
+        var w = m + 1, T = new Uint16Array((n + 1) * w), i, j;
+        for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) T[i * w + j] = x[i] === y[j] ? T[(i + 1) * w + j + 1] + 1 : Math.max(T[(i + 1) * w + j], T[i * w + j + 1]);
+        i = j = 0;
+        while (i < n || j < m) {
+          if (i < n && j < m && x[i] === y[j]) { add('=', x[i]); i++; j++; }
+          else if (j >= m || (i < n && T[(i + 1) * w + j] >= T[i * w + j + 1])) add('-', x[i++]);
+          else add('+', y[j++]);
+        }
+      }
+      add('=', A.slice(A.length - e).join(''));
+      return out;
+    }
+    function marks(d, keep) {
+      return d.map(function(p) {
+        if (p[0] === '=') return esc(p[1]);
+        if (p[0] !== keep) return '';
+        return (keep === '-' ? '<del>' : '<ins>') + esc(p[1]) + (keep === '-' ? '</del>' : '</ins>');
+      }).join('');
+    }
+    function chars(s) { return String(s || '').replace(/\s/g, '').length; }
+    function sentences(s) { return (String(s || '').match(/[^.!?。\n]+[.!?。]*/g) || []).filter(function(x) { return x.trim().length > 1; }).length; }
+    function versionName(v, i) { return v.now ? '지금 쓰는 글' : i === 0 ? '처음 쓴 글' : '고쳐 쓴 글 ' + i; }
+    function withNow(versions, answers) {
+      var l = (versions || []).slice(), last = l[l.length - 1];
+      if (answers && (!last || JSON.stringify(last.answers) !== JSON.stringify(answers))) l.push({ no: 9999, at: '', answers: answers, now: true });
+      return l;
+    }
+    function compareHtml(list, from, to, questions, scores) {
+      var a = list[from], b = list[to], added = 0, removed = 0, ca = 0, cb = 0, sa = 0, sb = 0, body = '';
+      questions.forEach(function(q, i) {
+        var x = a.answers[i] || '', y = b.answers[i] || '', d = diff(x, y);
+        d.forEach(function(p) { if (p[0] === '+') added += chars(p[1]); if (p[0] === '-') removed += chars(p[1]); });
+        ca += chars(x); cb += chars(y); sa += sentences(x); sb += sentences(y);
+        body += (questions.length > 1 || q.title ? '<p class="gk-q">' + (questions.length > 1 ? (window.ggT||function(x){return x})('문항 ' + (i + 1)) + '. ' : '') + esc(q.title) + '</p>' : '') +
+          '<div class="gk-two"><div><h5>' + versionName(a, from) + '</h5><div class="gk-text">' + (marks(d, '-') || '(쓰지 않음)') + '</div></div><div><h5>' + versionName(b, to) + '</h5><div class="gk-text">' + (marks(d, '+') || '(쓰지 않음)') + '</div></div></div>';
+      });
+      var sc = scores && scores[0] && scores[1] && !scores[0].left && !scores[1].left ? '<span>점수 <b>' + scores[0].got + ' → ' + scores[1].got + '</b> / ' + scores[1].max + '</span>' : '';
+      return '<div class="gk-change">' + sc + '<span>글자 수 <b>' + ca + ' → ' + cb + '</b> (공백 제외)</span><span>문장 <b>' + sa + ' → ' + sb + '</b></span><span>더한 글자 <b>' + added + '</b></span><span>덜어낸 글자 <b>' + removed + '</b></span></div>' + body;
+    }
+    /** 비교 화면을 그리고, 버전을 고르면 다시 그린다. scoreOf(version)은 그 글에 매긴 점수를 돌려준다. */
+    function mountCompare(box, list, questions, scoreOf) {
+      if (list.length < 2) { box.innerHTML = '<p style="font-size:14px;color:var(--ink-secondary, #5e5448);">고쳐 쓴 글이 생기면 여기서 처음 글과 견주어 볼 수 있습니다.</p>'; return; }
+      var opt = list.map(function(v, i) { return '<option value="' + i + '">' + versionName(v, i) + (v.at ? ' (' + esc(v.at.substring(5, 16)) + ')' : '') + '</option>'; }).join('');
+      box.innerHTML = '<div class="gk-cmp-bar"><select aria-label="수정 전 글">' + opt + '</select><span>에서</span><select aria-label="수정 후 글">' + opt + '</select><span style="color:var(--ink-secondary, #5e5448);"><del style="color:#9a3324;background:#fbe9e5;">지운 말</del>&nbsp; <ins style="color:#1e5b3b;background:#e3f3e9;">새로 쓴 말</ins></span></div><div></div>';
+      var s = box.querySelectorAll('select'), out = box.lastChild;
+      s[0].value = '0'; s[1].value = String(list.length - 1);
+      function draw() { var f = Number(s[0].value), t = Number(s[1].value); out.innerHTML = compareHtml(list, f, t, questions, scoreOf ? [scoreOf(list[f]), scoreOf(list[t])] : null); }
+      s[0].onchange = s[1].onchange = draw;
+      draw();
+    }
+
+    // ── 출력 ──
+    function page(kind, title, who, body) {
+      return '<section class="pg"><div class="hd"><div><div class="kind">' + esc(kind) + '</div><h1>' + esc(title) + '</h1></div><div class="who">' + esc(who) + '</div></div>' + body + '</section>';
+    }
+    function essayHtml(questions, answers) {
+      return questions.map(function(q, i) { return (questions.length > 1 || q.title ? '<p class="gk-q">' + (questions.length > 1 ? (window.ggT||function(x){return x})('문항 ' + (i + 1)) + '. ' : '') + esc(q.title) + '</p>' : '') + '<div class="gk-text">' + (esc(answers[i]) || '(쓰지 않음)') + '</div>'; }).join('');
+    }
+    /** 원고지 쓰기: 문단 첫 칸 비우기, 숫자와 소문자는 한 칸에 둘, 줄 첫 칸에 문장 부호와 빈칸을 두지 않기 */
+    function wongojiCells(text) {
+      var cells = [], W = 20;
+      String(text || '').replace(/\r/g, '').split('\n').forEach(function(p) {
+        p = p.trim();
+        if (!p) return;
+        while (cells.length % W) cells.push('');
+        cells.push('');
+        var c = p.match(/[0-9]{1,2}|[a-z]{1,2}|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\s\S]/g) || [];
+        for (var i = 0; i < c.length; i++) {
+          var ch = c[i], start = cells.length % W === 0;
+          if (/\s/.test(ch)) { if (start || /[.,]$/.test(cells[cells.length - 1] || '')) continue; cells.push(''); continue; }
+          if (/^[.,!?)\]}”’"'」』》〉]$/.test(ch) && start && cells.length) { cells[cells.length - 1] += ch; continue; }
+          cells.push(ch);
+        }
+      });
+      while (cells.length % W) cells.push('');
+      return cells;
+    }
+    function wongojiPages(title, who, questions, answers) {
+      var out = '';
+      questions.forEach(function(q, qi) {
+        var cells = wongojiCells(answers[qi]), n = Math.max(1, Math.ceil(cells.length / 400));
+        for (var p = 0; p < n; p++) {
+          var part = cells.slice(p * 400, p * 400 + 400);
+          while (part.length < 400) part.push('');
+          out += page(questions.length > 1 ? '문항 ' + (qi + 1) : '원고지', title, who, '<div class="wg">' + part.map(function(c) { return '<span' + (c.length > 1 ? ' class="two"' : '') + '>' + esc(c) + '</span>'; }).join('') + '</div><div class="wgno">20×20 · ' + (p + 1) + '/' + n + '</div>');
+        }
+      });
+      return out;
+    }
+    function print(html, landscape) {
+      var root = document.getElementById('gk-print');
+      if (!root) { root = document.createElement('div'); root.id = 'gk-print'; document.body.appendChild(root); }
+      root.innerHTML = '<style>@page{size:A4 ' + (landscape ? 'landscape' : 'portrait') + ';margin:15mm 14mm}</style>' + html;
+      document.body.classList.add('gk-printing');
+      function done() { document.body.classList.remove('gk-printing'); root.innerHTML = ''; window.removeEventListener('afterprint', done); }
+      window.addEventListener('afterprint', done);
+      setTimeout(function() { window.print(); }, 120);
+    }
+    function save(name, text, type) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: type + ';charset=utf-8' }));
+      a.download = name.replace(/[\\/:*?"<>|]/g, '_');
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function() { URL.revokeObjectURL(a.href); }, 5000);
+    }
+    /** 인터넷 없이도 열리는 파일. 워드용은 같은 내용을 워드가 여는 형식으로 담는다. */
+    function saveFile(name, html, word) {
+      var css = document.getElementById('gk-paper').textContent + '.gk-fb h4{margin:14pt 0 5pt;color:var(--obsidian-2, #8f3f23)}.gk-fb p{margin:0 0 4pt;white-space:pre-wrap}.gk-note{padding:6pt 0;border-top:.5pt solid var(--line-strong, #cfc6b4)}.gk-quote{color:var(--ink-secondary, #5e5448)}.gk-score{width:100%;border-collapse:collapse}.gk-score td,.gk-score th{border:.5pt solid var(--line-strong, #cfc6b4);padding:5pt;text-align:left;vertical-align:top}.gk-total{font-size:20pt;font-weight:700;margin:0}.gk-two{display:grid;gap:10pt;margin-bottom:10pt}.gk-two>div{border:.5pt solid var(--line-strong, #cfc6b4)}.gk-two h5{margin:0 0 5pt}.gk-text{white-space:pre-wrap}.gk-text del{color:#9a3324;background:#fbe9e5}.gk-text ins{color:#1e5b3b;background:#e3f3e9}.gk-change span{margin-right:16pt}.gk-q{font-weight:700}';
+      var body = word ? html.replace(/<div class="hd"><div>/g, '<div class="hd2"><div>').replace(/<\/section>/g, '</section><br clear="all" style="page-break-before:always">') : html;
+      var doc = '<!DOCTYPE html><html lang="ko"' + (word ? ' xmlns:w="urn:schemas-microsoft-com:office:word"' : '') + '><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + css + (word ? '' : 'body{max-width:800px;margin:30px auto;padding:0 20px}.pg{margin-bottom:50px}') + '</style></head><body>' + body + '</body></html>';
+      save(name + (word ? '.doc' : '.html'), doc, word ? 'application/msword' : 'text/html');
+    }
+    return { esc: esc, total: total, scoreNames: scoreNames, feedbackHtml: feedbackHtml, scoreHtml: scoreHtml, diff: diff, compareHtml: compareHtml, mountCompare: mountCompare, withNow: withNow, versionName: versionName, page: page, essayHtml: essayHtml, wongojiPages: wongojiPages, wongojiCells: wongojiCells, print: print, save: save, saveFile: saveFile };
+  })();
+</script>

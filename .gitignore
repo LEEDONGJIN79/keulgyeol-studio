@@ -1,0 +1,45 @@
+# 운영체제·편집기 찌꺼기
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# 파이썬·노드 캐시
+__pycache__/
+*.pyc
+node_modules/
+
+# 구글 Apps Script(clasp) 개인 설정 — 스크립트 ID와 로그인 정보가 들어 있다
+.clasp.json
+.clasprc.json
+.clasprc*
+
+# 만들어진 설치 파일 — 저장소가 아니라 Releases에 올린다
+설치파일/
+*.pkg
+*.zip
+*.tar.gz
+*.dmg
+*.exe
+python-*-embed-*.zip
+
+# 작업용 폴더 — 공개하지 않는다
+검토/
+견본/
+디자인 후보/
+깃허브 준비/
+
+# 학생 글·명단이 들어갈 수 있는 파일은 절대 올리지 않는다
+*.hwp
+*.hwpx
+*.xlsx
+*.csv
+*.docx
+*.pdf
+
+# 비밀 값
+.env
+.env.*
+*.pem
+*.key

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF6EC;
+    --panel: #FFFDF7;
+    --panel-2: #F4EDDD;
+    --orange: #B85C38;
+    --orange-bright: #A34D2E;
+    --orange-dark: #8F3F23;
+    --ink: #3E3A33;
+    --muted: #8B8272;
+    --line: #E3D9C6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Malgun Gothic', 'Noto Sans KR', -apple-system, sans-serif;
+    margin: 0; padding: 24px;
+    color: var(--ink);
+    background: var(--bg);
+  }
+
+  /* 헤더 (오렌지 강조 제목) */
+  .page-header {
+    background: rgba(255,106,0,.06);
+    border: 1.5px solid var(--orange);
+    padding: 14px 18px 15px;
+    margin-bottom: 22px;
+  }
+  .page-header h2 {
+    margin: 0; font-size: 25px; font-weight: 900;
+    color: var(--orange-bright); letter-spacing: -0.5px;
+    
+  }
+  .subtitle { color: var(--muted); font-size: 14px; line-height: 1.6; margin: 9px 0 0; }
+  .subtitle b { color: var(--orange-bright); font-weight: 700; }
+
+  /* 자동 설정 카드 */
+  .auto-card {
+    background: var(--panel);
+    border: 1.5px solid var(--orange);
+    padding: 20px 22px;
+    margin-bottom: 18px;
+  }
+  .auto-card h3 { margin: 0 0 8px; font-size: 17px; color: var(--orange-bright); font-weight: 800; }
+  .auto-card .desc { font-size: 13px; color: var(--muted); margin-bottom: 14px; line-height: 1.5; }
+  .ex-label {
+    display: inline-block; background: rgba(255,106,0,.15);
+    color: var(--orange-bright); border: 1px solid rgba(255,138,51,.45);
+    border-radius: 5px; padding: 1px 8px; font-size: 11px; font-weight: 700;
+    margin-right: 7px;
+  }
+
+  /* 입력 */
+  .form-group { margin: 12px 0; }
+  label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--orange-bright); }
+  .helper { font-size: 12px; color: #8B8272; margin-top: 4px; line-height: 1.4; }
+  input[type="text"] {
+    width: 100%; padding: 11px 13px;
+    border: 1.5px solid #38343f; border-radius: 2px; font-size: 14px;
+    background: var(--panel-2); color: var(--ink);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input::placeholder { color: #B0A691; }
+  input:focus {
+    outline: none; border-color: var(--orange); background: #FFFDF7;
+    box-shadow: 0 0 0 3px rgba(255,106,0,.22);
+  }
+
+  /* 버튼 */
+  button {
+    background: var(--orange); color: #fff; border: none;
+    padding: 12px 20px; border-radius: 2px; cursor: pointer;
+    font-size: 14px; font-weight: 700; transition: background .15s;
+  }
+  button:hover { background: var(--orange-dark); }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.secondary {
+    background: transparent; color: var(--orange-bright); border: 1.5px solid var(--orange);
+    font-weight: 700;
+  }
+  button.secondary:hover { background: rgba(255,106,0,.12); }
+  button.big {
+    width: 100%; padding: 15px; font-size: 15px; font-weight: 800;
+    margin-top: 8px; box-shadow: 0 3px 0 var(--orange-dark);
+  }
+  button.big:hover { box-shadow: 0 3px 0 #b34500; }
+
+  /* 현재 설정 표시 */
+  .current-card {
+    background: #F6EFE1; border: 1.5px solid var(--orange);
+    padding: 14px 18px; margin: 8px 0;
+    font-size: 13px; line-height: 1.7; color: var(--ink);
+  }
+  .current-card strong { color: var(--orange-bright); }
+  .current-card a { color: var(--orange-bright); text-decoration: underline; }
+
+  /* 고급 모드 (접힘) */
+  details {
+    background: var(--panel); border: 1.5px solid var(--line);
+    padding: 12px 18px; margin-top: 12px;
+  }
+  summary { cursor: pointer; font-size: 13px; color: var(--orange-bright); font-weight: 600; padding: 4px 0; }
+  summary:hover { color: var(--orange); }
+
+  /* 하단 액션 */
+  .footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; }
+  .footer .right { display: flex; gap: 8px; }
+
+  /* 메시지 */
+  .message {
+    padding: 12px 14px; border-radius: 2px; margin-top: 14px;
+    font-size: 13px; line-height: 1.55; white-space: pre-line;
+  }
+  .message.error { background: #F9E3DC; color: #ff9b8f; }
+  .message.success { background: #E4F0E2; color: #7fe0a3; }
+  .message.info { background: #F6EFE1; color: var(--orange-bright); }
+/* 감성 서체 */
+body { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+h1, h2, h3, summary { font-family: 'Gowun Batang', serif; letter-spacing: -0.01em; }
+button { font-family: 'Gowun Dodum', 'Noto Sans KR', sans-serif; }
+.card, .panel, .box, section, fieldset { border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <h2>글쓰기 분석 시스템 설정</h2>
+  <p class="subtitle">
+    과제명만 입력하면 폴더와 템플릿 문서가 본인 Google Drive에 자동으로 만들어집니다.<br>
+    처음 누르면 권한 요청이 한 번 뜹니다. <b>[허용]</b>을 누르세요.
+  </p>
+</div>
+
+<!-- ── 자동 설정 (메인) ────────────────────────────── -->
+<div class="auto-card">
+  <h3>과제명을 입력해 주세요</h3>
+  <p class="desc"><span class="ex-label">예시</span>사회문제를 다룬 단편소설 읽고 서평쓰기</p>
+
+  <div class="form-group">
+    <input type="text" id="autoAssignmentName" placeholder="예: 사회문제를 다룬 단편소설 읽고 서평쓰기">
+    <p class="helper">학생 파일명·폴더명·템플릿 문서명에 들어가는 이름입니다.</p>
+  </div>
+
+  <button class="big" id="autoBtn" onclick="autoSetup()">📁 자동으로 만들기</button>
+</div>
+
+<!-- ── 현재 설정 (있을 때만 표시) ────────────────────── -->
+<div id="currentBox" style="display:none;">
+  <div class="current-card">
+    <div><strong>✓ 현재 적용된 설정</strong></div>
+    <div>과제명: <span id="curName"></span></div>
+    <div>
+      <a id="curParent" target="_blank">📁 폴더 열기</a> &nbsp;·&nbsp;
+      <a id="curTemplate" target="_blank">📄 템플릿 문서 열기</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── 고급 모드 (접힘) ────────────────────────────── -->
+<details>
+  <summary>고급 — 기존 폴더/문서를 직접 지정하기 (대부분 안 써도 됨)</summary>
+  <p class="helper" style="margin-top:12px;">
+    이미 만들어 둔 폴더나 템플릿 문서를 재사용할 때만 쓰세요.<br>
+    4개를 모두 채워야 [수동 저장]이 작동합니다.
+  </p>
+
+  <div class="form-group">
+    <label>과제명</label>
+    <input type="text" id="assignmentName" placeholder="예: 첫사랑 2020 독후감">
+  </div>
+
+  <div class="form-group">
+    <label>글쓰기 템플릿 문서 링크</label>
+    <input type="text" id="templateUrl" placeholder="https://docs.google.com/document/d/...">
+  </div>
+
+  <div class="form-group">
+    <label>학생 파일 보관 폴더 링크</label>
+    <input type="text" id="studentFolderUrl" placeholder="https://drive.google.com/drive/folders/...">
+  </div>
+
+  <div class="form-group">
+    <label>분석 캐시 폴더 링크</label>
+    <input type="text" id="cacheFolderUrl" placeholder="https://drive.google.com/drive/folders/...">
+  </div>
+
+  <button id="saveBtn" onclick="save()">수동 저장</button>
+</details>
+
+<div id="messageBox"></div>
+
+<div class="footer">
+  <button class="secondary" onclick="confirmCopy()" id="copyBtn">↻ 새 사본(다른 과제용)</button>
+  <div class="right">
+    <button class="secondary" onclick="google.script.host.close()">닫기</button>
+  </div>
+</div>
+
+<script>
+window.onload = function() {
+  google.script.run.withSuccessHandler(function(s) {
+    if (s.assignmentName) {
+      // '과제명을 입력해 주세요' 칸은 비워둠(예시 placeholder만 표시).
+      // 현재 저장된 과제명은 아래 '고급' 칸과 '현재 설정' 박스에서만 보여준다.
+      document.getElementById('assignmentName').value = s.assignmentName;
+    }
+    if (s.templateId) {
+      document.getElementById('templateUrl').value =
+        'https://docs.google.com/document/d/' + s.templateId + '/edit';
+    }
+    if (s.studentFolderId) {
+      document.getElementById('studentFolderUrl').value =
+        'https://drive.google.com/drive/folders/' + s.studentFolderId;
+    }
+    if (s.cacheFolderId) {
+      document.getElementById('cacheFolderUrl').value =
+        'https://drive.google.com/drive/folders/' + s.cacheFolderId;
+    }
+
+    // 현재 설정 박스 — 모든 ID가 채워졌을 때만 표시
+    if (s.assignmentName && s.templateId && s.studentFolderId && s.cacheFolderId) {
+      document.getElementById('curName').textContent = s.assignmentName;
+      document.getElementById('curTemplate').href =
+        'https://docs.google.com/document/d/' + s.templateId + '/edit';
+      document.getElementById('curParent').href =
+        'https://drive.google.com/drive/folders/' + s.studentFolderId;
+      document.getElementById('currentBox').style.display = 'block';
+    }
+  }).getCurrentSettings();
+};
+
+function autoSetup() {
+  var name = document.getElementById('autoAssignmentName').value.trim();
+  if (!name) {
+    alert('과제명을 입력하세요.');
+    return;
+  }
+
+  var btn = document.getElementById('autoBtn');
+  btn.disabled = true;
+  btn.textContent = '만드는 중...';
+  document.getElementById('messageBox').innerHTML = '';
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+        // __deployNotice : 설정 후 반드시 배포해야 함을 알린다
+        if (result && result.success) {
+          result.message = (result.message || '') +
+            '\n\n───────────────\n' +
+            '⚠ 아직 끝나지 않았습니다. 학생용 링크를 만들려면 배포가 필요합니다.\n' +
+            '[확장 프로그램] → [Apps Script] → 우측 상단 [배포] → [새 배포]\n' +
+            '유형: 웹 앱 / 실행: 나 / 액세스: 모든 사용자\n' +
+            '배포 후 [글쓰기 관리] → [🔗 학생용 링크 복사]';
+        }
+
+        if (result && result.success && !result.webappUrl) {
+          result.message = (result.message || '') + '\n\n⚠ 학생용 링크 자동 생성에 실패했습니다.\n[배포] → [새 배포] → 웹 앱 으로 직접 배포해 주세요.';
+        }
+
+      btn.disabled = false;
+      btn.textContent = '📁 자동으로 만들기';
+
+      if (result.error) {
+        document.getElementById('messageBox').innerHTML =
+          '<div class="message error">' + result.error + '</div>';
+        return;
+      }
+
+      var msg = '✓ 자동 생성 완료!\n';
+      msg += '과제명: ' + result.assignmentName + '\n';
+      msg += '폴더와 템플릿 문서가 본인 Google Drive에 만들어졌습니다.';
+
+      if (!result.hasWebappUrl) {
+        msg += '\n\n다음 단계: 학생용 웹앱 배포 안내가 뜹니다. (한 번만)';
+      }
+
+      document.getElementById('messageBox').innerHTML =
+        '<div class="message success">' + msg + '</div>';
+
+      if (!result.hasWebappUrl) {
+        setTimeout(function() {
+          google.script.run.showWebAppUrlDialog();
+          google.script.host.close();
+        }, 2000);
+      } else {
+        setTimeout(function() {
+          google.script.host.close();
+        }, 2000);
+      }
+    })
+    .withFailureHandler(function(error) {
+      btn.disabled = false;
+      btn.textContent = '📁 자동으로 만들기';
+      document.getElementById('messageBox').innerHTML =
+        '<div class="message error">오류: ' + (error.message || error) + '</div>';
+    })
+    .autoSetupAssignment(name);
+}
+
+function save() {
+  var formData = {
+    assignmentName: document.getElementById('assignmentName').value,
+    templateUrl: document.getElementById('templateUrl').value,
+    studentFolderUrl: document.getElementById('studentFolderUrl').value,
+    cacheFolderUrl: document.getElementById('cacheFolderUrl').value
+  };
+
+  document.getElementById('saveBtn').disabled = true;
+  document.getElementById('saveBtn').textContent = '저장 중...';
+  document.getElementById('messageBox').innerHTML = '';
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      document.getElementById('saveBtn').disabled = false;
+      document.getElementById('saveBtn').textContent = '수동 저장';
+
+      if (result.error) {
+        document.getElementById('messageBox').innerHTML =
+          '<div class="message error">' + result.error + '</div>';
+        return;
+      }
+
+      if (result.hasWebappUrl) {
+        document.getElementById('messageBox').innerHTML =
+          '<div class="message success">✓ 설정이 저장되었습니다.</div>';
+        setTimeout(function() { google.script.host.close(); }, 1500);
+      } else {
+        document.getElementById('messageBox').innerHTML =
+          '<div class="message success">✓ 설정이 저장되었습니다.\n다음 단계: 학생용 웹앱 배포 안내가 뜹니다.</div>';
+        setTimeout(function() {
+          google.script.run.showWebAppUrlDialog();
+          google.script.host.close();
+        }, 1500);
+      }
+    })
+    .withFailureHandler(function(error) {
+      document.getElementById('saveBtn').disabled = false;
+      document.getElementById('saveBtn').textContent = '수동 저장';
+      document.getElementById('messageBox').innerHTML =
+        '<div class="message error">오류: ' + (error.message || error) + '</div>';
+    })
+    .saveSettings(formData);
+}
+
+function confirmCopy() {
+  if (!confirm('새 사본을 만드시겠습니까?\n이전 대시보드는 삭제되지 않습니다.\n사본은 새 과제용으로 쓰세요.')) {
+    return;
+  }
+
+  var btn = document.getElementById('copyBtn');
+  btn.disabled = true;
+  btn.textContent = '사본 생성 중...';
+  document.getElementById('messageBox').innerHTML = '';
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      btn.disabled = false;
+      btn.textContent = '↻ 새 사본(다른 과제용)';
+
+      if (result.error) {
+        document.getElementById('messageBox').innerHTML =
+          '<div class="message error">' + result.error + '</div>';
+        return;
+      }
+
+      google.script.run.showCopyResultDialog(result.url, result.name);
+      setTimeout(function() { google.script.host.close(); }, 300);
+    })
+    .withFailureHandler(function(error) {
+      btn.disabled = false;
+      btn.textContent = '↻ 새 사본(다른 과제용)';
+      document.getElementById('messageBox').innerHTML =
+        '<div class="message error">오류: ' + (error.message || error) + '</div>';
+    })
+    .createNewCopyFromDialog();
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>글결 스튜디오 v2 — 교사용 점검 대시보드</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ggTheme') || ''); } catch (e) {}</script>
+  <style>
+    :root {
+      --bg: #f6f2e8;
+      --surface: #fffdf9;
+      --surface-subtle: #faf6ec;
+      --ink: #2b251f;
+      --ink-secondary: #5e5448;
+      --ink-muted: #8f8475;
+      --line: #e4dbc9;
+      --line-strong: #d2c6af;
+      --obsidian: #a84e2e;
+      --obsidian-2: #8f3f23;
+      --accent: #b85c38;
+      --accent-soft: #fdf2ec;
+      --surface-deep: #efe7d6;
+      --accent-line: #e9cdbc;
+      --ok: #276749;
+      --ok-bg: #edf7f1;
+      --warn: #b45309;
+      --warn-bg: #fff9eb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%23b85c38' stroke-opacity='0.14' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%23b85c38' stroke-opacity='0.09' stroke-width='0.6'/%3E%3C/svg%3E");
+    }
+
+    /* 색 고르기: 배치는 그대로 두고 색만 바꾼다 */
+    html[data-theme="ink"] { --bg: #f4f2ed; --surface: #ffffff; --surface-subtle: #f8f7f3; --surface-deep: #eceae4; --ink: #1c1c1c; --ink-secondary: #4a4a48; --ink-muted: #8a8985; --line: #e2dfd7; --line-strong: #cbc7bd; --obsidian: #1f1f1f; --obsidian-2: #000000; --accent: #3a3a3a; --accent-soft: #efeeea; --accent-line: #cfccc4; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%231f1f1f' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%231f1f1f' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
+    html[data-theme="indigo"] { --bg: #eff2f6; --surface: #ffffff; --surface-subtle: #f5f7fa; --surface-deep: #e6ebf2; --ink: #1b2533; --ink-secondary: #46546a; --ink-muted: #8492a6; --line: #dbe1ea; --line-strong: #c3ccd9; --obsidian: #2f4a7a; --obsidian-2: #223a63; --accent: #35568f; --accent-soft: #e9eff8; --accent-line: #b9c7df; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%232f4a7a' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%232f4a7a' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
+    html[data-theme="pine"] { --bg: #f0f3ec; --surface: #fdfefb; --surface-subtle: #f5f7f1; --surface-deep: #e6ecdf; --ink: #1e2a22; --ink-secondary: #4a5a4f; --ink-muted: #86938a; --line: #dce3d6; --line-strong: #c4cfbd; --obsidian: #2f5d46; --obsidian-2: #234a37; --accent: #3a6f54; --accent-soft: #e8f1ea; --accent-line: #b7cfc0; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%232f5d46' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%232f5d46' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
+    html[data-theme="plum"] { --bg: #f6f1f2; --surface: #fffdfd; --surface-subtle: #faf5f6; --surface-deep: #f0e6e9; --ink: #2a1f24; --ink-secondary: #5c4a52; --ink-muted: #96858c; --line: #e8dce0; --line-strong: #d6c5cb; --obsidian: #7a3550; --obsidian-2: #622840; --accent: #8c4160; --accent-soft: #f7eaef; --accent-line: #dfbccb; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%237a3550' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%237a3550' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
+    html[data-theme="teal"] { --bg: #eef2f2; --surface: #ffffff; --surface-subtle: #f4f7f7; --surface-deep: #e3eaeb; --ink: #16262a; --ink-secondary: #435659; --ink-muted: #829497; --line: #d9e2e3; --line-strong: #c0cdcf; --obsidian: #0f6b6b; --obsidian-2: #0a5555; --accent: #147d7d; --accent-soft: #e4f2f2; --accent-line: #a9d1d1; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%230f6b6b' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%230f6b6b' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
+    .theme-pick { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; }
+    .theme-pick button { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
+    .theme-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+
+    * { box-sizing: border-box; }
+    .flow { display: block; }
+    .flow .fl-b { fill: var(--ink); }
+    .flow .fl-p { fill: var(--danger); }
+    .flow .fl-a { fill: none; stroke: var(--warn); stroke-width: 1; stroke-dasharray: 2 2; }
+    .flow-none { color: var(--ink-muted); }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--wongoji-pattern);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    svg.ico {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* ════════════════════════════════════════════════════
+       1. 미색 원고지 감성 스플릿 랜딩 · 로그인 첫 화면 (#pin-view)
+    ════════════════════════════════════════════════════ */
+    .landing-split {
+      min-height: 100vh;
+      display: none;
+      grid-template-columns: 1.16fr 0.84fr;
+      background: var(--surface);
+    }
+
+    .landing-showcase {
+      background-color: var(--surface-subtle, #f7f1e3);
+      background-image:
+        radial-gradient(circle at 20% 15%, rgba(255, 253, 248, 0.75) 0%, transparent 55%),
+        var(--wongoji-pattern);
+      color: var(--ink);
+      padding: 52px 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      border-right: 1.5px solid var(--line, #dfd3bc);
+    }
+
+    /* 원고지 전통 바깥 이중 주홍 테두리 장식 */
+    .landing-showcase::before {
+      content: '';
+      position: absolute;
+      inset: 20px;
+      border: 2px solid rgba(184, 92, 56, 0.24);
+      outline: 1px solid rgba(184, 92, 56, 0.14);
+      outline-offset: -5px;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      position: relative;
+      z-index: 1;
+    }
+    .brand-emblem {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: var(--surface, #fffdf9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(184, 92, 56, 0.22);
+    }
+    .brand-name {
+      font-family: var(--font-serif);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(255, 253, 248, 0.9);
+      border: 1px solid rgba(184, 92, 56, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .showcase-hero {
+      max-width: 560px;
+      margin: 40px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .showcase-eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .showcase-title {
+      font-family: var(--font-serif);
+      font-size: 33px;
+      font-weight: 700;
+      line-height: 1.4;
+      letter-spacing: -0.025em;
+      margin: 0 0 16px;
+      color: var(--ink, #241e18);
+      word-break: keep-all;
+    }
+
+    .showcase-lead {
+      font-size: 15px;
+      line-height: 1.72;
+      color: var(--ink-secondary);
+      margin: 0 0 30px;
+      word-break: keep-all;
+      background: rgba(247, 241, 227, 0.72);
+    }
+
+    .showcase-features {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .sf-card {
+      background: rgba(255, 253, 249, 0.92);
+      border: 1px solid var(--line, #dfd4be);
+      border-radius: 8px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 4px 14px rgba(60, 45, 30, 0.04);
+    }
+
+    .sf-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(184, 92, 56, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .sf-text strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .sf-text span {
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      display: block;
+      word-break: keep-all;
+    }
+
+    .showcase-foot {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      border-top: 1px solid rgba(184, 92, 56, 0.22);
+      padding-top: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 우측 로그인 패널 */
+    .landing-auth {
+      background: var(--surface, #fffdf9);
+      padding: 48px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-box {
+      max-width: 370px;
+      width: 100%;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-top: 3.5px solid var(--accent);
+      border-radius: 10px;
+      padding: 34px 30px 28px;
+      box-shadow: 0 12px 32px rgba(60, 45, 30, 0.06);
+    }
+
+    .auth-eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .auth-box h2 {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--ink);
+    }
+
+    .auth-box .auth-sub {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      margin: 0 0 24px;
+      word-break: keep-all;
+    }
+
+    .auth-field-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .pw-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .pin-input {
+      width: 100%;
+      padding: 13px 42px 13px 14px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 7px;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+    .pin-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.12);
+    }
+
+    .pw-eye {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+    }
+    .pw-eye:hover { color: var(--ink); }
+
+    .btn-console-login {
+      width: 100%;
+      background: var(--obsidian);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 14px 18px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, opacity 0.15s;
+    }
+    .btn-console-login:hover { background: var(--obsidian-2); }
+    .btn-console-login:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .auth-help {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--ink-muted);
+    }
+    .auth-help a {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 10px;
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .auth-help a:hover { text-decoration: underline; }
+
+    /* ════════════════════════════════════════════════════
+       2. 교사용 메인 콘솔 (#main-view) — 미색 원고지 헤더
+    ════════════════════════════════════════════════════ */
+    .topbar {
+      background: var(--surface-subtle, #faf6ec);
+      color: var(--ink);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-top: 3.5px solid var(--accent);
+      border-bottom: 1.5px solid var(--line-strong);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-console-title {
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .brand-console-title svg { color: var(--accent); }
+
+    .assignment-select {
+      background: var(--surface, #fffdf9);
+      color: var(--ink);
+      border: 1.5px solid var(--line-strong);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      min-width: 240px;
+    }
+    .assignment-select:focus { outline: none; border-color: var(--accent); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--surface-subtle); border-color: #b5a78e; }
+    .btn.solid { background: var(--obsidian); border-color: var(--obsidian); color: #ffffff; }
+    .btn.solid:hover { background: var(--obsidian-2); }
+    .btn.top-ghost {
+      background: var(--surface, #fffdf9);
+      border-color: var(--line-strong);
+      color: var(--ink-secondary);
+    }
+    .btn.top-ghost:hover { background: var(--surface-subtle, #f3ede0); color: var(--ink); }
+    .btn.top-cta {
+      background: var(--obsidian);
+      border-color: var(--obsidian);
+      color: #ffffff;
+    }
+    .btn.top-cta:hover { background: var(--obsidian-2); }
+
+    .btn.state-on {
+      background: var(--ok-bg);
+      border-color: #bbf7d0;
+      color: var(--ok);
+    }
+    .btn.state-warn {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn.state-neutral {
+      background: var(--surface-subtle);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .container {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* 컨트롤 바 */
+    .control-bar {
+      background: var(--surface);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 10px;
+      padding: 15px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 6px 18px rgba(60, 45, 28, 0.04);
+    }
+
+    .link-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .link-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #524335;
+      background: var(--surface-subtle, #f3ece0);
+      border: 1px solid var(--line-strong, #d5c7af);
+      padding: 6px 10px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    .link-input {
+      flex: 1;
+      min-width: 240px;
+      padding: 7px 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .folder-toggles-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line-strong);
+    }
+
+    .quick-links, .toggle-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* 지표 카드 */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 6px 18px rgba(60, 45, 28, 0.035);
+    }
+    .stat-card .label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-card .value {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 6px;
+    }
+    .stat-card .sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+    .stat-card.suspect { border-color: #e6b8b2; background: #fffbfa; }
+    .stat-card.suspect .value { color: var(--danger); }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .dot-clean { background: var(--ok); }
+    .dot-warn { background: var(--warn); }
+    .dot-suspect { background: var(--danger); }
+    .dot-idle { background: var(--ink-muted, #b5a895); }
+
+    /* 2단 분할 */
+    .split-grid {
+      display: grid;
+      grid-template-columns: 580px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--line-strong);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 8px 22px rgba(60, 45, 28, 0.04);
+    }
+
+    .panel-head {
+      padding: 13px 16px;
+      background: var(--surface-subtle, #faf6ec);
+      border-bottom: 1.5px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+    .filter-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .filter-tab:hover { background: var(--surface-deep, #efe7d6); }
+    .filter-tab.active {
+      background: var(--obsidian);
+      color: #ffffff;
+    }
+
+    .search-box {
+      padding: 6px 10px;
+      background: var(--surface, #fffdf9);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      width: 145px;
+    }
+    .search-box:focus { outline: none; border-color: var(--accent); }
+
+    .roster-list { max-height: 68vh; overflow-y: auto; }
+
+    table.roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.roster-table th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-subtle, #f4ede0);
+      color: #665949;
+      font-weight: 700;
+      font-size: 11.5px;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1.5px solid var(--line-strong);
+    }
+    table.roster-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--surface-deep, #eee6d6);
+      cursor: pointer;
+    }
+    table.roster-table tr:hover td { background: var(--surface-subtle, #faf6ec); }
+    table.roster-table tr.selected td { background: var(--accent-soft, #f7eadf); }
+
+    .v-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .v-SUSPECT { background: var(--danger-bg); color: var(--danger); }
+    .v-WARN { background: var(--warn-bg); color: var(--warn); }
+    .v-CLEAN { background: var(--ok-bg); color: var(--ok); }
+    .v-IDLE { background: var(--surface-subtle, #f3ede0); color: var(--ink-muted); }
+    .v-odd { background: #fff; color: var(--warn); border: 1px solid var(--warn); margin-left: 4px; }
+    #d-odd { margin: 12px 0 0; padding: 11px 14px; border: 1px solid var(--warn); border-radius: 8px; background: var(--warn-bg); color: var(--warn); font-size: 13px; line-height: 1.6; }
+
+    /* 우측 상세 리포트 */
+    .detail-body { padding: 20px 22px; }
+
+    .detail-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .metric-box .m-label { font-size: 11.5px; color: var(--ink-muted); }
+    .metric-box .m-val { font-size: 15.5px; font-weight: 700; margin-top: 4px; }
+
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 700;
+      margin: 18px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .essay-viewer {
+      background-color: var(--surface, #fffdf8);
+      background-image: var(--wongoji-pattern);
+      border: 1.5px solid var(--line-strong, #d2c4ab);
+      border-top: 3px solid var(--accent);
+      border-radius: 9px;
+      padding: 18px 20px;
+      min-height: 180px;
+      max-height: 440px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ans-block {
+      background: rgba(255, 254, 250, 0.94);
+      border: 1px solid var(--line, #e3d8c3);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .ans-q-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--accent-soft, #fdefe7);
+      border-bottom: 1px solid var(--accent-line, #e9cdbc);
+      padding: 9px 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ans-body-text {
+      padding: 15px 17px;
+      font-family: var(--font-serif);
+      font-size: 15.5px;
+      line-height: 1.98;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #241f19;
+    }
+
+    mark.hl-ext {
+      background: #fee2e2;
+      color: #7f1d1d;
+      padding: 1px 3px;
+      border-radius: 2px;
+      border-bottom: 2px solid #dc2626;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+    .event-card {
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 11px 14px;
+      background: var(--surface, #fffdf9);
+      font-size: 12.5px;
+    }
+    .event-card.external { border-color: var(--danger); }
+    .event-card.blocked { border-color: var(--warn); }
+    .event-card.switch { border-color: #c2410c; }
+    .event-card.internal { border-color: var(--ink-muted, #b5a895); }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .event-snippet {
+      background: var(--surface-subtle, #faf6ec);
+      border: 1px solid var(--line, #e4dac7);
+      padding: 8px 11px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(38, 29, 20, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--surface, #fffdf9);
+      border: 1.5px solid var(--line-strong);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      max-width: 640px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 28px 28px 22px;
+      box-shadow: 0 24px 56px rgba(45, 32, 18, 0.24);
+    }
+    .modal-card h2 { font-family: var(--font-serif); margin: 0 0 6px; font-size: 20px; letter-spacing: -0.015em; color: var(--ink); }
+    .modal-card .desc { margin: 0 0 20px; font-size: 13.5px; color: var(--ink-secondary); line-height: 1.6; }
+
+    .f-group { margin-bottom: 16px; }
+    .f-group label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 6px; }
+    .f-group input[type="text"], .f-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface, #fffefb);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .f-group input[type="text"]:focus, .f-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 92, 56, 0.12);
+    }
+
+    .q-builder-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .q-builder-item {
+      background: var(--surface-subtle, #faf6ec);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .q-builder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .q-builder-num { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .q-builder-btns { display: flex; gap: 4px; }
+    .mini-btn {
+      border: 1px solid var(--line-strong);
+      background: var(--surface, #fffdf9);
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--surface-subtle, #f2eadb); }
+    .mini-btn.del { color: var(--danger); border-color: #fecaca; }
+    .q-builder-item textarea { min-height: 62px; resize: vertical; margin-bottom: 7px; background: var(--surface, #fffefb); }
+
+    .check-card {
+      background: var(--surface-subtle, #faf6ec);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .radio-box { display: flex; flex-direction: column; gap: 8px; }
+    .radio-option {
+      background: var(--surface-subtle, #faf6ec);
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1.48;
+    }
+
+    .empty-state {
+      background: var(--surface, #fffdf9);
+      border: 1.5px solid var(--line-strong);
+      border-top: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 52px 28px;
+      text-align: center;
+      max-width: 600px;
+      margin: 40px auto;
+      box-shadow: 0 10px 28px rgba(60, 45, 28, 0.05);
+    }
+    .empty-state h2 { font-family: var(--font-serif); margin: 0 0 10px; font-size: 22px; }
+    .empty-state p { margin: 0 0 24px; color: var(--ink-secondary); font-size: 14px; line-height: 1.68; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #332920;
+      color: var(--surface, #fffdf9);
+      padding: 11px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 1024px) {
+      .landing-split { grid-template-columns: 1fr; }
+      .landing-showcase { padding: 36px 26px; }
+      .showcase-title { font-size: 26px; }
+      .landing-auth { padding: 36px 24px 52px; }
+      .split-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .detail-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+  <?!= include_('common') ?>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     1. 교사용 첫 화면 (제품 소개 쇼케이스 + 관리자 로그인)
+═══════════════════════════════════════════════════════ -->
+<div id="pin-view" class="landing-split">
+  <section class="landing-showcase">
+    <div class="brand-mark">
+      <div class="brand-emblem">
+        <svg class="ico" viewBox="0 0 24 24" style="width:17px;height:17px;">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+          <path d="M2 2l7.586 7.586"></path>
+        </svg>
+      </div>
+      <span class="brand-name">글결 스튜디오 v2</span>
+      <span class="brand-tag">Teacher Console</span>
+    </div>
+
+    <div class="showcase-hero">
+      <div class="showcase-eyebrow">WRITING INTEGRITY &amp; ARCHIVE</div>
+      <h1 class="showcase-title">학생의 집필 과정과 진실성을 한눈에 읽는 교실 글쓰기 대시보드</h1>
+      <p class="showcase-lead">
+        과제 배포부터 Google 드라이브 자동 수합, 전체화면 이탈 통제, 외부 붙여넣기 원문 대조까지
+        서술형·논술형 수업을 위해 설계된 교사 전용 통합 관제 공간입니다.
+      </p>
+
+      <div class="showcase-features">
+        <div class="sf-card">
+          <div class="sf-icon">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          </div>
+          <div class="sf-text">
+            <strong>Google 드라이브 자동 아카이빙</strong>
+            <span>과제명과 다중 문항만 등록하면 내 드라이브에 과제 폴더, 학생별 Google 문서, 전용 점검 시트가 즉시 구축됩니다.</span>
+          </div>
+        </div>
+
+        <div class="sf-card">
+          <div class="sf-icon">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          </div>
+          <div class="sf-text">
+            <strong>전체화면 집중 잠금 모드</strong>
+            <span>학생이 글쓰기를 시작하면 전체화면으로 고정되며, 종료 전 무단 창 전환이나 화면 해제 시 원고를 잠그고 기록합니다.</span>
+          </div>
+        </div>
+
+        <div class="sf-card">
+          <div class="sf-icon">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          </div>
+          <div class="sf-text">
+            <strong>외부 붙여넣기 원문 하이라이트</strong>
+            <span>외부에서 복사해 붙여넣은 문장과 창 이탈 직후 입력을 본문 위 교정 하이라이트와 시간순 로그로 정밀 판별합니다.</span>
+          </div>
+        </div>
+
+        <div class="sf-card">
+          <div class="sf-icon">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line></svg>
+          </div>
+          <div class="sf-text">
+            <strong>AI 피드백과 채점 초안</strong>
+            <span>교사가 정한 방식과 채점 기준에 따라 AI가 초안을 만들고, 교사가 고쳐서 학생에게 돌려줍니다.</span>
+            <span style="margin-top:6px;color:#8f2d20;font-weight:700;">중요: AI 결과는 참고용입니다. 반드시 교사가 직접 확인하고 점검해 주세요.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="showcase-foot" style="justify-content:space-between;">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <span>Google Docs 실시간 동기화</span>
+        <span>·</span>
+        <span>다중 문항 서술형 지원</span>
+        <span>·</span>
+        <span>교사 개인 드라이브 독립 운영</span>
+      </div>
+      <span style="font-weight:700;color:var(--ink-secondary);">세명고 이동진 제작</span>
+    </div>
+  </section>
+
+  <section class="landing-auth">
+    <div class="auth-box">
+      <div class="auth-eyebrow">ADMINISTRATOR ACCESS</div>
+      <h2 id="pin-title">교사용 대시보드 접속</h2>
+      <p id="pin-desc" class="auth-sub">과제 개설 및 학생 집필 현황 열람을 위해 관리자 비밀번호를 입력해 주세요.</p>
+
+      <div id="first-setup-url-group" style="display:none;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+          <label class="auth-field-label" for="pin-webapp-url-input" style="margin:0;">방금 복사한 웹 앱 URL (.../exec)</label>
+          <button type="button" class="mini-btn" onclick="pasteToFirstSetupUrl()">붙여넣기</button>
+        </div>
+        <input type="text" id="pin-webapp-url-input" class="pin-input" style="padding:11px 12px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+
+      <label class="auth-field-label" for="pin-input">관리자 비밀번호</label>
+      <div class="pw-wrap">
+        <input type="password" id="pin-input" class="pin-input" placeholder="비밀번호 입력"
+               onkeydown="if(event.key==='Enter') submitTeacherPin()">
+        <button type="button" class="pw-eye" onclick="togglePinVisibility()" title="비밀번호 표시 전환">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </div>
+
+      <button id="pin-btn" class="btn-console-login" onclick="submitTeacherPin()">
+        <span id="pin-btn-text">대시보드 열기</span>
+        <svg class="ico" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+      </button>
+
+      <div id="pin-error" style="color:#b91c1c;font-size:13px;margin-top:12px;white-space:pre-line;line-height:1.5;"></div>
+
+      <div class="auth-help">
+        비밀번호 분실 시 연결된 마스터 스프레드시트 상단 [글쓰기 점검 관리] 메뉴에서 언제든 초기화할 수 있습니다.
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     2. 교사용 메인 콘솔 화면
+═══════════════════════════════════════════════════════ -->
+<div id="main-view" style="display:none;">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-console-title">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"></path><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path></svg>
+        글결 스튜디오 v2
+      </span>
+      <span style="font-size:11.5px;color:var(--ink-muted);font-weight:600;border-left:1px solid var(--line-strong);padding-left:10px;">세명고 이동진 제작</span>
+      <select id="assignment-selector" class="assignment-select" onchange="onSelectAssignment(this.value)" style="display:none;"></select>
+    </div>
+    <div class="top-actions">
+      <span class="theme-pick" role="group" aria-label="화면 색 고르기"><button type="button" data-theme-pick="" title="지금 원고지 갈색" aria-label="지금 원고지 갈색" aria-pressed="false" style="background:#a84e2e" onclick="pickTheme('')"></button><button type="button" data-theme-pick="ink" title="먹과 한지" aria-label="먹과 한지" aria-pressed="false" style="background:#1f1f1f" onclick="pickTheme('ink')"></button><button type="button" data-theme-pick="indigo" title="쪽빛" aria-label="쪽빛" aria-pressed="false" style="background:#2f4a7a" onclick="pickTheme('indigo')"></button><button type="button" data-theme-pick="pine" title="솔잎" aria-label="솔잎" aria-pressed="false" style="background:#2f5d46" onclick="pickTheme('pine')"></button><button type="button" data-theme-pick="plum" title="자두" aria-label="자두" aria-pressed="false" style="background:#7a3550" onclick="pickTheme('plum')"></button><button type="button" data-theme-pick="teal" title="먹색 청록" aria-label="먹색 청록" aria-pressed="false" style="background:#0f6b6b" onclick="pickTheme('teal')"></button></span>
+      <label style="font-size:12px;color:var(--ink-secondary);font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-right:4px;">
+        <input type="checkbox" id="auto-refresh-chk" checked onchange="toggleAutoRefresh()">
+        실시간 갱신
+      </label>
+      <button class="btn top-ghost" onclick="openShareModal()">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        동료 교사 공유
+      </button>
+      <button class="btn top-ghost" onclick="refreshDashboard(true)">
+        <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+        새로고침
+      </button>
+      <button class="btn top-cta" onclick="openCreateModal()">
+        <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        새 과제 개설
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- 사본을 처음 받은 동료 교사용: 최초 1회 본인 웹앱 주소 연결 안내 -->
+    <div id="webapp-setup-banner" style="display:none;background:linear-gradient(135deg,var(--accent-soft, #fff8f0) 0%,var(--accent-soft, #fdead6) 100%);border:2px solid var(--accent, #c85a32);border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 24px rgba(184,92,56,0.12);">
+      <div style="font-family:var(--font-serif);font-size:16px;font-weight:700;color:#69230e;margin-bottom:6px;">
+        최초 1회 필수 설정 — 배포하신 본인 웹 앱 주소(/exec)를 등록해 주세요
+      </div>
+      <div style="font-size:13px;color:#5c3424;line-height:1.68;margin-bottom:12px;">
+        1) 사본 시트 상단 <b>[확장 프로그램] → [Apps Script]</b> 클릭 &nbsp;→&nbsp;
+        2) 우측 상단 <b>[배포] → [새 배포]</b> 클릭<br>
+        3) 유형: <b>웹 앱</b> / 다음 사용자로 실행: <b>나</b> / 액세스 권한: <b>모든 사용자</b> 선택 후 배포 &nbsp;→&nbsp;
+        4) 발급된 <b>웹 앱 URL(.../exec)</b>을 아래에 붙여넣고 <b>[주소 검증 및 저장]</b>을 누르세요. (현재 이 화면을 웹 앱 URL로 여셨다면 브라우저 주소창의 주소를 그대로 붙여넣으시면 됩니다.)
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="text" id="setup-webapp-url-input" class="link-input" style="background:var(--surface, #fffdf9);border:1.5px solid var(--accent, #c85a32);" placeholder="https://script.google.com/macros/s/.../exec" onkeydown="if(event.key==='Enter') submitSaveWebAppUrl()">
+        <button type="button" class="btn" onclick="pasteClipboardToWebAppInput()">클립보드 붙여넣기</button>
+        <button id="save-webapp-url-btn" class="btn solid" onclick="submitSaveWebAppUrl()">주소 검증 및 저장</button>
+      </div>
+      <div id="setup-webapp-url-msg" style="font-size:13px;font-weight:600;margin-top:8px;white-space:pre-line;"></div>
+    </div>
+
+    <div id="empty-assignment-box" class="empty-state" style="display:none;">
+      <h2>첫 글쓰기 과제를 개설해 보세요</h2>
+      <p>
+        과제명과 서술형 문항을 입력하면 내 Google 드라이브에 <b>과제 폴더 · 학생 문서 폴더 · 점검 시트</b>가<br>
+        자동으로 구축되며 학생에게 바로 전달할 수 있는 전용 링크가 발급됩니다.
+      </p>
+      <button class="btn solid" style="font-size:14px;padding:12px 22px;" onclick="openCreateModal()">
+        첫 과제 폴더 및 학생용 링크 생성
+      </button>
+    </div>
+
+    <div id="dashboard-content" style="display:none;">
+      <div class="control-bar">
+        <div class="link-row">
+          <span class="link-tag">학생 전달용 링크</span>
+          <input type="text" id="student-link-input" class="link-input" readonly onclick="this.select()">
+          <button class="btn solid" onclick="copyStudentLink()">링크 복사</button>
+          <button class="btn" onclick="openQrModal()">
+            <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="3" height="3"></rect><line x1="21" y1="14" x2="21" y2="14.01"></line><line x1="21" y1="21" x2="21" y2="21.01"></line><line x1="17" y1="21" x2="17" y2="18"></line></svg>
+            QR 코드
+          </button>
+          <a id="open-student-preview" href="#" target="_blank" class="btn">
+            학생 화면 미리보기
+            <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+          </a>
+          <button id="edit-questions-btn" class="btn" onclick="openEditQuestionsModal()">문항 설정</button>
+          <button type="button" class="btn" style="color:var(--ink-secondary);" onclick="toggleManualWebAppBanner()" title="새 배포 후 웹 앱 주소가 바뀐 경우 재등록">배포주소 변경</button>
+        </div>
+
+        <div class="folder-toggles-row">
+          <div class="quick-links">
+            <a id="link-parent-folder" href="#" target="_blank" class="btn">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+              과제 폴더
+            </a>
+            <a id="link-student-folder" href="#" target="_blank" class="btn">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+              학생 문서함
+            </a>
+            <a id="link-result-sheet" href="#" target="_blank" class="btn">
+              <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+              점검 스프레드시트
+            </a>
+          </div>
+
+          <div class="toggle-group">
+            <button id="toggle-writing-btn" class="btn" onclick="toggleWritingAllowed()"></button>
+            <button id="toggle-fs-btn" class="btn" onclick="toggleRequireFullscreen()"></button>
+            <button id="toggle-paste-btn" class="btn" onclick="toggleBlockPaste()"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="label">등록 인원</div>
+          <div class="value" id="stat-total">0명</div>
+          <div class="sub" id="stat-started">집필 시작 0명</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><span class="status-dot dot-clean"></span> 정상 작성</div>
+          <div class="value" id="stat-clean" style="color:var(--ok);">0명</div>
+          <div class="sub">외부 복붙 · 무단이탈 없음</div>
+        </div>
+        <div class="stat-card">
+          <div class="label"><span class="status-dot dot-warn"></span> 확인 필요</div>
+          <div class="value" id="stat-warn" style="color:var(--warn);">0명</div>
+          <div class="sub">화면 전환 · 소량 붙여넣기</div>
+        </div>
+        <div class="stat-card suspect">
+          <div class="label"><span class="status-dot dot-suspect"></span> 복붙 의심</div>
+          <div class="value" id="stat-suspect">0명</div>
+          <div class="sub" id="stat-paste-events">외부 붙여넣기 누적 0건</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="ALL" onclick="setFilter('ALL')">전체</button>
+              <button class="filter-tab" data-filter="SUSPECT" onclick="setFilter('SUSPECT')">복붙 의심</button>
+              <button class="filter-tab" data-filter="WARN" onclick="setFilter('WARN')">확인 필요</button>
+              <button class="filter-tab" data-filter="CLEAN" onclick="setFilter('CLEAN')">정상</button>
+            </div>
+            <input type="text" id="search-input" class="search-box" placeholder="이름 · 학번 검색" oninput="renderRoster()">
+          </div>
+
+          <div class="roster-list">
+            <table class="roster-table">
+              <thead>
+                <tr>
+                  <th><input type="checkbox" id="fx-all" aria-label="보이는 학생 모두 고르기" onclick="fxPickAll(this.checked)" /></th>
+                  <th>학번</th>
+                  <th>성명</th>
+                  <th>판정</th>
+                  <th>분량</th>
+                  <th title="1분마다 쓴 글자 수입니다. 붉은 막대는 붙여넣기, 점선 칸은 창 이탈입니다.">쓰는 흐름</th>
+                  <th>외부 복붙</th>
+                  <th>화면 이탈</th>
+                  <th>제출 · 피드백</th>
+                </tr>
+              </thead>
+              <tbody id="roster-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div id="detail-empty" style="padding:64px 24px;text-align:center;color:var(--ink-muted);font-size:13.5px;">
+            좌측 명단에서 학생을 선택하면 문항별 원고(외부 붙여넣기 구간 하이라이트)와 상세 로그가 표시됩니다.
+          </div>
+
+          <div id="detail-content" style="display:none;">
+            <div class="panel-head">
+              <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <strong id="d-student-title" style="font-size:15.5px;"></strong>
+                <span id="d-verdict-badge" class="v-badge"></span>
+                <span id="d-saved-time" style="font-size:12px;color:var(--ink-muted);"></span>
+              </div>
+              <a id="d-doc-link" href="#" target="_blank" class="btn">
+                Google 문서 원문 열기
+                <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+
+            <div class="detail-body">
+              <p id="d-odd" style="display:none;"></p>
+              <div class="detail-metrics">
+                <div class="metric-box">
+                  <div class="m-label">총 원고 분량</div>
+                  <div class="m-val" id="d-chars">0자</div>
+                </div>
+                <div class="metric-box">
+                  <div class="m-label">실제 집필 시간</div>
+                  <div class="m-val" id="d-time">0분</div>
+                </div>
+                <div class="metric-box">
+                  <div class="m-label">외부 붙여넣기</div>
+                  <div class="m-val" id="d-ext-paste" style="color:var(--danger);">0회 (0자)</div>
+                </div>
+                <div class="metric-box">
+                  <div class="m-label">창 전환 · 화면 해제</div>
+                  <div class="m-val" id="d-blur">0회 (0초)</div>
+                </div>
+              </div>
+
+              <div class="section-subtitle">
+                <span>문항별 작성 원고</span>
+                <span style="font-size:12px;font-weight:500;color:var(--danger);">밑줄 하이라이트 = 외부 붙여넣기 구간</span>
+              </div>
+              <div id="d-essay-viewer" class="essay-viewer"></div>
+
+              <div class="section-subtitle">
+                <span>감지 이벤트 타임라인</span>
+                <span id="d-event-count" style="font-size:12px;color:var(--ink-muted);"></span>
+              </div>
+              <div id="d-event-list" class="event-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--ink-muted);">
+      <span>글결 스튜디오 v2 — 교실 글쓰기 · 집필 진실성 통합 관제 콘솔</span>
+      <span style="font-weight:600;color:var(--ink-secondary);">세명고 이동진 제작</span>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     3. 새 과제 개설 모달
+═══════════════════════════════════════════════════════ -->
+<div id="create-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2>새 글쓰기 과제 개설</h2>
+    <p class="desc">
+      과제명과 문항을 설정하면 내 Google 드라이브에 <b>과제 폴더 · 학생 문서함 · 점검 스프레드시트</b>가 자동 생성되고 학생용 링크가 발급됩니다.
+    </p>
+
+    <div class="f-group">
+      <label for="new-name">과제명 *</label>
+      <input type="text" id="new-name" placeholder="예: 사회문제를 다룬 단편소설 읽고 서술형 글쓰기">
+    </div>
+
+    <div class="f-group">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+        <label style="margin:0;">서술형 문항 설정 (복수 문항 추가 가능)</label>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="addDraftQuestion('create')">
+          + 문항 추가
+        </button>
+      </div>
+      <div id="create-q-list" class="q-builder-list"></div>
+    </div>
+
+    <label class="check-card">
+      <input type="checkbox" id="new-require-fs" checked style="margin-top:3px;">
+      <div>
+        <strong>전체화면 집중 잠금 모드 적용 (권장)</strong><br>
+        <span style="color:var(--ink-secondary);font-size:12px;">학생이 글쓰기를 시작하면 전체화면으로 전환되며, [나가기] 전 무단 화면 전환 시 원고가 잠기고 기록됩니다.</span>
+      </div>
+    </label>
+
+    <div class="f-group">
+      <label>외부 붙여넣기 처리 정책</label>
+      <div class="radio-box">
+        <label class="radio-option">
+          <input type="radio" name="pasteMode" value="record" checked>
+          <div>
+            <strong>입력 허용 후 100% 원문 기록 및 하이라이트 표시 (권장)</strong><br>
+            <span style="color:var(--ink-muted);font-size:12px;">외부 붙여넣기 시각, 문항, 원문 전체가 대시보드와 스프레드시트에 기록됩니다.</span>
+          </div>
+        </label>
+        <label class="radio-option">
+          <input type="radio" name="pasteMode" value="block">
+          <div>
+            <strong>외부 붙여넣기 원천 차단</strong><br>
+            <span style="color:var(--ink-muted);font-size:12px;">외부 복사 텍스트 입력 자체를 막고 시도 원문을 기록합니다. (문서 내 자기 문장 이동은 허용)</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div id="create-error" style="color:var(--danger);font-size:13px;margin-bottom:10px;"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="closeCreateModal()">취소</button>
+      <button id="create-submit-btn" class="btn solid" onclick="submitCreateAssignment()">
+        폴더 생성 및 학생용 링크 발급
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     4. 문항 편집 모달
+═══════════════════════════════════════════════════════ -->
+<div id="edit-q-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2>문항 설정 · 추가 및 수정</h2>
+    <p class="desc">문항을 추가하거나 발문을 수정할 수 있습니다. 저장 즉시 학생 화면에 반영됩니다.</p>
+
+    <div class="f-group">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <label style="margin:0;">문항 목록</label>
+        <button type="button" class="btn" style="padding:4px 10px;font-size:12px;" onclick="addDraftQuestion('edit')">
+          + 문항 추가
+        </button>
+      </div>
+      <div id="edit-q-list" class="q-builder-list"></div>
+    </div>
+
+    <div id="edit-q-error" style="color:var(--danger);font-size:13px;margin-bottom:10px;"></div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px;">
+      <button class="btn" onclick="closeEditQuestionsModal()">취소</button>
+      <button id="save-q-btn" class="btn solid" onclick="submitSaveQuestions()">변경사항 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     5. 동료 선생님 공유 링크 모달
+═══════════════════════════════════════════════════════ -->
+<div id="share-modal" class="modal-backdrop">
+  <div class="modal-card">
+    <h2>동료 선생님께 이 도구 공유하기</h2>
+    <p class="desc">
+      아래 <b>전용 배포 안내 페이지 링크</b>를 동료 선생님께 전달해 주세요.<br>
+      링크를 열면 도구 소개와 함께 <b>[내 Google 드라이브에 사본 만들기]</b> 버튼 및 1분 초기 설정 안내가 제공됩니다.
+    </p>
+
+    <div id="share-loading" style="padding:18px 0;font-size:13.5px;color:var(--ink-secondary);">
+      깨끗한 배포용 사본과 안내 페이지 링크를 준비하고 있습니다...
+    </div>
+
+    <div id="share-ready" style="display:none;">
+      <div class="f-group">
+        <label>동료 선생님 전달용 안내 페이지 링크</label>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="share-page-url" class="link-input" readonly onclick="this.select()">
+          <button class="btn solid" onclick="copyTextFromInput('share-page-url', '동료 교사용 안내 페이지 링크가 복사되었습니다.')">링크 복사</button>
+          <a id="share-page-preview" href="#" target="_blank" class="btn">열어보기</a>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <label>메신저 전달용 추천 메시지</label>
+        <textarea id="share-guide-text" readonly style="min-height:110px;background:var(--surface-subtle, #faf6ec);font-size:12.5px;line-height:1.6;" onclick="this.select()"></textarea>
+        <button class="btn" style="margin-top:6px;width:100%;justify-content:center;" onclick="copyTextFromInput('share-guide-text', '안내 메시지와 링크가 복사되었습니다.')">
+          안내 메시지 + 링크 함께 복사
+        </button>
+      </div>
+    </div>
+
+    <div id="share-error" style="color:var(--danger);font-size:13px;margin-top:8px;"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;">
+      <button class="btn" style="font-size:12px;color:var(--ink-muted);" onclick="loadSharePageInfo(true)">최신 버전으로 사본 갱신</button>
+      <button class="btn" onclick="closeShareModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     6. 학생용 링크 QR 코드 보기 및 다운로드 모달
+═══════════════════════════════════════════════════════ -->
+<div id="qr-modal" class="modal-backdrop">
+  <div class="modal-card" style="max-width:460px;text-align:center;">
+    <h2 id="qr-modal-title" style="margin-bottom:4px;">학생 접속용 QR 코드</h2>
+    <p class="desc" style="margin-bottom:18px;">
+      교실 화면에 바로 띄워 스캔하게 하거나, 고화질 PNG 이미지로 내려받아 활동지·슬라이드에 삽입할 수 있습니다.
+    </p>
+
+    <div style="background:var(--surface-subtle, #faf6ec);border:1.5px solid var(--line-strong, #d5c7af);border-radius:10px;padding:22px;display:inline-flex;flex-direction:column;align-items:center;margin-bottom:18px;">
+      <canvas id="qr-preview-canvas" width="280" height="280" style="width:260px;height:260px;background:#fff;border:1px solid var(--line, #dfd3bc);border-radius:6px;"></canvas>
+      <div id="qr-caption-name" style="margin-top:12px;font-size:13.5px;font-weight:700;color:var(--ink);"></div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn solid" style="width:100%;justify-content:center;padding:12px;" onclick="downloadQrPosterPng()">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+        과제명 포함 안내 카드 다운로드 (PNG)
+      </button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1;justify-content:center;padding:10px;" onclick="downloadQrOnlyPng()">
+          QR 코드만 다운로드 (PNG)
+        </button>
+        <button class="btn" style="flex:1;justify-content:center;padding:10px;" onclick="copyQrToClipboard()">
+          이미지 복사 (붙여넣기용)
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;margin-top:16px;">
+      <button class="btn" onclick="closeQrModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const BOOT = <?!= bootJson ?>;
+
+  let teacherToken = '';
+  // 화면 색: 고른 색은 설정으로 저장되어 다른 기기에서도 같게 보인다
+  function showTheme(t) {
+    document.documentElement.setAttribute('data-theme', t || '');
+    document.querySelectorAll('[data-theme-pick]').forEach(function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-pick') === (t || ''))); });
+    try { localStorage.setItem('ggTheme', t || ''); } catch (e) {}
+  }
+  function pickTheme(t) {
+    showTheme(t);
+    BOOT.theme = t;
+    if (teacherToken) google.script.run.setUiTheme(teacherToken, t);
+  }
+  showTheme(BOOT.theme || '');
+  let knownWebAppBaseUrl = BOOT.webAppBaseUrl || '';
+  let assignments = [];
+  let currentAssignment = null;
+  let students = [];
+  let selectedStudentKey = '';
+  let activeFilter = 'ALL';
+  let autoRefreshTimer = null;
+  let wantedAid = '';           // 마지막으로 고른 과제. 늦게 온 다른 과제의 응답은 버린다
+  let toastTimer = null;
+
+  let createQuestionsDraft = [{ title: '', guide: '' }];
+  let editQuestionsDraft = [{ title: '', guide: '' }];
+
+  (function init() {
+    if (knownWebAppBaseUrl) {
+    }
+
+    if (BOOT.autoTeacherToken) {
+      teacherToken = BOOT.autoTeacherToken;
+      enterMainDashboard();
+      return;
+    }
+
+    try {
+      const saved = sessionStorage.getItem('gdoc_ai_teacher_token');
+      if (saved) {
+        teacherToken = saved;
+        enterMainDashboard();
+        return;
+      }
+    } catch (e) {}
+
+    showPinGate(!BOOT.hasPin);
+  })();
+
+  function togglePinVisibility() {
+    const inp = document.getElementById('pin-input');
+    inp.type = (inp.type === 'password') ? 'text' : 'password';
+  }
+
+  function pasteToFirstSetupUrl() {
+    const inp = document.getElementById('pin-webapp-url-input');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(txt) {
+        if (txt && txt.trim()) inp.value = txt.trim();
+        else inp.focus();
+      }).catch(function() { inp.focus(); });
+    } else {
+      inp.focus();
+    }
+  }
+
+  function showPinGate(isFirstSetup) {
+    document.getElementById('main-view').style.display = 'none';
+    document.getElementById('pin-view').style.display = 'grid';
+    const needUrl = isFirstSetup && !knownWebAppBaseUrl;
+    document.getElementById('first-setup-url-group').style.display = needUrl ? 'block' : 'none';
+
+    if (isFirstSetup) {
+      document.getElementById('pin-title').textContent = '초기 관리자 설정 (1회)';
+      document.getElementById('pin-desc').textContent = needUrl
+        ? '배포 완료 창에서 복사한 웹 앱 URL(/exec)과 교사 전용 비밀번호(6자 이상)를 입력하면 설정이 완료됩니다.'
+        : '처음 접속하셨습니다. 학생의 콘솔 접근을 차단하기 위해 교사 전용 비밀번호(6자 이상)를 설정해 주세요.';
+      document.getElementById('pin-btn-text').textContent = '설정 저장 후 시작하기';
+    } else {
+      document.getElementById('pin-title').textContent = '교사용 대시보드 접속';
+      document.getElementById('pin-desc').textContent =
+        '과제 개설 및 학생 집필 현황 열람을 위해 설정하신 관리자 비밀번호를 입력해 주세요.';
+      document.getElementById('pin-btn-text').textContent = '대시보드 열기';
+    }
+  }
+
+  function submitTeacherPin() {
+    const pin = document.getElementById('pin-input').value.trim();
+    const urlGroup = document.getElementById('first-setup-url-group');
+    const urlVal = (urlGroup && urlGroup.style.display !== 'none')
+      ? document.getElementById('pin-webapp-url-input').value.trim()
+      : '';
+    const errEl = document.getElementById('pin-error');
+    errEl.textContent = '';
+
+    if (urlGroup && urlGroup.style.display !== 'none' && !urlVal) {
+      errEl.textContent = '배포 완료 창에서 복사한 웹 앱 URL(.../exec)을 붙여넣어 주세요.';
+      return;
+    }
+    if (pin.length < (BOOT.hasPin ? 1 : 6)) {
+      errEl.textContent = BOOT.hasPin ? '비밀번호를 입력해 주세요.' : '비밀번호는 6자 이상으로 정해 주세요.';
+      return;
+    }
+
+    const btn = document.getElementById('pin-btn');
+    btn.disabled = true;
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (!res || res.error) {
+          errEl.textContent = res ? res.error : '인증 오류';
+          return;
+        }
+        teacherToken = res.teacherToken;
+        if (res.webAppBaseUrl) {
+          knownWebAppBaseUrl = res.webAppBaseUrl;
+        }
+        try { sessionStorage.setItem('gdoc_ai_teacher_token', teacherToken); } catch (e) {}
+        enterMainDashboard();
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        errEl.textContent = '서버 오류: ' + (err.message || String(err));
+      })
+      .setupOrVerifyTeacherPin(pin, !BOOT.hasPin, urlVal);
+  }
+
+  function enterMainDashboard() {
+    document.getElementById('pin-view').style.display = 'none';
+    document.getElementById('main-view').style.display = 'block';
+    refreshDashboard(false, BOOT.initialAid || '');
+    toggleAutoRefresh();
+    if (BOOT.langAsked) google.script.run.setUiLang(teacherToken, BOOT.lang);   // 설치 앱에서 고른 언어를 학생 화면에도 쓴다
+  }
+
+  function detectClientBaseUrl() {
+    if (knownWebAppBaseUrl) return knownWebAppBaseUrl;
+    if (BOOT.webAppBaseUrl) return BOOT.webAppBaseUrl;
+    try {
+      const href = window.location.href.split('?')[0];
+      if (/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/(exec|dev)$/.test(href)) {
+        return href;
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function refreshDashboard(showConfirm, targetAidOverride) {
+    if (typeof targetAidOverride === 'string') wantedAid = targetAidOverride;
+    const aidToLoad = wantedAid || (currentAssignment ? currentAssignment.aid : (BOOT.initialAid || ''));
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || res.authExpired) {
+          try { sessionStorage.removeItem('gdoc_ai_teacher_token'); } catch (e) {}
+          showPinGate(false);
+          return;
+        }
+        if (res.error) {
+          showToast('오류: ' + res.error);
+          return;
+        }
+
+        if (wantedAid && aidToLoad !== wantedAid) return;
+        knownWebAppBaseUrl = res.webAppBaseUrl || '';
+        assignments = res.assignments || [];
+        currentAssignment = res.currentAssignment || null;
+        students = res.students || [];
+
+        renderDashboardAll();
+        if (showConfirm) showToast('최신 현황으로 갱신되었습니다.');
+      })
+      .withFailureHandler(function(err) {
+        if (showConfirm) showToast('통신 오류: ' + (err.message || String(err)));
+      })
+      .getTeacherDashboardData(teacherToken, aidToLoad, detectClientBaseUrl());
+  }
+
+  function toggleAutoRefresh() {
+    if (autoRefreshTimer) {
+      clearInterval(autoRefreshTimer);
+      autoRefreshTimer = null;
+    }
+    if (document.getElementById('auto-refresh-chk').checked) {
+      autoRefreshTimer = setInterval(function() {
+        if (!document.hidden && teacherToken && currentAssignment) {
+          refreshDashboard(false);
+        }
+      }, 10000);
+    }
+  }
+
+  function onSelectAssignment(aid) {
+    selectedStudentKey = '';
+    refreshDashboard(true, aid);
+  }
+
+  function cleanVerdictText(code) {
+    switch (code) {
+      case 'SUSPECT': return '복붙 의심';
+      case 'WARN': return '확인 필요';
+      case 'CLEAN': return '정상';
+      default: return '시작 전';
+    }
+  }
+
+  // 명단의 '쓰는 흐름' 작은 그래프: 1분마다 쓴 글자 수
+  function flowHtml(f) {
+    if (!f || !f.v || !f.v.length) return '<span class="flow-none">-</span>';
+    const W = 3, G = 1, H = 20, some = f.v.filter(function(n) { return n > 0; }).sort(function(x, y) { return x - y; }), top = Math.max(12, (some[Math.floor(some.length / 2)] || 0) * 2);
+    let out = '';
+    f.v.forEach(function(n, i) {
+      const x = i * (W + G), paste = f.p.indexOf(i) !== -1, away = f.a.indexOf(i) !== -1;
+      const hgt = n > 0 ? Math.max(2, Math.min(H, Math.round(n / top * H))) : 0;
+      if (away) out += '<rect class="fl-a" x="' + (x + 0.5) + '" y="0.5" width="' + (W - 1) + '" height="' + (H - 1) + '"/>';
+      if (hgt) out += '<rect class="' + (paste ? 'fl-p' : 'fl-b') + '" x="' + x + '" y="' + (H - hgt) + '" width="' + W + '" height="' + hgt + '"/>';
+    });
+    const w = f.v.length * (W + G);
+    return '<svg class="flow" width="' + w + '" height="' + H + '" viewBox="0 0 ' + w + ' ' + H + '" role="img" aria-label="쓰는 흐름"><title>' + f.min + '분 동안의 기록' + (f.p.length ? ' · 붙여넣기 있음' : '') + (f.a.length ? ' · 창 이탈 있음' : '') + '</title>' + out + '</svg>';
+  }
+
+  function verdictBadgeHtml(code) {
+    const dotCls = code === 'SUSPECT' ? 'dot-suspect'
+                 : code === 'WARN' ? 'dot-warn'
+                 : code === 'CLEAN' ? 'dot-clean' : 'dot-idle';
+    return '<span class="v-badge v-' + escapeHtml(code) + '">' +
+           '<span class="status-dot ' + dotCls + '"></span>' +
+           escapeHtml(cleanVerdictText(code)) + '</span>';
+  }
+
+  let manualWebAppBannerOpen = false;
+
+  function renderDashboardAll() {
+    document.getElementById('webapp-setup-banner').style.display =
+      (!knownWebAppBaseUrl || manualWebAppBannerOpen) ? 'block' : 'none';
+
+    const sel = document.getElementById('assignment-selector');
+    if (assignments.length === 0 || !currentAssignment) {
+      sel.style.display = 'none';
+      document.getElementById('empty-assignment-box').style.display = 'block';
+      document.getElementById('dashboard-content').style.display = 'none';
+      return;
+    }
+
+    document.getElementById('empty-assignment-box').style.display = 'none';
+    document.getElementById('dashboard-content').style.display = 'block';
+
+    sel.style.display = 'inline-block';
+    sel.innerHTML = assignments.map(function(a) {
+      const selected = (a.aid === currentAssignment.aid) ? ' selected' : '';
+      const qCnt = Array.isArray(a.questions) ? a.questions.length : 1;
+      return '<option value="' + escapeHtml(a.aid) + '"' + selected + '>' +
+             escapeHtml(a.name) + ' (' + (window.ggT||function(x){return x})(qCnt + '문항') + ' · ' + escapeHtml((a.createdAt || '').substring(0, 10)) + ')</option>';
+    }).join('');
+
+    const stuLink = currentAssignment.studentLink || '';
+    document.getElementById('student-link-input').value = stuLink || '웹앱 배포 주소를 확인해 주세요';
+    document.getElementById('open-student-preview').href = stuLink || '#';
+    document.getElementById('link-parent-folder').href = currentAssignment.parentFolderUrl || '#';
+    document.getElementById('link-student-folder').href = currentAssignment.studentFolderUrl || '#';
+    document.getElementById('link-result-sheet').href = currentAssignment.resultSheetUrl || '#';
+
+    const curQs = Array.isArray(currentAssignment.questions) ? currentAssignment.questions : [];
+    document.getElementById('edit-questions-btn').textContent = '문항 설정 (' + Math.max(1, curQs.length) + ')';
+
+    const wBtn = document.getElementById('toggle-writing-btn');
+    if (currentAssignment.writingAllowed !== false) {
+      wBtn.className = 'btn state-on';
+      wBtn.textContent = '작성 허용 중';
+    } else {
+      wBtn.className = 'btn state-warn';
+      wBtn.textContent = '작성 마감(잠금)';
+    }
+
+    const fsBtn = document.getElementById('toggle-fs-btn');
+    if (currentAssignment.requireFullscreen !== false) {
+      fsBtn.className = 'btn state-neutral';
+      fsBtn.textContent = '전체화면 잠금: 켜짐';
+    } else {
+      fsBtn.className = 'btn';
+      fsBtn.textContent = '전체화면 잠금: 꺼짐';
+    }
+
+    const pBtn = document.getElementById('toggle-paste-btn');
+    if (currentAssignment.blockExternalPaste) {
+      pBtn.className = 'btn state-warn';
+      pBtn.textContent = '외부 복붙: 차단 모드';
+    } else {
+      pBtn.className = 'btn state-neutral';
+      pBtn.textContent = '외부 복붙: 기록 모드';
+    }
+
+    let startedCnt = 0, cleanCnt = 0, warnCnt = 0, suspectCnt = 0, totalExtEvents = 0;
+    students.forEach(function(s) {
+      if (s.started || s.charCount > 0) startedCnt++;
+      if (s.verdictCode === 'CLEAN') cleanCnt++;
+      else if (s.verdictCode === 'WARN') warnCnt++;
+      else if (s.verdictCode === 'SUSPECT') suspectCnt++;
+      totalExtEvents += (s.externalPasteCount || 0) + (s.blockedPasteCount || 0);
+    });
+
+    document.getElementById('stat-total').textContent = students.length + '명';
+    document.getElementById('stat-started').textContent = '집필 시작 ' + startedCnt + '명';
+    document.getElementById('stat-clean').textContent = cleanCnt + '명';
+    document.getElementById('stat-warn').textContent = warnCnt + '명';
+    document.getElementById('stat-suspect').textContent = suspectCnt + '명';
+    document.getElementById('stat-paste-events').textContent = '외부 붙여넣기·시도 누적 ' + totalExtEvents + '건';
+
+    renderRoster();
+
+    if (selectedStudentKey) {
+      const found = students.find(function(s) { return s.studentKey === selectedStudentKey; });
+      if (found) renderStudentDetail(found);
+      else clearStudentDetail();
+    } else if (students.length > 0) {
+      const firstSuspect = students.find(function(s) { return s.verdictCode === 'SUSPECT'; }) || students[0];
+      selectedStudentKey = firstSuspect.studentKey;
+      renderRoster();
+      renderStudentDetail(firstSuspect);
+    } else {
+      clearStudentDetail();
+    }
+  }
+
+  function setFilter(f) {
+    activeFilter = f;
+    document.querySelectorAll('.filter-tab').forEach(function(btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === f);
+    });
+    renderRoster();
+  }
+
+  function renderRoster() {
+    const q = document.getElementById('search-input').value.trim().toLowerCase();
+    const tbody = document.getElementById('roster-tbody');
+
+    const filtered = students.filter(function(s) {
+      if (activeFilter !== 'ALL' && s.verdictCode !== activeFilter) return false;
+      if (q && s.name.toLowerCase().indexOf(q) === -1 && s.studentIdLabel.indexOf(q) === -1) return false;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--ink-muted);padding:38px 12px;cursor:default;">조건에 해당하는 학생이 없습니다.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(function(s) {
+      const isSel = (s.studentKey === selectedStudentKey) ? ' class="selected"' : '';
+      const extText = (s.externalPasteCount > 0 || s.blockedPasteCount > 0)
+        ? ('<strong style="color:var(--danger);">' + s.externalPasteCount + '회</strong> (' + s.externalPasteChars + '자)' +
+           (s.blockedPasteCount > 0 ? ' · 차단 ' + s.blockedPasteCount : ''))
+        : '<span style="color:var(--ink-muted);">0</span>';
+
+      return '<tr' + isSel + ' onclick="selectStudent(\'' + escapeJs(s.studentKey) + '\')">' +
+        '<td onclick="event.stopPropagation()">' + (window.fxCheck ? fxCheck(s) : '') + '</td>' +
+        '<td>' + escapeHtml(s.studentIdLabel) + '</td>' +
+        '<td><strong>' + escapeHtml(s.name) + '</strong></td>' +
+        '<td>' + verdictBadgeHtml(s.verdictCode) + (s.odd ? '<span class="v-badge v-odd" title="기록과 글이 맞지 않음">기록 불일치</span>' : '') + '</td>' +
+        '<td>' + s.charCount.toLocaleString() + '자</td>' +
+        '<td>' + flowHtml(s.flow) + '</td>' +
+        '<td>' + extText + '</td>' +
+        '<td>' + (s.blurCount > 0 ? '<strong style="color:var(--warn);">' + s.blurCount + '회</strong>' : '<span style="color:var(--ink-muted);">0</span>') + '</td>' +
+        '<td>' + (window.fxState ? fxState(s) : '') + '</td>' +
+        '</tr>';
+    }).join('');
+    if (window.fxCount) fxCount(filtered);
+  }
+
+  function selectStudent(studentKey) {
+    selectedStudentKey = studentKey;
+    renderRoster();
+    const found = students.find(function(s) { return s.studentKey === studentKey; });
+    if (found) renderStudentDetail(found);
+  }
+
+  function clearStudentDetail() {
+    document.getElementById('detail-empty').style.display = 'block';
+    document.getElementById('detail-content').style.display = 'none';
+  }
+
+  function renderStudentDetail(s) {
+    document.getElementById('detail-empty').style.display = 'none';
+    document.getElementById('detail-content').style.display = 'block';
+
+    document.getElementById('d-student-title').textContent = s.studentIdLabel + ' ' + s.name;
+    document.getElementById('d-verdict-badge').outerHTML =
+      verdictBadgeHtml(s.verdictCode).replace('class="v-badge', 'id="d-verdict-badge" class="v-badge');
+
+    document.getElementById('d-saved-time').textContent =
+      s.lastSavedAt ? ('최종 저장 ' + s.lastSavedAt) : '';
+    const oddBox = document.getElementById('d-odd');
+    oddBox.style.display = s.odd ? '' : 'none';
+    if (s.odd) {
+      const why = [];
+      if (s.odd.count > 0) why.push('붙여넣기 기록 없이 글이 한꺼번에 늘어난 적이 ' + s.odd.count + '번 있습니다(약 ' + s.odd.chars.toLocaleString() + '자).');
+      if (s.odd.fast) why.push('글을 쓴 시간에 견주어 글이 너무 많습니다.');
+      oddBox.innerHTML = '<strong>기록과 글이 맞지 않습니다.</strong> ' + escapeHtml(why.join(' ')) +
+        ' 감지 기능을 끄고 썼거나 다른 곳에서 쓴 글을 옮겼을 수 있습니다. <strong>참고용 표시이니</strong>, [과정 다시보기]로 확인하고 학생과 이야기해 보세요. 기기를 바꿔 이어 쓴 경우에도 나올 수 있습니다.';
+    }
+    document.getElementById('d-doc-link').href = s.docUrl || '#';
+    document.getElementById('d-doc-link').style.display = s.docUrl ? '' : 'none';
+
+    document.getElementById('d-chars').textContent =
+      s.charCount.toLocaleString() + '자 (공백제외 ' + s.charCountNoSpace.toLocaleString() + ')';
+    document.getElementById('d-time').textContent = formatDuration(s.activeSeconds);
+
+    const ratio = s.charCount > 0 ? Math.round((s.externalPasteChars / s.charCount) * 100) : 0;
+    document.getElementById('d-ext-paste').textContent =
+      s.externalPasteCount + '회 · ' + s.externalPasteChars.toLocaleString() + '자 (' + ratio + '%)' +
+      (s.blockedPasteCount > 0 ? ' / 차단 ' + s.blockedPasteCount + '회' : '');
+    document.getElementById('d-blur').textContent =
+      s.blurCount + '회 (' + formatDuration(s.awaySeconds) + ')';
+
+    const viewer = document.getElementById('d-essay-viewer');
+    const qs = (currentAssignment && Array.isArray(currentAssignment.questions) && currentAssignment.questions.length > 0)
+      ? currentAssignment.questions
+      : [{ title: '', guide: '' }];
+    const answers = Array.isArray(s.answers) ? s.answers : [s.content || ''];
+    const isMulti = qs.length > 1;
+
+    viewer.innerHTML = qs.map(function(q, idx) {
+      const ans = String(answers[idx] || '');
+      const headerLabel = (isMulti ? ('문항 ' + (idx + 1)) : '작성 주제') +
+                          (q.title ? (' — ' + q.title) : '') +
+                          (q.guide ? (' (' + q.guide + ')') : '');
+      const showHeader = isMulti || !!q.title || !!q.guide;
+
+      const bodyHtml = ans
+        ? buildHighlightedEssayHtml(ans, s.events || [])
+        : '<span style="color:var(--ink-muted);font-family:var(--font-sans);font-size:13.5px;">(작성된 원고가 없습니다.)</span>';
+
+      return '<div class="ans-block">' +
+        (showHeader
+          ? '<div class="ans-q-title"><span>' + escapeHtml(headerLabel) + '</span><span style="white-space:nowrap;color:var(--ink-muted);">' + ans.length.toLocaleString() + '자</span></div>'
+          : '') +
+        '<div class="ans-body-text">' + bodyHtml + '</div>' +
+      '</div>';
+    }).join('');
+
+    const events = (s.events || []).slice().reverse();
+    document.getElementById('d-event-count').textContent = '총 ' + events.length + '건';
+    const evBox = document.getElementById('d-event-list');
+
+    if (events.length === 0) {
+      evBox.innerHTML = '<div style="color:var(--ink-muted);font-size:13px;padding:10px 0;">기록된 외부 붙여넣기나 화면 이탈 내역이 없습니다.</div>';
+      return;
+    }
+
+    evBox.innerHTML = events.map(function(ev) {
+      let cls = 'external';
+      let label = '외부 붙여넣기';
+      if (ev.type === 'EXTERNAL_DROP') { cls = 'external'; label = '외부 텍스트 드래그 삽입'; }
+      else if (ev.type === 'BULK_INSERT') { cls = 'external'; label = '일괄 대량 입력 (클립보드 추정)'; }
+      else if (ev.type === 'BLOCKED_PASTE') { cls = 'blocked'; label = '외부 붙여넣기 시도 (차단됨)'; }
+      else if (ev.type === 'FULLSCREEN_EXIT') { cls = 'switch'; label = '전체화면 무단 해제'; }
+      else if (ev.type === 'WINDOW_SWITCH') { cls = 'switch'; label = '다른 창·앱 전환 감지'; }
+      else if (ev.type === 'INTERNAL_PASTE') { cls = 'internal'; label = '문서 내 자기 문장 이동'; }
+
+      const qTag = (isMulti && ev.qNum && ev.type !== 'FULLSCREEN_EXIT' && ev.type !== 'WINDOW_SWITCH')
+        ? ('[문항 ' + ev.qNum + '] ')
+        : '';
+
+      const charInfo = (ev.charCount && ev.charCount > 0) ? (' · ' + ev.charCount + '자') : '';
+      const awayTag = ev.afterAway
+        ? '<span style="color:var(--danger);font-weight:600;">직전 ' + (ev.awaySec || 0) + '초 창 이탈 직후</span> · '
+        : '';
+
+      return '<div class="event-card ' + cls + '">' +
+        '<div class="event-meta">' +
+          '<strong style="color:var(--ink);">' + escapeHtml(qTag) + label + charInfo + '</strong>' +
+          '<span>' + awayTag + escapeHtml(ev.time || '') + '</span>' +
+        '</div>' +
+        '<div class="event-snippet">' + escapeHtml(ev.text || '') + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  function buildHighlightedEssayHtml(content, events) {
+    const extSnippets = [];
+    events.forEach(function(ev) {
+      if (ev.type === 'EXTERNAL_PASTE' || ev.type === 'EXTERNAL_DROP' || ev.type === 'BULK_INSERT') {
+        const t = String(ev.text || '').replace(/\r\n/g, '\n').trim();
+        if (t.length >= 4) extSnippets.push(t);
+      }
+    });
+
+    if (extSnippets.length === 0) return escapeHtml(content);
+
+    const normContent = content.replace(/\r\n/g, '\n');
+    const markMask = new Uint8Array(normContent.length);
+
+    function markSubstringAll(needle) {
+      if (!needle) return false;
+      let foundAny = false;
+      let startIdx = 0;
+      while (startIdx < normContent.length) {
+        const idx = normContent.indexOf(needle, startIdx);
+        if (idx === -1) break;
+        foundAny = true;
+        for (let k = idx; k < idx + needle.length; k++) markMask[k] = 1;
+        startIdx = idx + Math.max(1, needle.length);
+      }
+      return foundAny;
+    }
+
+    extSnippets.forEach(function(snip) {
+      const exactMatched = markSubstringAll(snip);
+      if (!exactMatched && snip.length >= 16) {
+        const clauses = snip.split(/[\n.?!,]+/).map(function(c) { return c.trim(); });
+        clauses.forEach(function(clause) {
+          if (clause.length >= 10) markSubstringAll(clause);
+        });
+      }
+    });
+
+    let html = '';
+    let inMark = false;
+    for (let i = 0; i < normContent.length; i++) {
+      const m = markMask[i] === 1;
+      if (m && !inMark) { html += '<mark class="hl-ext">'; inMark = true; }
+      else if (!m && inMark) { html += '</mark>'; inMark = false; }
+      html += escapeHtml(normContent.charAt(i));
+    }
+    if (inMark) html += '</mark>';
+    return html;
+  }
+
+  function getDraftArray(mode) {
+    return mode === 'create' ? createQuestionsDraft : editQuestionsDraft;
+  }
+
+  function syncDraftFromDom(mode) {
+    const arr = getDraftArray(mode);
+    const prefix = mode + '-q-';
+    for (let i = 0; i < arr.length; i++) {
+      const tEl = document.getElementById(prefix + 'title-' + i);
+      const gEl = document.getElementById(prefix + 'guide-' + i);
+      if (tEl) arr[i].title = tEl.value;
+      if (gEl) arr[i].guide = gEl.value;
+    }
+  }
+
+  function renderQuestionBuilder(mode) {
+    const arr = getDraftArray(mode);
+    const box = document.getElementById(mode + '-q-list');
+    const prefix = mode + '-q-';
+
+    box.innerHTML = arr.map(function(q, idx) {
+      return '<div class="q-builder-item">' +
+        '<div class="q-builder-top">' +
+          '<span class="q-builder-num">문항 ' + (idx + 1) + '</span>' +
+          '<div class="q-builder-btns">' +
+            (idx > 0 ? '<button type="button" class="mini-btn" onclick="moveDraftQuestion(\'' + mode + '\',' + idx + ',-1)">위로</button>' : '') +
+            (idx < arr.length - 1 ? '<button type="button" class="mini-btn" onclick="moveDraftQuestion(\'' + mode + '\',' + idx + ',1)">아래로</button>' : '') +
+            (arr.length > 1 ? '<button type="button" class="mini-btn del" onclick="removeDraftQuestion(\'' + mode + '\',' + idx + ')">삭제</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<textarea id="' + prefix + 'title-' + idx + '" placeholder="문항 ' + (idx + 1) + ' 발문을 입력하세요 (예: 작품 속 인물이 겪는 내적 갈등의 원인을 서술하시오.)">' + escapeHtml(q.title || '') + '</textarea>' +
+        '<input type="text" id="' + prefix + 'guide-' + idx + '" value="' + escapeHtml(q.guide || '') + '" placeholder="작성 조건 · 권장 분량 (선택, 예: 300자 이상)">' +
+      '</div>';
+    }).join('');
+  }
+
+  function addDraftQuestion(mode) {
+    syncDraftFromDom(mode);
+    getDraftArray(mode).push({ title: '', guide: '' });
+    renderQuestionBuilder(mode);
+  }
+
+  function removeDraftQuestion(mode, idx) {
+    syncDraftFromDom(mode);
+    const arr = getDraftArray(mode);
+    if (arr.length <= 1) return;
+    arr.splice(idx, 1);
+    renderQuestionBuilder(mode);
+  }
+
+  function moveDraftQuestion(mode, idx, dir) {
+    syncDraftFromDom(mode);
+    const arr = getDraftArray(mode);
+    const target = idx + dir;
+    if (target < 0 || target >= arr.length) return;
+    const tmp = arr[idx];
+    arr[idx] = arr[target];
+    arr[target] = tmp;
+    renderQuestionBuilder(mode);
+  }
+
+  function openCreateModal() {
+    if (!knownWebAppBaseUrl) {
+      document.getElementById('webapp-setup-banner').style.display = 'block';
+      const msgEl = document.getElementById('setup-webapp-url-msg');
+      msgEl.style.color = '#b91c1c';
+      msgEl.textContent = '과제와 학생용 링크를 만들려면 먼저 위 안내에 따라 웹 앱 주소(/exec)를 1회 등록해 주세요.';
+      const inp = document.getElementById('setup-webapp-url-input');
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function() { inp.focus(); }, 150);
+      showToast('먼저 배포된 웹 앱 주소(/exec)를 등록해 주세요.');
+      return;
+    }
+    createQuestionsDraft = [{ title: '', guide: '' }];
+    renderQuestionBuilder('create');
+    document.getElementById('create-error').textContent = '';
+    document.getElementById('create-modal').classList.add('open');
+    setTimeout(function() { document.getElementById('new-name').focus(); }, 80);
+  }
+
+  function closeCreateModal() {
+    document.getElementById('create-modal').classList.remove('open');
+  }
+
+  function submitCreateAssignment() {
+    syncDraftFromDom('create');
+    const name = document.getElementById('new-name').value.trim();
+    const requireFs = document.getElementById('new-require-fs').checked;
+    const modeRadio = document.querySelector('input[name="pasteMode"]:checked');
+    const blockPaste = modeRadio ? (modeRadio.value === 'block') : false;
+    const errEl = document.getElementById('create-error');
+    errEl.textContent = '';
+
+    if (!name) {
+      errEl.textContent = '과제명을 입력해 주세요.';
+      return;
+    }
+
+    const btn = document.getElementById('create-submit-btn');
+    btn.disabled = true;
+    btn.textContent = '드라이브 폴더 및 시트 생성 중...';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = '폴더 생성 및 학생용 링크 발급';
+
+        if (!res || res.error) {
+          if (res && res.needWebAppUrl) {
+            closeCreateModal();
+            knownWebAppBaseUrl = '';
+            document.getElementById('webapp-setup-banner').style.display = 'block';
+            const msgEl = document.getElementById('setup-webapp-url-msg');
+            msgEl.style.color = '#b91c1c';
+            msgEl.textContent = res.error;
+            document.getElementById('setup-webapp-url-input').focus();
+            return;
+          }
+          errEl.textContent = res ? res.error : '생성 실패';
+          return;
+        }
+
+        document.getElementById('new-name').value = '';
+        closeCreateModal();
+
+        selectedStudentKey = '';
+        refreshDashboard(false, res.assignment.aid);
+        showToast('[' + res.assignment.name + '] 폴더와 학생용 링크가 준비되었습니다.');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = '폴더 생성 및 학생용 링크 발급';
+        errEl.textContent = '오류: ' + (err.message || String(err));
+      })
+      .createAssignmentFromTeacher(teacherToken, {
+        name: name,
+        questions: createQuestionsDraft,
+        requireFullscreen: requireFs,
+        blockExternalPaste: blockPaste,
+        clientBaseUrl: detectClientBaseUrl()
+      });
+  }
+
+  function openEditQuestionsModal() {
+    if (!currentAssignment) return;
+    const curQs = Array.isArray(currentAssignment.questions) && currentAssignment.questions.length > 0
+      ? currentAssignment.questions
+      : [{ title: '', guide: '' }];
+
+    editQuestionsDraft = curQs.map(function(q) {
+      return { title: q.title || '', guide: q.guide || '' };
+    });
+    renderQuestionBuilder('edit');
+    document.getElementById('edit-q-error').textContent = '';
+    document.getElementById('edit-q-modal').classList.add('open');
+  }
+
+  function closeEditQuestionsModal() {
+    document.getElementById('edit-q-modal').classList.remove('open');
+  }
+
+  function submitSaveQuestions() {
+    if (!currentAssignment) return;
+    syncDraftFromDom('edit');
+
+    const btn = document.getElementById('save-q-btn');
+    btn.disabled = true;
+    btn.textContent = '저장 중...';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = '변경사항 저장';
+
+        if (!res || res.error) {
+          document.getElementById('edit-q-error').textContent = res ? res.error : '저장 실패';
+          return;
+        }
+
+        closeEditQuestionsModal();
+        refreshDashboard(false, currentAssignment.aid);
+        showToast('문항 설정이 업데이트되었습니다.');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = '변경사항 저장';
+        document.getElementById('edit-q-error').textContent = '오류: ' + (err.message || String(err));
+      })
+      .updateAssignmentSettings(
+        teacherToken,
+        currentAssignment.aid,
+        { questions: editQuestionsDraft },
+        detectClientBaseUrl()
+      );
+  }
+
+  function toggleWritingAllowed() {
+    if (!currentAssignment) return;
+    const nextVal = !(currentAssignment.writingAllowed !== false);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.assignment) {
+          currentAssignment = res.assignment;
+          renderDashboardAll();
+          showToast(nextVal ? '학생 작성이 허용되었습니다.' : '학생 작성이 마감(잠금) 처리되었습니다.');
+        }
+      })
+      .updateAssignmentSettings(teacherToken, currentAssignment.aid, { writingAllowed: nextVal }, detectClientBaseUrl());
+  }
+
+  function toggleRequireFullscreen() {
+    if (!currentAssignment) return;
+    const nextVal = !(currentAssignment.requireFullscreen !== false);
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.assignment) {
+          currentAssignment = res.assignment;
+          renderDashboardAll();
+          showToast(nextVal ? '전체화면 집중 잠금 모드가 켜졌습니다.' : '전체화면 집중 잠금 모드가 해제되었습니다.');
+        }
+      })
+      .updateAssignmentSettings(teacherToken, currentAssignment.aid, { requireFullscreen: nextVal }, detectClientBaseUrl());
+  }
+
+  function toggleBlockPaste() {
+    if (!currentAssignment) return;
+    const nextVal = !currentAssignment.blockExternalPaste;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (res && res.assignment) {
+          currentAssignment = res.assignment;
+          renderDashboardAll();
+          showToast(nextVal ? '외부 붙여넣기 차단 모드로 전환되었습니다.' : '외부 붙여넣기 기록 모드로 전환되었습니다.');
+        }
+      })
+      .updateAssignmentSettings(teacherToken, currentAssignment.aid, { blockExternalPaste: nextVal }, detectClientBaseUrl());
+  }
+
+  function copyStudentLink() {
+    copyTextFromInput('student-link-input', '학생 전달용 링크가 복사되었습니다.');
+  }
+
+  function toggleManualWebAppBanner() {
+    manualWebAppBannerOpen = !manualWebAppBannerOpen;
+    const banner = document.getElementById('webapp-setup-banner');
+    banner.style.display = (!knownWebAppBaseUrl || manualWebAppBannerOpen) ? 'block' : 'none';
+    if (manualWebAppBannerOpen) {
+      const inp = document.getElementById('setup-webapp-url-input');
+      if (knownWebAppBaseUrl && !inp.value) inp.value = knownWebAppBaseUrl;
+      inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function() { inp.select(); }, 100);
+    }
+  }
+
+  function pasteClipboardToWebAppInput() {
+    const inp = document.getElementById('setup-webapp-url-input');
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(function(txt) {
+        if (txt && txt.trim()) {
+          inp.value = txt.trim();
+          submitSaveWebAppUrl();
+        } else {
+          inp.focus();
+          showToast('클립보드가 비어 있습니다. 웹 앱 URL을 직접 붙여넣어 주세요.');
+        }
+      }).catch(function() {
+        inp.focus();
+        showToast('입력란에 직접 Ctrl+V (또는 Cmd+V)로 붙여넣어 주세요.');
+      });
+    } else {
+      inp.focus();
+      showToast('입력란에 직접 Ctrl+V (또는 Cmd+V)로 붙여넣어 주세요.');
+    }
+  }
+
+  function submitSaveWebAppUrl() {
+    const url = document.getElementById('setup-webapp-url-input').value.trim();
+    const msgEl = document.getElementById('setup-webapp-url-msg');
+    msgEl.style.color = '#b91c1c';
+    msgEl.textContent = '';
+
+    if (!url) {
+      msgEl.textContent = '배포 후 발급된 웹 앱 URL(/exec)을 붙여넣어 주세요.';
+      return;
+    }
+
+    const btn = document.getElementById('save-webapp-url-btn');
+    btn.disabled = true;
+    btn.textContent = '주소 검증 중...';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        btn.textContent = '주소 검증 및 저장';
+        if (!res || res.error) {
+          msgEl.textContent = res ? res.error : '저장 실패';
+          return;
+        }
+        knownWebAppBaseUrl = res.webAppBaseUrl;
+        manualWebAppBannerOpen = false;
+        msgEl.style.color = '#276749';
+        msgEl.textContent = '웹 앱 주소가 정상 연결되었습니다.';
+        refreshDashboard(false);
+        showToast('웹 앱 주소가 등록되었습니다. 이제 학생용 링크가 정상 작동합니다.');
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = '주소 검증 및 저장';
+        msgEl.textContent = '오류: ' + (err.message || String(err));
+      })
+      .saveTeacherWebAppUrl(teacherToken, url);
+  }
+
+  function openShareModal() {
+    document.getElementById('share-modal').classList.add('open');
+    loadSharePageInfo(false);
+  }
+
+  function closeShareModal() {
+    document.getElementById('share-modal').classList.remove('open');
+  }
+
+  function loadSharePageInfo(forceRefresh) {
+    document.getElementById('share-error').textContent = '';
+    document.getElementById('share-loading').style.display = 'block';
+    document.getElementById('share-ready').style.display = 'none';
+
+    google.script.run
+      .withSuccessHandler(function(res) {
+        document.getElementById('share-loading').style.display = 'none';
+        if (!res || res.error) {
+          document.getElementById('share-error').textContent = res ? res.error : '링크 생성 실패';
+          return;
+        }
+        const shareUrl = res.sharePageUrl || res.copyLink;
+        document.getElementById('share-page-url').value = shareUrl;
+        document.getElementById('share-page-preview').href = shareUrl;
+        document.getElementById('share-guide-text').value =
+          '[글결 스튜디오 v2 — 교실 글쓰기 · 붙여넣기 점검 도구 공유]\n\n' +
+          '아래 링크를 열면 도구 안내와 함께 본인 Google 드라이브로 바로 가져갈 수 있는 [사본 만들기] 버튼이 나옵니다.\n' +
+          shareUrl + '\n\n' +
+          '사본 생성 후 페이지에 적힌 1분 초기 배포만 한 번 해두시면, 선생님 개인 드라이브에 과제별 폴더·학생 문서·점검 대시보드가 자동으로 만들어집니다.\n\n' +
+          '[중요] AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생 글을 직접 읽고 확인한 뒤 사용해 주세요.';
+
+        document.getElementById('share-ready').style.display = 'block';
+        if (forceRefresh) showToast('최신 버전으로 배포용 사본이 갱신되었습니다.');
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById('share-loading').style.display = 'none';
+        document.getElementById('share-error').textContent = '오류: ' + (err.message || String(err));
+      })
+      .createShareableTemplate(teacherToken, !!forceRefresh);
+  }
+
+  function copyTextFromInput(elId, toastMsg) {
+    const el = document.getElementById(elId);
+    if (!el || !el.value) return;
+    el.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(el.value).then(function() {
+        showToast(toastMsg);
+      }).catch(function() {
+        document.execCommand('copy');
+        showToast(toastMsg);
+      });
+    } else {
+      document.execCommand('copy');
+      showToast(toastMsg);
+    }
+  }
+
+  function formatDuration(seconds) {
+    const s = Math.max(0, Math.floor(Number(seconds) || 0));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    if (m === 0) return rem + '초';
+    return m + '분 ' + rem + '초';
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show';
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function() { el.className = 'toast'; }, 3200);
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderQrMatrixToCanvas(canvas, text, sizePx, marginModules) {
+    if (typeof qrcode !== 'function') {
+      throw new Error('QR 라이브러리를 불러오지 못했습니다. 페이지를 새로고침 해주세요.');
+    }
+    const qr = qrcode(0, 'M');
+    qr.addData(text);
+    qr.make();
+
+    const count = qr.getModuleCount();
+    const margin = typeof marginModules === 'number' ? marginModules : 3;
+    const totalModules = count + margin * 2;
+    const cellSize = Math.max(2, Math.floor(sizePx / totalModules));
+    const actualSize = cellSize * totalModules;
+
+    canvas.width = actualSize;
+    canvas.height = actualSize;
+
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, actualSize, actualSize);
+
+    ctx.fillStyle = 'var(--ink, #241e18)';
+    for (let r = 0; r < count; r++) {
+      for (let c = 0; c < count; c++) {
+        if (qr.isDark(r, c)) {
+          ctx.fillRect((c + margin) * cellSize, (r + margin) * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+    return canvas;
+  }
+
+  function openQrModal() {
+    if (!currentAssignment || !currentAssignment.studentLink) {
+      showToast('먼저 웹 앱 배포 주소를 확인해 주세요.');
+      return;
+    }
+    try {
+      const previewCanvas = document.getElementById('qr-preview-canvas');
+      renderQrMatrixToCanvas(previewCanvas, currentAssignment.studentLink, 560, 3);
+      document.getElementById('qr-caption-name').textContent = currentAssignment.name;
+      document.getElementById('qr-modal').classList.add('open');
+    } catch (e) {
+      showToast(e.message || String(e));
+    }
+  }
+
+  function closeQrModal() {
+    document.getElementById('qr-modal').classList.remove('open');
+  }
+
+  function buildQrPosterCanvas() {
+    const qrCanvas = document.createElement('canvas');
+    renderQrMatrixToCanvas(qrCanvas, currentAssignment.studentLink, 640, 2);
+
+    const W = 960;
+    const H = 1160;
+    const poster = document.createElement('canvas');
+    poster.width = W;
+    poster.height = H;
+    const ctx = poster.getContext('2d');
+
+    // 미색 원고지 배경
+    ctx.fillStyle = 'var(--surface-subtle, #f8f3e6)';
+    ctx.fillRect(0, 0, W, H);
+
+    // 은은한 원고지 칸 무늬
+    ctx.strokeStyle = 'rgba(184, 92, 56, 0.11)';
+    ctx.lineWidth = 1;
+    for (let gx = 48; gx < W - 48; gx += 48) {
+      ctx.beginPath();
+      ctx.moveTo(gx, 40);
+      ctx.lineTo(gx, H - 40);
+      ctx.stroke();
+    }
+    for (let gy = 48; gy < H - 48; gy += 48) {
+      ctx.beginPath();
+      ctx.moveTo(40, gy);
+      ctx.lineTo(W - 40, gy);
+      ctx.stroke();
+    }
+
+    // 전통 원고지 이중 주홍 외곽선
+    ctx.strokeStyle = 'rgba(184, 92, 56, 0.65)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(28, 28, W - 56, H - 56);
+    ctx.strokeStyle = 'rgba(184, 92, 56, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(38, 38, W - 76, H - 76);
+
+    ctx.fillStyle = 'var(--obsidian, #a84e2e)';
+    ctx.fillRect(28, 28, W - 56, 12);
+
+    // 상단 라벨
+    ctx.fillStyle = '#9e4726';
+    ctx.font = '700 22px Pretendard, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('글결 스튜디오 v2 · 학생 글쓰기 접속 QR', W / 2, 118);
+
+    // 과제명 (최대 2줄 줄바꿈)
+    const title = String(currentAssignment.name || '글쓰기 과제');
+    ctx.fillStyle = 'var(--ink, #241e18)';
+    ctx.font = '700 40px "Noto Serif KR", Pretendard, sans-serif';
+    const maxLineW = W - 160;
+    let line1 = title;
+    let line2 = '';
+    if (ctx.measureText(title).width > maxLineW) {
+      let cut = title.length;
+      while (cut > 1 && ctx.measureText(title.substring(0, cut)).width > maxLineW) {
+        cut--;
+      }
+      line1 = title.substring(0, cut);
+      line2 = title.substring(cut);
+      if (ctx.measureText(line2).width > maxLineW) {
+        line2 = line2.substring(0, Math.max(1, cut - 2)) + '…';
+      }
+    }
+
+    if (line2) {
+      ctx.fillText(line1, W / 2, 182);
+      ctx.fillText(line2, W / 2, 236);
+    } else {
+      ctx.fillText(line1, W / 2, 205);
+    }
+
+    // 중앙 QR 흰색 대지 + 주홍 테두리 + QR 배치
+    const qrDrawSize = 620;
+    const qrX = Math.round((W - qrDrawSize) / 2);
+    const qrY = 290;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(qrX - 18, qrY - 18, qrDrawSize + 36, qrDrawSize + 36);
+    ctx.strokeStyle = 'var(--line-strong, #d5c7af)';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(qrX - 18, qrY - 18, qrDrawSize + 36, qrDrawSize + 36);
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(qrCanvas, qrX, qrY, qrDrawSize, qrDrawSize);
+
+    // 하단 안내 문구
+    ctx.fillStyle = '#3b3228';
+    ctx.font = '600 26px Pretendard, -apple-system, sans-serif';
+    ctx.fillText('카메라로 스캔하여 학번·성명 입력 후 글쓰기를 시작하세요', W / 2, 1018);
+
+    ctx.fillStyle = '#7d705f';
+    ctx.font = '500 20px Pretendard, -apple-system, sans-serif';
+    ctx.fillText('재접속 시 처음 설정한 비밀번호로 이어 쓸 수 있습니다', W / 2, 1062);
+
+    return poster;
+  }
+
+  function sanitizeFilename(name) {
+    return String(name || '글쓰기과제').replace(/[\\/:*?"<>|]/g, '_').trim();
+  }
+
+  function triggerCanvasDownload(canvas, filename) {
+    canvas.toBlob(function(blob) {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+      showToast('PNG 이미지 다운로드가 시작되었습니다.');
+    }, 'image/png');
+  }
+
+  function downloadQrPosterPng() {
+    if (!currentAssignment || !currentAssignment.studentLink) return;
+    try {
+      const poster = buildQrPosterCanvas();
+      triggerCanvasDownload(poster, '[QR카드] ' + sanitizeFilename(currentAssignment.name) + '.png');
+    } catch (e) {
+      showToast(e.message || String(e));
+    }
+  }
+
+  function downloadQrOnlyPng() {
+    if (!currentAssignment || !currentAssignment.studentLink) return;
+    try {
+      const rawCanvas = document.createElement('canvas');
+      renderQrMatrixToCanvas(rawCanvas, currentAssignment.studentLink, 800, 4);
+      triggerCanvasDownload(rawCanvas, '[QR] ' + sanitizeFilename(currentAssignment.name) + '.png');
+    } catch (e) {
+      showToast(e.message || String(e));
+    }
+  }
+
+  function copyQrToClipboard() {
+    if (!currentAssignment || !currentAssignment.studentLink) return;
+    try {
+      const poster = buildQrPosterCanvas();
+      poster.toBlob(function(blob) {
+        if (!blob || !navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          downloadQrPosterPng();
+          return;
+        }
+        navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).then(function() {
+          showToast('QR 안내 카드 이미지가 복사되었습니다. 슬라이드나 메신저에 붙여넣기(Ctrl+V) 하세요.');
+        }).catch(function() {
+          downloadQrPosterPng();
+        });
+      }, 'image/png');
+    } catch (e) {
+      showToast(e.message || String(e));
+    }
+  }
+
+  function escapeJs(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  }
+</script>
+<?!= include_('feedback') ?>
+<?!= i18n ?>
+</body>
+</html>

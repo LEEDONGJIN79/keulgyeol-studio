@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <base target="_top">
+  <meta charset="utf-8">
+  <title>글결 스튜디오 v2 — 교사용 도구 사본 받기</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f2e8;
+      --surface: #fffdf9;
+      --obsidian: #a84e2e;
+      --obsidian-dark: #8f3f23;
+      --accent: #b85c38;
+      --ink: #2b251f;
+      --ink-secondary: #5e5448;
+      --ink-muted: #8f8475;
+      --line: #e4dbc9;
+      --line-strong: #d2c6af;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      --font-serif: 'Noto Serif KR', Georgia, serif;
+      --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%23b85c38' stroke-opacity='0.14' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%23b85c38' stroke-opacity='0.09' stroke-width='0.6'/%3E%3C/svg%3E");
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--wongoji-pattern);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 72px;
+    }
+
+    svg.ico {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      stroke-width: 1.85;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .hero-band {
+      background-color: #f7f1e3;
+      background-image:
+        radial-gradient(circle at 20% 0%, rgba(255, 253, 248, 0.8) 0%, transparent 56%),
+        var(--wongoji-pattern);
+      color: var(--ink);
+      padding: 52px 20px 84px;
+      border-top: 4px solid var(--accent);
+      border-bottom: 1.5px solid #dfd3bc;
+    }
+
+    .hero-inner {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .brand-emblem {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fffdf9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .brand-label {
+      font-family: var(--font-serif);
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--ink);
+    }
+    .brand-pill {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #fffdf9;
+      border: 1px solid rgba(184, 92, 56, 0.35);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .hero-inner h1 {
+      font-family: var(--font-serif);
+      font-size: 31px;
+      font-weight: 700;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      margin: 0 0 14px;
+      color: #241e18;
+      word-break: keep-all;
+    }
+
+    .hero-inner p {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+
+    .main-wrap {
+      max-width: 680px;
+      margin: -46px auto 0;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 28px 30px;
+      box-shadow: 0 14px 36px rgba(60, 45, 30, 0.06);
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .feat-item {
+      background: #faf6ec;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px 15px;
+    }
+    .feat-item strong {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+    .feat-item strong svg { color: var(--accent); }
+    .feat-item span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+      word-break: keep-all;
+    }
+
+    .ai-notice {
+      background: #fbeae7;
+      border: 1.5px solid #d99a90;
+      border-radius: 8px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      word-break: keep-all;
+    }
+    .ai-notice strong {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      color: #8f2d20;
+      margin-bottom: 5px;
+    }
+    .ai-notice p { margin: 0; font-size: 13.5px; line-height: 1.65; color: var(--ink); }
+    .ai-need { margin: 0 0 22px; font-size: 12.5px; line-height: 1.6; color: var(--ink-secondary); word-break: keep-all; }
+
+    .btn-copy-cta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      background: var(--obsidian);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 16px 22px;
+      border-radius: 8px;
+      transition: background 0.15s, transform 0.08s;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(168, 78, 46, 0.22);
+    }
+    .btn-copy-cta:hover { background: var(--obsidian-dark); }
+    .btn-copy-cta:active { transform: translateY(1px); }
+
+    .cta-caption {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin: 10px 0 0;
+    }
+
+    /* 3단계 안내 */
+    .steps-head h2 {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+    .steps-head p {
+      word-break: keep-all;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 22px;
+    }
+
+    .step-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .step-row {
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      padding: 16px 18px;
+      background: #faf6ec;
+    }
+
+    .step-row-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .step-num {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      background: var(--obsidian);
+      color: #ffffff;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .step-row-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .step-row-body {
+      word-break: keep-all;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .req-badge {
+      display: inline-block;
+      background: #fbeae7;
+      color: #a63a2b;
+      border: 1px solid #e6b8b2;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 0 6px;
+      border-radius: 4px;
+    }
+
+    .launch-panel {
+      margin-top: 12px;
+      background: #fffdf9;
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .launch-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .launch-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .launch-input {
+      flex: 1;
+      min-width: 220px;
+      padding: 10px 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: #fffefb;
+      color: var(--ink);
+    }
+    .launch-input:focus { outline: none; border-color: var(--accent); }
+
+    .btn-open-console {
+      background: var(--obsidian);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-open-console:hover { background: var(--obsidian-dark); }
+
+    @media (max-width: 600px) {
+      .hero-inner h1 { font-size: 24px; }
+      .card { padding: 22px 18px; }
+      .feature-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="hero-band">
+  <div class="hero-inner">
+    <div class="brand-row">
+      <div class="brand-emblem">
+        <svg class="ico" viewBox="0 0 24 24">
+          <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+          <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+        </svg>
+      </div>
+      <span class="brand-label">글결 스튜디오 v2</span>
+      <span class="brand-pill">교사용 배포 패키지</span>
+      <span style="font-size:12px;color:var(--ink-secondary);font-weight:600;margin-left:2px;">· 세명고 이동진 제작</span>
+    </div>
+
+    <h1>학생의 집필 과정을 기록하고 AI 피드백과 채점을 돕는 교실 글쓰기 스튜디오</h1>
+    <p>
+      아래 버튼으로 내 Google 드라이브에 사본을 저장하시면, 모든 과제 폴더·학생별 Google 문서·점검 대시보드가 선생님 본인의 드라이브에서 독립적으로 운영됩니다.
+    </p>
+  </div>
+</header>
+
+<main class="main-wrap">
+  <section class="card">
+    <div class="feature-grid">
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="8" x2="16" y2="8"></line><line x1="8" y1="12" x2="13" y2="12"></line></svg>
+          AI 피드백 초안
+        </strong>
+        <span>잘한 점, 고칠 점, 생각해 볼 질문 등을 AI가 초안으로 씁니다. 교사가 고친 뒤 학생에게 돌려줍니다.</span>
+      </div>
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+          AI 채점 초안
+        </strong>
+        <span>교사가 정한 채점 기준에 따라 요소별 점수와 그 까닭을 제안합니다. 점수는 교사가 확인하고 정합니다.</span>
+      </div>
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          드라이브 자동 수합
+        </strong>
+        <span>과제명과 다중 문항만 입력하면 학생별 Google 문서와 점검 시트, QR 코드가 한 번에 생성됩니다.</span>
+      </div>
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          전체화면 집중 잠금
+        </strong>
+        <span>학생이 글쓰기를 시작하면 전체화면으로 고정되며, 무단 창 전환 시 원고 잠금 및 기록이 남습니다.</span>
+      </div>
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>
+          외부 붙여넣기 하이라이트
+        </strong>
+        <span>외부 복사·붙여넣기 구간을 원문 위에 바로 표시하거나 붙여넣기 자체를 차단할 수 있습니다.</span>
+      </div>
+      <div class="feat-item">
+        <strong>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          명조 · 바탕 원고지 환경
+        </strong>
+        <span>모바일·태블릿·PC 어디서든 한글 깨짐 없이 집중할 수 있는 원고지형 집필 환경을 제공합니다.</span>
+      </div>
+    </div>
+
+    <div class="ai-notice" role="note">
+      <strong>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        중요: AI 피드백과 채점은 참고용입니다
+      </strong>
+      <p>AI는 글을 잘못 읽거나 점수를 잘못 매길 수 있습니다. 학생에게 돌려주거나 성적에 반영하기 전에, <b>반드시 교사가 학생의 글을 직접 읽고 피드백과 점수를 확인하고 고쳐 주세요.</b></p>
+    </div>
+    <p class="ai-need">AI 기능을 쓰려면 교사 컴퓨터에 [글결 스튜디오 v2] 앱을 설치하고 본인의 AI 구독 계정으로 로그인해야 합니다. 앱이 없어도 나머지 기능은 바로 쓸 수 있습니다. 학생 이름과 학번은 가린 뒤 보내고, 보내기 전에 교사가 내용을 확인합니다.</p>
+
+    <a id="copy-btn" href="#" target="_blank" class="btn-copy-cta">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+      내 Google 드라이브에 사본 만들기
+    </a>
+    <p class="cta-caption">클릭하면 새 창이 열립니다. <b>[사본 만들기]</b> 버튼을 눌러 내 드라이브로 가져오세요.</p>
+    <div id="copy-err" style="display:none;color:#b91c1c;font-size:13px;margin-top:10px;text-align:center;"></div>
+  </section>
+
+  <section class="card">
+    <div class="steps-head">
+      <h2>사본 생성 후 초기 1분 설정 안내</h2>
+      <p>처음 딱 한 번만 웹 앱 배포를 완료해 두시면, 이후에는 다시 설정할 필요 없이 무제한으로 과제를 개설할 수 있습니다.</p>
+    </div>
+
+    <div class="step-stack">
+      <div class="step-row">
+        <div class="step-row-head">
+          <span class="step-num">1</span>
+          <span class="step-row-title">사본 스프레드시트에서 Apps Script 열기</span>
+        </div>
+        <div class="step-row-body">
+          내 드라이브에 생성된 사본 시트 상단 메뉴에서 <b>[확장 프로그램] → [Apps Script]</b>를 클릭합니다.
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-row-head">
+          <span class="step-num">2</span>
+          <span class="step-row-title">웹 앱으로 새 배포하기</span>
+        </div>
+        <div class="step-row-body">
+          우측 상단 <b>[배포] → [새 배포]</b> 클릭 → 좌측 톱니 아이콘에서 <b>[웹 앱]</b> 선택 후:<br>
+          • 다음 사용자로 실행: <b>나</b> &nbsp;|&nbsp; 액세스 권한이 있는 사용자: <span class="req-badge">모든 사용자</span> 지정 → <b>[배포]</b> 클릭<br>
+          <span style="font-size:12px;color:var(--ink-muted);">※ 권한 승인 창이 나타나면: 본인 계정 선택 → “Google에서 확인하지 않은 앱” 화면의 빨간 상자 안 밑줄 친 [글결 스튜디오 v2(으)로 이동(안전하지 않음)] (영어: Go to … (unsafe)) → [허용] 순서로 승인합니다. 파란 [안전한 곳으로 돌아가기]는 취소이니 누르지 않습니다. [고급]이 보이면 먼저 누릅니다.</span>
+        </div>
+      </div>
+
+      <div class="step-row">
+        <div class="step-row-head">
+          <span class="step-num">3</span>
+          <span class="step-row-title">웹 앱 URL 복사 후 대시보드에 1회 등록</span>
+        </div>
+        <div class="step-row-body">
+          배포 완료 창에서 <b>웹 앱 URL(.../exec)</b>의 <b>[복사]</b> 버튼을 누른 뒤, 해당 주소를 클릭해 대시보드를 엽니다.<br>
+          첫 화면의 웹 앱 URL 칸에 <b>붙여넣기</b> + <b>교사용 비밀번호 설정</b>만 하면 모든 준비가 완료됩니다!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="text-align:center;font-size:12.5px;color:var(--ink-muted);padding-top:6px;">
+    글결 스튜디오 v2 · <strong style="color:var(--ink-secondary);font-weight:600;">세명고 이동진 제작</strong>
+  </footer>
+</main>
+
+<script>
+  const BOOT = <?!= bootJson ?>;
+
+  (function init() {
+    const btn = document.getElementById('copy-btn');
+    if (BOOT.copyLink) {
+      btn.href = BOOT.copyLink;
+    } else {
+      btn.style.opacity = '0.5';
+      btn.style.pointerEvents = 'none';
+      const err = document.getElementById('copy-err');
+      err.style.display = 'block';
+      err.textContent = BOOT.error || '사본 링크를 준비하지 못했습니다. 공유해주신 선생님께 문의해 주세요.';
+    }
+  })();
+</script>
+<?!= i18n ?>
+</body>
+</html>

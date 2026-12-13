@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>글결 스튜디오 v2: 쓰는 과정까지 읽는 교실 글쓰기 스튜디오</title>
+<meta name="description" content="학생이 글을 쓰는 과정을 기록하고 다시 보여 주는 무료 교실 글쓰기 프로그램입니다. 글은 교사의 구글 드라이브에만 저장됩니다.">
+<meta name="theme-color" content="#f1f5f0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f0;--surface:#fdfffc;--subtle:#f4f8f3;--deep:#dfe9df;
+  --ink:#17231c;--ink2:#43544a;--ink3:#5f7066;--line:#d8e2d8;--line2:#bccbbe;
+  --brick:#1f4a37;--accent:#2f6f52;--soft:#e6f1ea;--cell:rgba(47,111,82,.32);
+  --red:#b91c1c;--red-bg:#fdeaea;--ok:#276749;--ok-bg:#e6f3ec;--warn:#96440a;--warn-bg:#fdf1d8;
+  --serif:'Noto Serif KR',AppleMyungjo,Batang,serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --page:1120px;
+}
+html[data-hue=clay]{--bg:#f6f2e8;--surface:#fffdf9;--subtle:#faf6ec;--deep:#efe7d6;--ink:#2b251f;--ink2:#5e5448;--ink3:#776c5e;--line:#e4dbc9;--line2:#d2c6af;--brick:#a84e2e;--accent:#b85c38;--soft:#fdf2ec;--cell:rgba(184,92,56,.34)}
+html[data-hue=ink]{--bg:#f3f3f1;--surface:#fff;--subtle:#f8f8f6;--deep:#e6e6e2;--ink:#1c1c1c;--ink2:#4a4a48;--ink3:#6b6b67;--line:#dfdfda;--line2:#c8c8c2;--brick:#262626;--accent:#3f3f3f;--soft:#ededea;--cell:rgba(31,31,31,.24)}
+html[data-hue=indigo]{--bg:#eef2f8;--surface:#fff;--subtle:#f5f7fb;--deep:#dde5f0;--ink:#172236;--ink2:#435069;--ink3:#5f6d86;--line:#d7dfeb;--line2:#bac6d8;--brick:#26406f;--accent:#35568f;--soft:#e6edf8;--cell:rgba(53,86,143,.3)}
+html[data-hue=plum]{--bg:#f7f1f3;--surface:#fffdfd;--subtle:#faf5f6;--deep:#eedfe4;--ink:#2a1c22;--ink2:#5c4650;--ink3:#7d6670;--line:#e7d9de;--line2:#d1bcc5;--brick:#6d2b47;--accent:#8c4160;--soft:#f8e9ef;--cell:rgba(140,65,96,.3)}
+html[data-hue=teal]{--bg:#ecf4f4;--surface:#fff;--subtle:#f3f8f8;--deep:#d8e7e7;--ink:#122529;--ink2:#3d5458;--ink3:#587074;--line:#d2e0e1;--line2:#b2c8ca;--brick:#0b5658;--accent:#147d7d;--soft:#e0f1f1;--cell:rgba(20,125,125,.3)}
+body,.top,.btn,.play,.film,footer{transition:background-color .35s,color .35s}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.75 var(--sans);word-break:keep-all;overflow-wrap:break-word}
+h1,h2,h3,p,ol,ul,dl,dd,figure{margin:0;padding:0}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{width:min(var(--page),100% - 40px);margin-inline:auto}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:10px 16px;z-index:9}
+.skip:focus{left:12px}
+
+/* 맨 위 줄 */
+.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--serif);text-decoration:none;white-space:nowrap}
+.brand small{display:block;font:500 13px/1.3 var(--sans);color:var(--ink2);margin-top:5px}
+.brand svg{width:30px;height:30px;display:block}
+.lang{position:relative;display:flex;align-items:center}
+.lang select{appearance:none;font:600 15px/1 var(--sans);color:var(--ink);background:transparent;border:1px solid var(--line2);border-radius:8px;height:42px;padding:0 30px 0 12px;cursor:pointer}
+.lang select:hover{border-color:var(--accent)}
+.lang::after{content:"";position:absolute;right:13px;top:16px;width:6px;height:6px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);pointer-events:none}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a,.top .btn{white-space:nowrap}
+.top nav a{padding:10px 12px;text-decoration:none;font-size:15px;color:var(--ink2)}
+.top nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:1.5px solid var(--brick);border-radius:8px;background:transparent;color:var(--brick);font-weight:600;font-size:16px;text-decoration:none}
+.btn:hover{background:var(--soft)}
+.btn.main{background:var(--brick);color:#fff}
+.btn.main:hover{filter:brightness(.86)}
+.btn[aria-disabled=true]{border-color:var(--line2);color:var(--ink3);background:var(--subtle);cursor:default}
+.top .btn{min-height:42px;padding:0 18px;font-size:15px}
+
+/* 첫 화면: 제목을 원고지에 쓴다 */
+.hero{padding:64px 0 56px}
+.wg-title{--c:11;display:grid;grid-template-columns:repeat(var(--c),1fr);border:1.5px solid var(--accent);background:var(--surface);font:700 calc(min(100vw - 40px,var(--page))/var(--c)*.6)/1 var(--serif)}
+.wg-title span{aspect-ratio:1;display:grid;place-items:center;border-right:1px solid var(--cell)}
+.wg-title .gap{grid-column:1/-1;aspect-ratio:auto;height:clamp(6px,1.3vw,14px);border:0;border-block:1px solid var(--cell)}
+.wg-title b{font-weight:700;animation:ink .26s both;animation-delay:calc(var(--i)*62ms + .2s)}
+@keyframes ink{from{opacity:0;transform:translateY(-12%) scale(1.14)}to{opacity:1;transform:none}}
+.hero-sub{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;align-items:end;margin-top:40px}
+.hero-sub p{font-size:20px;line-height:1.7;color:var(--ink2);max-width:33em}
+.dl{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+.dl small{flex-basis:100%;text-align:right;color:var(--ink3);font-size:14px}
+
+/* 움직이는 화면 */
+.film{background:var(--brick);padding:44px 0 40px;color:#fff}
+.stagebox{position:relative;border-radius:12px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 22px 48px rgba(0,0,0,.28)}
+.stage{position:absolute;left:0;top:0;transform-origin:0 0;overflow:hidden}
+.scene{position:absolute;inset:0;visibility:hidden;padding:34px 38px;display:flex;flex-direction:column}
+.scene.on{visibility:visible}
+.ctl{flex:none;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:8px;min-height:44px;min-width:104px;padding:0 16px;font-weight:600;font-size:15px}
+.ctl:hover{background:rgba(255,255,255,.14)}
+
+/* 장면 공통 */
+.bar-h{display:flex;align-items:center;gap:14px;font-size:17px;margin-bottom:18px}
+.bar-h strong{font:700 23px/1.3 var(--serif)}
+.bar-h .r{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink2)}
+/* 학생 쓰기 화면: 프로그램의 실제 화면과 같은 짜임 */
+.scene.wr{padding:0}
+.st{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.st-h{display:flex;align-items:center;gap:20px;padding:12px 30px;background:var(--subtle);border-top:4px solid var(--accent);border-bottom:1.5px solid var(--line2);font-size:16px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-h strong{font:700 20px/1.4 var(--serif);color:var(--ink)}
+.st-h b{color:var(--ink)}
+.st-h .fonts{display:flex;border:1px solid var(--line2);border-radius:5px;overflow:hidden;background:var(--surface);margin-left:auto}
+.st-h .fonts span{padding:4px 12px;border-right:1px solid var(--line)}.st-h .fonts span:last-child{border:0}
+.st-h .fonts .on{background:var(--accent);color:#fff}
+.st-h .sv{width:96px}.st-h .sv::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}
+.st-h .sv.ok{color:var(--ok)}.st-h .sv.do{color:var(--warn)}
+.st-h .bt{display:flex;gap:8px}.st-h .bt span{border:1px solid var(--line2);border-radius:6px;padding:5px 14px;background:var(--surface);font-weight:600}
+.st-h .bt .sub{background:var(--brick);border-color:var(--brick);color:#fff}
+.ms{margin:22px 30px;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border:1.5px solid var(--line2);border-radius:12px;overflow:hidden}
+.ms-h{background:var(--soft);border-bottom:1.5px solid var(--line2);padding:14px 26px;font:700 20px/1.55 var(--serif)}
+.ms-h div{display:flex;justify-content:space-between;font:600 14.5px/1.5 var(--sans);color:var(--ink2);margin-bottom:5px}
+.ms-h div span:first-child{color:var(--accent);background:var(--surface);border:1px solid var(--line2);border-radius:4px;padding:1px 9px}
+.ms-b{flex:1;min-height:0;padding:16px 20px;background:var(--subtle);display:flex}
+.ta{flex:1;background:var(--surface);border:2px solid var(--accent);border-radius:8px;box-shadow:0 0 0 4px var(--soft);padding:14px 26px;font:500 27px/1.85 var(--serif);white-space:pre-wrap;word-break:break-all}
+.ta i{display:inline-block;width:2.5px;height:1.05em;background:var(--ink);vertical-align:-.17em;margin-left:1px}
+.lock{position:absolute;inset:0;background:rgba(18,24,20,.82);display:grid;place-items:center}
+.lock div{width:500px;max-width:92%;background:var(--surface);border-top:5px solid var(--red);border-radius:10px;padding:30px 32px;color:var(--ink)}
+.lock b{display:block;font:700 23px/1.5 var(--serif)}.lock p{font-size:17px;line-height:1.65;color:var(--ink2);margin:8px 0 20px}
+.lock span{display:block;text-align:center;background:var(--brick);color:#fff;font-weight:600;font-size:17px;padding:13px;border-radius:7px}
+.tb{flex:none;background:var(--surface);border-top:1.5px solid var(--line2);padding:16px 30px 18px}
+.flow{display:block;width:100%}
+.b{fill:var(--ink)}.p{fill:var(--red)}.a{fill:none;stroke:var(--ink2);stroke-width:1.6;stroke-dasharray:4 3}
+.lane{display:flex;gap:30px;align-items:flex-end}
+.lane .g{flex:1;min-width:0}
+.lane .g>div{font-weight:600;font-size:16px;margin-bottom:6px}
+.log{width:290px;font-size:16px;line-height:1.5;list-style:none;display:flex;flex-direction:column;justify-content:flex-end;min-height:108px}
+.log li{display:flex;gap:12px;padding:4px 0;font-weight:500}
+.log time{font-variant-numeric:tabular-nums;color:var(--ink3);width:3.6em;flex:none}
+.log .bad{color:var(--red)}
+.hand{position:absolute;left:0;top:0;width:34px;height:34px;z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+
+table.roll{width:100%;border-collapse:collapse;background:var(--surface);font-size:18px;border:1px solid var(--line2)}
+.roll th{font-weight:600;font-size:15px;color:var(--ink2);text-align:left;background:var(--subtle)}
+.roll th,.roll td{padding:0 16px;height:68px;border-bottom:1px solid var(--line)}
+.roll th{height:42px}
+.roll td:nth-child(1){color:var(--ink2);font-variant-numeric:tabular-nums}
+.roll td:nth-child(2){font-weight:600}
+.roll .n{font-variant-numeric:tabular-nums;text-align:right;width:104px}
+.roll td i{font-style:normal;color:var(--ink3)}.roll td .bad{color:var(--red)}.roll td .warn{color:var(--warn)}
+.roll th,.roll td:nth-child(n+6){white-space:nowrap}
+.roll tr.hl td{background:var(--soft)}
+.tag{display:inline-block;padding:3px 11px;border-radius:6px;font-weight:600;font-size:15px;line-height:1.5;background:var(--deep);color:var(--ink2);white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.warn{background:var(--warn-bg);color:var(--warn)}.tag.bad{background:var(--red-bg);color:var(--red)}
+
+.para{background:var(--surface);border:1px solid var(--line2);padding:26px 32px;font:500 36px/1.9 var(--serif);flex:1;min-height:0;white-space:pre-wrap;word-break:break-all}
+.para mark{background:var(--red-bg);color:var(--red);text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:2px}
+.para .caret{display:inline-block;width:3px;height:1.1em;background:var(--accent);vertical-align:-.18em;margin-left:2px}
+.scrub{position:relative;margin-top:22px;height:92px}
+.scrub .flow{position:absolute;inset:0 0 18px;height:74px}
+.scrub .track{position:absolute;left:0;right:0;bottom:8px;height:4px;background:var(--line2)}
+.scrub .done{position:absolute;left:0;bottom:8px;height:4px;width:100%;background:var(--accent);transform-origin:left}
+.scrub .head{position:absolute;bottom:0;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.scrub .head::before{content:"";position:absolute;left:6px;bottom:17px;height:74px;border-left:2px solid var(--accent)}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px;flex:1;min-height:0}
+.card{background:var(--surface);border:1px solid var(--line2);padding:22px 26px;position:relative}
+.card h4{margin:0 0 12px;font:600 17px/1.4 var(--sans);color:var(--ink2)}
+.card .txt{font:500 30px/2 var(--serif)}
+.sw{position:relative;display:inline-block;white-space:nowrap;vertical-align:bottom}
+.sw em{font-style:normal}
+.sw .m{position:absolute;left:0;top:50%;transform:translateY(-50%);background:var(--ink);color:#fff;font:600 .78em/1.55 var(--sans);padding:0 .45em;border-radius:5px}
+.tk{font:600 .78em/1.55 var(--sans);background:var(--ink);color:#fff;padding:.12em .45em;border-radius:5px;white-space:nowrap}
+.gate{margin-top:20px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:18px}
+.tick{width:28px;height:28px;flex:none}
+.tick path{fill:none;stroke:var(--ok);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30}
+
+.rub{width:100%;border-collapse:collapse;font-size:20px}
+.rub td{padding:17px 0;border-bottom:1px solid var(--line)}
+.rub td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.strike{position:relative}
+.strike::after{content:"";position:absolute;left:-3px;right:-3px;top:54%;height:3px;background:var(--red);transform:scaleX(var(--s,0));transform-origin:left}
+.pen{color:var(--red)}
+.note{margin-top:auto;padding-top:18px;font-weight:600;font-size:17px;line-height:1.55}
+.push{display:inline-block;margin-top:18px;background:var(--brick);color:#fff;border-radius:8px;padding:11px 24px;font-weight:600;font-size:18px}
+
+.pal{display:flex;gap:16px;align-items:center}
+.pal span{width:34px;height:34px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 2px var(--c,transparent)}
+.mini{flex:1;background:var(--subtle);border:1px solid var(--line2);padding:24px 28px;display:flex;flex-direction:column;gap:18px}
+.mini .hd{display:flex;align-items:center;gap:16px}
+.mini .hd strong{font:700 30px/1.3 var(--serif)}
+.mini .hd .push{margin:0 0 0 auto}
+.mini .roll td{height:92px;font-size:20px}.mini .tag{font-size:17px}.nar .mini .roll td{height:130px}
+
+/* AI 고르기 */
+.ais{display:flex;flex-direction:column;gap:18px}
+.ai{background:var(--surface);border:1px solid var(--line2);box-shadow:0 0 0 0 var(--accent);border-radius:12px;padding:24px 22px}
+.ai.on{border-color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.ai .rw{display:flex;align-items:center;gap:12px;min-height:44px}.ai .rw b{font-size:25px}
+.ai .s1{font-size:17px;font-weight:600;color:var(--warn)}.ai .s1.ok{color:var(--ok)}
+.ai .bt2{margin-left:auto;border:1px solid var(--line2);border-radius:8px;padding:8px 15px;font-weight:600;font-size:17px;background:var(--surface);white-space:nowrap}
+.ai .in{overflow:hidden}.ai .in>div{padding-top:12px;font-size:18px;line-height:1.55;color:var(--ink2)}
+.ai .in .push{margin-top:12px;padding:10px 20px;font-size:18px}
+.ai .sel{display:flex;align-items:center;gap:12px;color:var(--ink)}.ai .sel span{border:1px solid var(--line2);border-radius:8px;padding:8px 14px;font-weight:600}
+.ai .ck{display:flex;gap:12px;margin-top:14px}.ai .ck b{display:block;color:var(--ink);font-size:18px}.ai .ck i{flex:none;width:24px;height:24px;border:1.5px solid var(--line2);border-radius:5px;margin-top:2px;background:var(--surface)}
+.ai .ck svg{display:block;width:100%;height:100%;fill:none;stroke:#fff;stroke-width:4;stroke-dasharray:30}.ai .ck i.y{background:var(--brick);border-color:var(--brick)}
+.ah{margin-top:8px;font:700 31px/1.3 var(--serif)}.ah+p{color:var(--ink2);font-size:17px;margin:4px 0 26px}
+
+/* 아래 글 */
+section.s{padding:112px 0 0}
+.play{background:var(--brick);padding:26px 26px 16px;border-radius:14px}
+.play .stagebox{box-shadow:none;border-radius:8px}
+.pc{display:flex;align-items:center;gap:16px;margin-top:14px;color:#fff}
+.pc div{flex:1;height:3px;background:rgba(255,255,255,.3)}
+.pc i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.pc .ctl{min-width:88px;min-height:40px;padding:0 14px;font-size:14.5px}
+.film .play{padding:0;border-radius:0}
+.film h2{max-width:none}
+.film .wrap>p{font-size:19px;max-width:38em;margin:12px 0 30px}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:center}
+.feat.flip{grid-template-columns:minmax(0,520px) minmax(0,1fr)}.feat.flip .play{order:-1}
+.feat h2,.film h2{font-size:clamp(27px,3.5vw,40px)}
+.pts{list-style:none;margin-top:28px}
+.pts li{padding:14px 0;border-top:1px solid var(--line2);color:var(--ink2)}
+.pts b{display:block;color:var(--ink);font-size:18px}
+.wide{margin-top:36px}
+.hue{display:flex;gap:2px}
+.hue button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:50%}
+.hue button::before{content:"";width:24px;height:24px;border-radius:50%;background:var(--h);box-shadow:0 0 0 3px var(--bg),0 0 0 5px transparent}
+.hue button:hover::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--line2)}
+.hue button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--h)}
+.top .hue button{width:28px}.top .hue button::before{width:16px;height:16px}
+.sec-hue{margin:24px 0 0 -8px}
+/* 피드백 고르기 */
+.lab{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0;margin-top:40px;border:1.5px solid var(--accent);background:var(--surface)}
+.lab .pick{padding:26px 26px 28px;border-right:1px solid var(--cell)}
+.lab h3{font:600 17px/1.5 var(--sans);margin-bottom:12px}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ways button,.seg button{border:1px solid var(--line2);background:transparent;border-radius:7px;text-align:left;padding:9px 12px;min-height:48px;font-size:15.5px;font-weight:600;line-height:1.4}
+.ways button:hover,.seg button:hover{background:var(--subtle);border-color:var(--accent)}
+.ways [aria-pressed=true],.seg [aria-pressed=true]{background:var(--brick)!important;border-color:var(--brick);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.seg button{text-align:center}
+.lab .pick h3:not(:first-child){margin-top:24px}
+.lab .hint{font-size:15px;color:var(--ink2);margin-top:8px;min-height:1.75em}
+.out{padding:26px 34px 30px;display:flex;flex-direction:column}
+.out .src{font:500 21px/2 var(--serif);word-break:keep-all}
+.out .src mark{background:var(--soft);color:inherit;box-shadow:inset 0 -2px 0 var(--accent);padding:.1em 0}
+.out h3:not(:first-child){margin-top:24px}
+.out .res{flex:1}
+.out .res li{list-style:none;padding:13px 0;border-top:1px solid var(--line)}
+.out .res q{quotes:"“" "”";display:block;color:var(--ink3);font-size:15.5px}
+.out small{color:var(--ink3);font-size:14px;margin-top:14px}
+.rules{display:grid;grid-template-columns:repeat(2,1fr);column-gap:56px;margin-top:56px}
+.rules div{border-top:1.5px solid var(--ink);padding:18px 0 28px}.rules b{font:700 20px/1.5 var(--serif)}.rules p{color:var(--ink2);margin-top:4px}
+.go{list-style:none;counter-reset:g;margin-top:24px}
+.go li{counter-increment:g;position:relative;padding:0 0 20px 50px;color:var(--ink2)}
+.go li::before{content:counter(g);position:absolute;left:0;top:1px;width:32px;height:32px;display:grid;place-items:center;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);font:700 17px/1 var(--serif)}
+.go b{display:block;color:var(--ink);font-size:18px}
+/* 수업 흐름: 그림과 다섯 단계가 한 판으로 이어진다 */
+.relay{margin-top:40px;background:var(--surface);border:1.5px solid var(--accent);border-bottom:0;border-radius:0;padding:0;position:relative}
+.relay .stagebox{border-radius:0;background:var(--surface)}
+.relay .pc{margin:0;display:block}.relay .pc div{background:var(--line);height:4px}.relay .pc i{background:var(--accent)}
+.relay .ctl{position:absolute;right:14px;top:14px;color:var(--ink);border-color:var(--line2);background:var(--surface)}.relay .ctl:hover{background:var(--subtle)}
+.relay+.steps{margin-top:0;border-top:0}
+.steps li{transition:background-color .3s}.steps li.on{background:var(--soft)}
+.scene.rl,.nar .scene.rl{padding:0}.rl svg{display:block;width:100%;height:100%}
+.rl .lane1{fill:var(--subtle)}.rl .lane2{fill:var(--soft)}
+.rl .who{font:700 24px/1 var(--serif);fill:var(--ink)}
+.rl .todo{fill:none;stroke:var(--line2);stroke-width:3;stroke-dasharray:2 10;stroke-linecap:round}
+.rl .way{fill:none;stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.rl .pp{fill:var(--surface);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.rl .ln{stroke:var(--ink2);stroke-width:4;stroke-linecap:round}.rl .rd{stroke:var(--red);stroke-width:4;stroke-linecap:round;fill:none}.rl .gn{stroke:var(--accent);stroke-width:5;stroke-linecap:round}
+.rl .dk{fill:var(--ink)}.rl .ac{fill:var(--accent)}.rl .no{fill:var(--brick)}.rl .nt{fill:#fff;font:700 17px/1 var(--sans);text-anchor:middle}
+.rl .off .pp{stroke:var(--line2)}.rl .off .ln,.rl .off .gn{stroke:var(--line2)}.rl .off .no{fill:var(--ink3)}
+.rl .tx{font:600 17px/1 var(--sans);fill:var(--ink);text-anchor:middle}
+/* 수정 전후 장면 */
+.nums{display:flex;gap:34px;background:var(--deep);padding:15px 24px;margin-bottom:20px;font-size:19px}
+.nums b{font-variant-numeric:tabular-nums;margin-left:6px}
+.dif{font:500 25px/1.82 var(--serif)}
+.dif del{color:#9a3324;background:#fbe9e5;text-decoration-thickness:2px}
+.dif ins{color:#1e5b3b;background:#e0f2e7;text-decoration:underline;text-underline-offset:6px}
+h2{font:700 clamp(28px,4.2vw,44px)/1.4 var(--serif);letter-spacing:-.01em;max-width:18em;text-wrap:balance}
+.lead{margin-top:18px;max-width:36em;color:var(--ink2);font-size:18px}
+.read{margin-top:44px;background:var(--surface);border:1px solid var(--line2);padding:40px 44px 34px}
+.read svg{display:block;width:100%;height:auto;overflow:visible}
+.read dl{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:34px}
+.read dt{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.read dt svg{width:14px;height:22px;flex:none}
+.read dd{margin-top:6px;color:var(--ink2);font-size:16px}
+.steps{list-style:none;counter-reset:s;margin-top:44px;display:grid;grid-template-columns:repeat(5,1fr);border:1.5px solid var(--accent);background:var(--surface)}
+.steps li{counter-increment:s;padding:22px 20px 26px;border-right:1px solid var(--cell)}
+.steps li:last-child{border-right:0}
+.steps li::before{content:counter(s);font:700 30px/1 var(--serif);color:var(--accent);display:block;margin-bottom:14px}
+.steps b{display:block;font-size:18px;line-height:1.45}
+.steps p{font-size:15.5px;line-height:1.65;color:var(--ink2);margin-top:6px}
+.keep{display:grid;grid-template-columns:repeat(2,1fr);column-gap:56px;margin-top:40px}
+.keep div{border-top:1.5px solid var(--ink);padding:20px 0 34px}
+.keep b{font:700 21px/1.5 var(--serif)}
+.keep p{color:var(--ink2);margin-top:6px}
+.must{margin-top:44px;background:var(--ink);color:#fff;padding:30px 36px;font:600 clamp(19px,2.3vw,25px)/1.65 var(--serif)}
+.cost{width:100%;border-collapse:collapse;margin-top:36px;background:var(--surface);border:1px solid var(--line2)}
+.cost th,.cost td{text-align:left;padding:18px 24px;border-bottom:1px solid var(--line);vertical-align:top}
+.cost th{font-weight:600;width:34%}
+.cost td b{display:block}
+.cost td span{color:var(--ink2);font-size:16px}
+.inst{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:40px}
+.inst ol{list-style:none;counter-reset:n}
+.inst ol li{counter-increment:n;position:relative;padding:0 0 28px 56px}
+.inst ol li::before{content:counter(n);position:absolute;left:0;top:0;width:36px;height:36px;display:grid;place-items:center;border:1.5px solid var(--accent);color:var(--accent);font:700 19px/1 var(--serif);background:var(--surface)}
+.inst ol b{font-size:19px}
+.inst ol p{color:var(--ink2)}
+.os .btn{width:100%;justify-content:space-between;margin-bottom:10px;min-height:60px}
+.os .btn span{font-weight:400;font-size:14.5px}
+details{border-top:1px solid var(--line2)}
+details:last-child{border-bottom:1px solid var(--line2)}
+summary{cursor:pointer;padding:18px 4px;font-weight:600;font-size:18px}
+details p{padding:0 4px 22px;color:var(--ink2);max-width:42em}
+.os details summary{font-size:16.5px;padding:14px 4px}
+.faq{margin-top:36px}
+footer{position:relative;margin-top:128px;background:var(--brick);color:#fff;overflow:hidden;isolation:isolate}
+footer .sky{display:block;width:100%;height:190px}
+footer .sky .b{fill:#fff;opacity:.09}footer .sky .a{stroke:#fff;opacity:.3;stroke-width:1;vector-effect:non-scaling-stroke}footer .sky .p{fill:#e0524a;opacity:.9}
+footer .sky rect{transform-origin:0 100%;transform-box:fill-box;transform:scaleY(0);transition:transform .7s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i)*32ms)}
+footer.seen .sky rect{transform:none}
+footer .end{padding:112px 0 56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:40px;align-items:end}
+footer .say{font:700 clamp(32px,5.6vw,66px)/1.38 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+footer .btn{background:#fff;border-color:#fff;color:var(--brick);min-height:60px;padding:0 34px;font-size:18px}footer .btn:hover{background:#fff;filter:brightness(.93)}
+footer .sig{background:var(--brick);border-top:1px solid rgba(255,255,255,.28)}
+footer .sig .wrap{display:grid;grid-template-columns:1fr auto auto;gap:14px 56px;align-items:center;padding:30px 0 34px}
+footer .sig .brand{font-size:23px}footer .sig .brand rect{fill:#fff!important}footer .sig .brand g{stroke:var(--brick)}
+footer .sig p{font-size:16px;color:rgba(255,255,255,.86)}
+footer .sig a[href^=mailto]{color:#fff;font-weight:600;text-underline-offset:5px;text-decoration-thickness:1px;margin-left:10px;display:inline-block;padding:8px 0}
+footer :focus-visible{outline-color:#fff}
+section[id],header[id]{scroll-margin-top:64px}
+
+@media(max-width:860px){
+  .top nav{display:none}.top .btn{margin-left:auto}
+  .hero{padding:32px 0 40px}
+  .hero-sub{grid-template-columns:1fr;gap:26px;margin-top:24px}.hero-sub p{font-size:18px}
+  .dl{justify-content:flex-start}.dl .btn{flex:1 1 100%}.dl small{text-align:left}
+  .film{padding:34px 0 30px}.film .wrap>p{font-size:17px;margin-bottom:22px}
+  .feat,.feat.flip{grid-template-columns:minmax(0,1fr);gap:28px}.feat.flip .play{order:1}
+  .play{padding:14px 14px 10px}.film .play{padding:0}
+  .top .hue{display:none}.top .wrap{gap:10px}.top .lang{margin-left:auto}.top .btn{display:none}html:is([lang=en],[lang=de]) .brand small{font-size:11px!important}.brand{font-size:17px;gap:8px}
+  footer .end{grid-template-columns:1fr;padding:72px 0 40px;justify-items:start}footer .sig .wrap{grid-template-columns:1fr;gap:8px}footer .sky{height:120px}
+  .lab{grid-template-columns:1fr}.lab .pick{border-right:0;border-bottom:1px solid var(--cell);padding:20px 18px 22px}.out{padding:20px 18px 24px}.out .src{font-size:19px}
+  .rules{grid-template-columns:1fr;margin-top:40px}
+  section.s{padding-top:76px}
+  .read{padding:26px 20px}.read dl{grid-template-columns:1fr;gap:20px}
+  .steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1px solid var(--cell);padding:18px 20px 18px 64px;position:relative}.relay.play{padding:0}.steps li:last-child{border-bottom:0}
+  .steps li::before{position:absolute;left:22px;top:20px}
+  .keep,.inst{grid-template-columns:1fr;gap:0}.inst{gap:24px}
+  .must{padding:24px 22px}
+  .cost th,.cost td{display:block;width:auto;border:0;padding:16px 18px 0}.cost td{padding:4px 18px 16px;border-bottom:1px solid var(--line)}
+}
+/* 좁은 화면용 장면 (세로) */
+.nar .scene{padding:26px 24px}
+
+.nar .scene.wr{padding:0}
+.nar .st-h{flex-wrap:wrap;gap:6px 14px;padding:12px 20px;font-size:17px}.nar .st-h .fonts{display:none}.nar .st-h strong{width:100%}.nar .st-h .nm{display:none}.nar .st-h .sv{margin-left:auto}.nar .st-h .bt{display:none}
+.nar .ms{margin:14px 18px}.nar .ms-h{padding:12px 18px;font-size:20px}.nar .ms-h div{font-size:15px}.nar .ms-b{padding:12px}.nar .ta{padding:12px 18px;font-size:26px;line-height:1.75}
+.nar .tb{padding:12px 20px 14px}
+.nar .lane{flex-direction:column;align-items:stretch;gap:6px}.nar .log{width:auto;min-height:62px;font-size:18px}.nar .log li{padding:2px 0}
+.nar .roll th:nth-child(1),.nar .roll td:nth-child(1),.nar .roll th:nth-child(4),.nar .roll td:nth-child(4),.nar .roll th:nth-child(6),.nar .roll td:nth-child(6),.nar .roll th:nth-child(8),.nar .roll td:nth-child(8){display:none}
+.nar .roll th,.nar .roll td{padding:0 12px}.nar .roll td{height:98px;font-size:23px}.nar .tag{font-size:18px}
+.nar .para{font-size:36px;padding:20px 24px}.nar .rub td{padding:8px 0}
+.nar .two{grid-template-columns:1fr;gap:18px}
+.nar .card{padding:16px 20px}.nar .card .txt{font-size:27px;line-height:1.8}
+.nar .nums{flex-wrap:wrap;gap:6px 22px;font-size:18px;padding:12px 18px}.nar .dif{font-size:22px;line-height:1.75}
+.nar .mini .hd{flex-wrap:wrap}.nar .mini .hd .push{display:none}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.wg-title b{animation:none}footer .sky rect{transform:none;transition:none}}
+/* 언어에 따른 글꼴과 줄바꿈 */
+html[lang=ja]{--serif:'Noto Serif JP','Hiragino Mincho ProN','Yu Mincho',serif;--sans:'Hiragino Sans','Yu Gothic UI','Noto Sans JP',Meiryo,'Pretendard Variable',sans-serif}
+html[lang=zh]{--serif:'Noto Serif SC','Songti SC',SimSun,serif;--sans:'PingFang SC','Microsoft YaHei','Noto Sans SC','Pretendard Variable',sans-serif}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+html[lang=en] body,html[lang=de] body{word-break:normal}
+html[lang=en] .para,html[lang=de] .para,html[lang=en] .ta,html[lang=de] .ta{word-break:normal}
+html:is([lang=en],[lang=de]) .ta{font-size:23px;line-height:1.75}html:is([lang=en],[lang=de]) .nar .ta{font-size:20px;line-height:1.6}
+html:is([lang=en],[lang=de]) .nar .para{font-size:25px;line-height:1.75}
+html:is([lang=en],[lang=de]) .card .txt{font-size:24px;line-height:1.75}html:is([lang=en],[lang=de]) .nar .card .txt{font-size:21px;line-height:1.75}
+html:is([lang=en],[lang=de]) .dif{font-size:22px;line-height:1.7}html:is([lang=en],[lang=de]) .nar .dif{font-size:18.5px;line-height:1.55}
+html:is([lang=en],[lang=de]) .roll{font-size:16px}html:is([lang=en],[lang=de]) .tag{font-size:14px;padding:3px 8px}
+html:is([lang=en],[lang=de]) .nar .roll td{font-size:18px}html:is([lang=en],[lang=de]) .nar .tag{font-size:14.5px;white-space:normal;line-height:1.3}
+html:is([lang=en],[lang=ja],[lang=de]) .st-h .fonts{display:none}html[lang=de] .st-h .bt span{padding-left:10px;padding-right:10px;font-size:15px}
+html:is([lang=en],[lang=de]) .roll .tag{white-space:normal;line-height:1.3}html[lang=ja] .nar .roll .tag,html[lang=zh] .nar .roll .tag{font-size:16px;padding:3px 7px}
+html[lang=ja] .card .txt,html[lang=ja] .nar .card .txt{font-size:23px}html[lang=ja] .nar .dif{font-size:20px;line-height:1.65}
+html .scene .mini .tag{font-size:15px;white-space:normal;line-height:1.3;padding:3px 8px}html .scene .mini .roll td{font-size:18px;padding:0 8px}html .scene .mini .roll th{padding:0 8px}html .scene .mini{padding:24px 20px}
+html[lang=de] .st-h .nm{display:none}html[lang=de] .st-h .sv{white-space:nowrap;flex:none}html:is([lang=en],[lang=de]) .top .wrap{gap:14px}html:is([lang=en],[lang=de]) .top nav a{padding:10px 7px;font-size:14.5px}html:is([lang=en],[lang=de]) .brand small{font-size:12px}
+html:not([lang=ko]) .top .wrap{width:min(1290px,100% - 40px)}
+@media(max-width:1330px){html:not([lang=ko]) .top .hue{display:none}}
+html:is([lang=en],[lang=de]) .roll td.n{white-space:nowrap;font-size:15px;padding-left:0}
+html[lang=de] h2{hyphens:auto}html[lang=de] .top nav a{padding:10px 8px;font-size:14.5px}
+</style>
+</head>
+<body>
+<a class="skip" href="#top">본문으로 건너뛰기</a>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" translate="no"><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="186" style="fill:var(--accent)"/><g transform="translate(248 248) scale(22)" fill="none" stroke="#fffdf9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></g></svg><span>글결 스튜디오 v2<small>제작: 세명고 이동진</small></span></a>
+  <nav aria-label="페이지 안 이동"><a href="#flow">쓰는 과정</a><a href="#feedback">피드백</a><a href="#compare">수정 전후</a><a href="#privacy">개인정보</a><a href="#cost">비용</a><a href="#faq">질문</a></nav>
+  <div class="hue" role="group" aria-label="페이지 색"></div>
+  <label class="lang"><select id="lang" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="zh">中文</option></select></label>
+  <a class="btn main" href="#install">설치하기</a>
+</div></header>
+
+<main id="top">
+<div class="hero wrap">
+  <h1 class="wg-title" id="title" aria-label="쓰는 과정까지 읽는 교실 글쓰기 스튜디오"></h1>
+  <div class="hero-sub">
+    <p>학생이 글을 쓰는 동안 일어난 일을 기록하고, 교사가 그 과정을 다시 볼 수 있게 합니다. 서술형 평가와 글쓰기 수업을 하는 교사를 위한 무료 프로그램입니다.</p>
+    <div class="dl" data-dl="hero"></div>
+  </div>
+</div>
+
+<section class="film" id="film">
+  <div class="wrap">
+    <h2>학생이 글을 쓰는 동안의 모든 과정이 기록됩니다</h2>
+    <p>위는 학생이 쓰는 화면이고, 아래는 선생님에게 남는 기록입니다. 전체 화면 잠금을 켜 두면 창을 벗어난 순간 원고가 잠깁니다.</p>
+    <div class="play" data-sc="0"></div>
+  </div>
+</section>
+
+<section class="s wrap" id="flow">
+  <h2>막대 하나가 글을 쓴 1분입니다</h2>
+  <p class="lead">대시보드의 학생 이름 옆에는 작은 그래프가 붙습니다. 글을 열어 보기 전에 어떻게 쓴 글인지 먼저 짐작할 수 있습니다.</p>
+  <figure class="read"><svg id="big" viewBox="0 0 1000 190" role="img" aria-label="38분 동안의 쓰는 흐름. 중간에 창을 벗어난 순간과 붙여넣은 순간이 있다."></svg>
+    <dl>
+      <div><dt><svg viewBox="0 0 14 22"><rect width="14" height="22" class="b"/></svg>검은 막대</dt><dd>그 1분 동안 직접 쓴 글자 수입니다. 높을수록 많이 썼습니다.</dd></div>
+      <div><dt><svg viewBox="0 0 14 22"><rect width="14" height="22" class="p"/></svg>붉은 막대</dt><dd>바깥에서 글을 붙여넣은 때입니다. 원고에서도 그 문장에 밑줄이 그어집니다.</dd></div>
+      <div><dt><svg viewBox="0 0 14 22"><rect x="1" y="1" width="12" height="20" class="a"/></svg>점선 칸</dt><dd>글쓰기 창을 벗어난 때입니다. 몇 초 동안 벗어났는지도 기록됩니다.</dd></div>
+    </dl></figure>
+  <p class="lead">그래프는 판정이 아니라 물어볼 거리입니다. 붙여넣은 까닭은 학생에게 직접 물어보고 교사가 판단합니다.</p>
+</section>
+
+<section class="s wrap" id="room">
+  <h2>반 전체가 쓰는 모습을 한눈에 볼 수 있습니다</h2>
+  <p class="lead">대시보드는 쓰는 동안 저절로 새로워집니다. 외부에서 붙여넣은 횟수와 화면을 벗어난 횟수가 학생마다 보이고, 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.</p>
+  <div class="play wide" data-sc="1"></div>
+</section>
+
+<section class="s wrap feat flip" id="replay">
+  <div class="play" data-sc="2" data-tall></div>
+  <div>
+    <h2>학생의 글쓰기 과정을 영상처럼 다시 볼 수 있습니다</h2>
+    <ul class="pts">
+      <li><b>지운 문장도 보입니다</b>쓰다가 지운 말과 고쳐 쓴 자리를 그대로 따라갑니다.</li>
+      <li><b>2배, 8배, 30배로 봅니다</b>오래 멈춘 시간은 줄여서 재생합니다. 38분 동안 쓴 글도 금방 봅니다.</li>
+      <li><b>붙여넣은 곳으로 바로 갑니다</b>단추를 누르면 다음 붙여넣기 자리로 옮겨 갑니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s wrap" id="feedback">
+  <h2>피드백은 선생님이 정한 방식대로 씁니다</h2>
+  <p class="lead">방식은 열 가지이고 여러 개를 함께 고를 수 있습니다. 눌러 보면 같은 글에 어떤 피드백이 나오는지 볼 수 있습니다.</p>
+  <div class="lab">
+    <div class="pick">
+      <h3 id="w-h">피드백 방식</h3><div class="ways" role="group" aria-labelledby="w-h"></div>
+      <h3 id="s-h">강도</h3><div class="seg" role="group" aria-labelledby="s-h"></div><p class="hint" id="s-hint"></p>
+    </div>
+    <div class="out"><h3>학생이 쓴 글</h3><p class="src" id="src"></p><h3 id="r-h"></h3><ul class="res" id="res" aria-live="polite"></ul><small>예시로 지어낸 글과 피드백입니다.</small></div>
+  </div>
+  <p class="must">AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.</p>
+  <div class="rules">
+    <div><b>대신 써 주지 않습니다</b><p>모범 문장을 주는 대신, 무엇을 왜 손보면 좋을지 알려 주도록 정해 두었습니다.</p></div>
+    <div><b>학생 글의 구절을 짚습니다</b><p>글에서 실제로 찾은 구절만 학생에게 보입니다. 찾지 못한 구절은 교사에게만 알립니다.</p></div>
+    <div><b>누가 썼는지 판정하지 않습니다</b><p>AI에게 학생의 성격이나 형편을 짐작하거나 대필을 가려내게 하지 않습니다.</p></div>
+    <div><b>망설인 점은 교사에게만 말합니다</b><p>점수가 갈릴 만한 곳이나 확인이 필요한 주장은 선생님만 보는 메모로 남깁니다.</p></div>
+  </div>
+</section>
+
+<section class="s wrap feat flip" id="ai">
+  <div class="play" data-sc="8" data-tall></div>
+  <div>
+    <h2>AI는 이미 구독하는 것을 그대로 씁니다</h2>
+    <p class="lead">글결 스튜디오를 쓰려고 새 AI를 구독할 필요가 없습니다. 쓰던 AI를 고르고 그 계정으로 로그인하면 됩니다.</p>
+    <ul class="pts">
+      <li><b>Claude, ChatGPT, Gemini 가운데 고릅니다</b>고른 AI 안에서 모델도 바꿀 수 있습니다. Gemini는 ‘안티그래비티’라는 이름으로 보입니다.</li>
+      <li><b>AI 사용료를 따로 받지 않습니다</b>내 구독에 딸린 사용 한도 안에서 씁니다.</li>
+      <li><b>비밀번호는 글결이 알 수 없습니다</b>로그인은 그 AI 회사의 공식 화면에서 합니다.</li>
+      <li><b>언제든 다른 AI로 바꿉니다</b>사용 한도에 닿으면 다른 AI를 골라 이어서 할 수 있습니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s wrap feat" id="return">
+  <div>
+    <h2>초안을 고쳐서 돌려줍니다</h2>
+    <ol class="go">
+      <li><b>기준 정하기</b>방식과 강도, 말투를 고릅니다. 채점 기준표는 엑셀, 한글, 워드 파일로 올리거나 붙여넣습니다.</li>
+      <li><b>보낼 글 확인하기</b>이름을 가린 글을 그대로 보여 줍니다. 교사가 확인해야 AI에게 갑니다.</li>
+      <li><b>초안 읽기</b>돌려주기 전까지 학생에게는 보이지 않습니다.</li>
+      <li><b>고치기</b>문장도 점수도 고치고, 지우고, 더할 수 있습니다. 처음부터 직접 써도 됩니다.</li>
+      <li><b>돌려주기</b>점수를 보일지, 고쳐 쓰기를 열지 정해서 돌려줍니다.</li>
+    </ol>
+  </div>
+  <div class="play" data-sc="4" data-tall></div>
+</section>
+
+<section class="s wrap" id="compare">
+  <h2>고쳐 쓰기 전과 후를 나란히 봅니다</h2>
+  <p class="lead">지운 말은 붉게, 새로 쓴 말은 초록으로 보입니다. 학생도 자기 글을 같은 방식으로 견주어 보고, 교사는 ‘성장 기록지’로 인쇄해 나눠 줄 수 있습니다.</p>
+  <div class="play wide" data-sc="5"></div>
+</section>
+
+<section class="s wrap" id="class">
+  <h2>수업은 이렇게 흘러갑니다</h2>
+  <p class="lead">글 한 편이 선생님과 학생 사이를 오가며 나아집니다.</p>
+  <div class="play relay" data-sc="7"></div>
+  <ol class="steps" id="steps">
+    <li><b>과제 만들기</b><p>과제 이름과 문항을 적으면 폴더, 문서, 점검 시트가 드라이브에 생깁니다.</p></li>
+    <li><b>링크 나눠 주기</b><p>링크나 QR 코드를 보여 줍니다. 학생은 구글 계정 없이 들어옵니다.</p></li>
+    <li><b>학생이 쓰기</b><p>학년, 반, 번호, 이름을 적고 씁니다. 전체 화면 잠금도 켤 수 있습니다.</p></li>
+    <li><b>피드백 돌려주기</b><p>쓴 과정을 살펴보고, 고친 피드백을 돌려줍니다.</p></li>
+    <li><b>고쳐 쓰기</b><p>학생이 피드백을 읽고 다시 씁니다. 전과 후가 나란히 남습니다.</p></li>
+  </ol>
+</section>
+
+<section class="s wrap feat flip" id="privacy">
+  <div class="play" data-sc="3" data-tall></div>
+  <div>
+    <h2>이름과 학번은 AI에게 보내지 않습니다</h2>
+    <ul class="pts">
+      <li><b>글은 내 드라이브에만 있습니다</b>제작자의 서버가 없으니 제작자도 볼 수 없습니다.</li>
+      <li><b>보내기 전에 가립니다</b>명단의 이름과 학번, 학교 이름, 전화번호를 [이름1] 같은 표시로 바꿉니다.</li>
+      <li><b>보내기 직전에 다시 검사합니다</b>명단의 이름이나 학번이 하나라도 남아 있으면 보내지 않고 멈춥니다.</li>
+      <li><b>마지막 확인은 교사가 합니다</b>가족 이야기나 별명까지 모두 걸러 내지는 못합니다. 걱정되는 낱말은 직접 더해 가립니다.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="s wrap feat" id="look">
+  <div>
+    <h2>색은 여섯 가지, 언어는 다섯 가지입니다</h2>
+    <p class="lead">대시보드의 색과 언어를 교실에 맞게 고릅니다. 이 페이지의 색도 아래에서 바꿔 볼 수 있습니다.</p>
+    <div class="hue sec-hue" role="group" aria-label="페이지 색"></div>
+  </div>
+  <div class="play" data-sc="6" data-tall></div>
+</section>
+
+<section class="s wrap" id="cost">
+  <h2>프로그램은 무료이고, AI는 쓰던 구독을 씁니다</h2>
+  <table class="cost">
+    <tr><th scope="row">글결 스튜디오</th><td><b>무료</b><span>모든 기능을 씁니다. 회원 가입도 없습니다.</span></td></tr>
+    <tr><th scope="row">저장 공간</th><td><b>내 구글 드라이브</b><span>이미 쓰고 있는 구글 계정의 공간을 씁니다.</span></td></tr>
+    <tr><th scope="row">AI 피드백과 채점</th><td><b>내가 구독 중인 AI</b><span>Claude, ChatGPT, Gemini 가운데 쓰는 것으로 로그인합니다. 구독이 없으면 AI 기능만 빼고 그대로 쓸 수 있습니다.</span></td></tr>
+  </table>
+</section>
+
+<section class="s wrap" id="install">
+  <h2>설치는 세 단계입니다</h2>
+  <div class="inst">
+    <ol>
+      <li><b>설치 파일 받기</b><p>내 컴퓨터에 맞는 파일을 받아 엽니다.</p></li>
+      <li><b>구글 설정 한 번 하기</b><p>화면을 따라 내 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.</p></li>
+      <li><b>대시보드 열기</b><p>다음부터는 아이콘만 누르면 바로 열립니다.</p></li>
+    </ol>
+    <div class="os"><div data-dl="full"></div>
+      <p style="font-size:15.5px;line-height:1.65;color:var(--ink2);margin:6px 0 18px">윈도우용과 리눅스용은 아직 실제 컴퓨터에서 시험해 보지 못한 시험판입니다.</p>
+      <details><summary>맥에서 “확인되지 않은 개발자”라고 나올 때</summary><p>경고 창을 닫고 [시스템 설정]의 [개인정보 보호 및 보안]을 엽니다. 아래쪽에서 [그래도 열기]를 누릅니다.</p></details>
+      <details><summary>윈도우에서 “Windows의 PC 보호”가 나올 때</summary><p>[추가 정보]를 누르면 [실행] 단추가 나옵니다. 그 단추를 누릅니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="s wrap" id="faq">
+  <h2>자주 묻는 질문</h2>
+  <div class="faq">
+    <details><summary>학생도 무언가를 설치해야 하나요?</summary><p>아니요. 학생은 링크나 QR 코드로 들어와 브라우저에서 씁니다. 구글 계정도 필요 없습니다.</p></details>
+    <details><summary>AI 구독이 없어도 쓸 수 있나요?</summary><p>네. 과제 만들기, 쓰는 과정 기록, 다시 보기, 직접 쓰는 피드백은 AI 없이 됩니다.</p></details>
+    <details><summary>붙여넣기를 막아 주나요?</summary><p>막거나, 막지 않고 기록만 하도록 고를 수 있습니다. 어느 쪽이든 휴대전화로 보고 베껴 쓰는 일까지 알아낼 수는 없습니다.</p></details>
+    <details><summary>어떤 언어를 지원하나요?</summary><p>한국어, 영어, 일본어, 독일어, 중국어입니다. 한국어를 뺀 네 언어는 기계 번역이라 어색한 곳이 있을 수 있습니다.</p></details>
+    <details><summary>지우면 학생 글도 사라지나요?</summary><p>아니요. 프로그램을 지워도 글은 구글 드라이브에 그대로 남습니다.</p></details>
+  </div>
+</section>
+</main>
+<footer id="foot">
+  <div class="wrap end"><p class="say">학생이 글을 쓴 시간까지 함께 읽어 주세요</p><a class="btn" href="#install">설치하기</a></div>
+  <svg class="sky" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+  <div class="sig"><div class="wrap"><span class="brand" translate="no"><svg viewBox="100 100 824 824" aria-hidden="true"><rect x="100" y="100" width="824" height="824" rx="186" style="fill:var(--accent)"/><g transform="translate(248 248) scale(22)" fill="none" stroke="#fffdf9" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></g></svg><span>글결 스튜디오 v2</span></span><p>세명고 이동진 제작</p><p><span>문의</span><a href="mailto:gappaywam@hanmail.net" translate="no">gappaywam@hanmail.net</a></p></div></div>
+</footer>
+
+<script>
+/* 공개할 때 여기에 주소만 넣으면 단추가 살아납니다. 비어 있으면 "준비 중"으로 보입니다. */
+var LINKS = { mac: '', win: '', linux: '' };
+
+(function () {
+'use strict';
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ══ 언어: 우리말을 열쇠로 삼아 바꾼다. 번역은 언어/*.json 에 있고 넣기.py 가 이 파일에 넣는다 ══ */
+var TR = /*번역*/{"en":{"글결 스튜디오 v2: 쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Keulgyeol Studio v2: read the writing as it happens","학생이 글을 쓰는 과정을 기록하고 다시 보여 주는 무료 교실 글쓰기 프로그램입니다. 글은 교사의 구글 드라이브에만 저장됩니다.":"A free classroom writing program that records how students write and plays it back. All writing stays in the teacher's own Google Drive.","글결 스튜디오 v2":"Keulgyeol Studio v2","쓰는 과정":"Process","피드백":"Feedback","수정 전후":"Compare","개인정보":"Privacy","비용":"Cost","질문":"Questions","설치하기":"Install","페이지 안 이동":"On this page","페이지 색":"Page color","본문으로 건너뛰기":"Skip to content","학생이 글을 쓰는 동안 일어난 일을 기록하고, 교사가 그 과정을 다시 볼 수 있게 합니다. 서술형 평가와 글쓰기 수업을 하는 교사를 위한 무료 프로그램입니다.":"It records what happens while a student writes, so the teacher can look back at the process. A free program for teachers who run writing lessons and written assessments.","학생이 글을 쓰는 동안의 모든 과정이 기록됩니다":"Every step of a student's writing is recorded","위는 학생이 쓰는 화면이고, 아래는 선생님에게 남는 기록입니다. 전체 화면 잠금을 켜 두면 창을 벗어난 순간 원고가 잠깁니다.":"The top is what the student sees. The bottom is the record the teacher keeps. With the full-screen lock on, the text is locked the moment a student leaves the window.","막대 하나가 글을 쓴 1분입니다":"One bar is one minute of writing","대시보드의 학생 이름 옆에는 작은 그래프가 붙습니다. 글을 열어 보기 전에 어떻게 쓴 글인지 먼저 짐작할 수 있습니다.":"A small graph sits next to each name on the dashboard. You can guess how a text was written before you open it.","검은 막대":"Black bar","그 1분 동안 직접 쓴 글자 수입니다. 높을수록 많이 썼습니다.":"Characters typed in that minute. The taller the bar, the more was written.","붉은 막대":"Red bar","바깥에서 글을 붙여넣은 때입니다. 원고에서도 그 문장에 밑줄이 그어집니다.":"Text was pasted from outside. The same sentence is underlined in the student's text.","점선 칸":"Dashed box","글쓰기 창을 벗어난 때입니다. 몇 초 동안 벗어났는지도 기록됩니다.":"The student left the writing window. How long they were away is recorded too.","그래프는 판정이 아니라 물어볼 거리입니다. 붙여넣은 까닭은 학생에게 직접 물어보고 교사가 판단합니다.":"The graph is not a verdict. It is a reason to ask. Ask the student why they pasted, then decide for yourself.","반 전체가 쓰는 모습을 한눈에 볼 수 있습니다":"See the whole class writing at a glance","대시보드는 쓰는 동안 저절로 새로워집니다. 외부에서 붙여넣은 횟수와 화면을 벗어난 횟수가 학생마다 보이고, 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"The dashboard refreshes itself while students write. It shows how many times each student pasted from outside and left the screen, and marks texts to check first as ‘Needs review’ or ‘Suspected copy-paste’.","학생의 글쓰기 과정을 영상처럼 다시 볼 수 있습니다":"Watch a student's writing process again like a video","지운 문장도 보입니다":"Deleted sentences show too","쓰다가 지운 말과 고쳐 쓴 자리를 그대로 따라갑니다.":"You follow the words that were removed and the places that were rewritten.","2배, 8배, 30배로 봅니다":"Play at 2×, 8× or 30×","오래 멈춘 시간은 줄여서 재생합니다. 38분 동안 쓴 글도 금방 봅니다.":"Long pauses are shortened, so 38 minutes of writing takes only a moment to watch.","붙여넣은 곳으로 바로 갑니다":"Jump straight to pasted text","단추를 누르면 다음 붙여넣기 자리로 옮겨 갑니다.":"One button takes you to the next paste.","피드백은 선생님이 정한 방식대로 씁니다":"Feedback follows the method you choose","방식은 열 가지이고 여러 개를 함께 고를 수 있습니다. 눌러 보면 같은 글에 어떤 피드백이 나오는지 볼 수 있습니다.":"There are ten methods, and you can combine them. Press one to see what kind of feedback the same text gets.","피드백 방식":"Feedback method","강도":"Depth","학생이 쓴 글":"Student's text","예시로 지어낸 글과 피드백입니다.":"The text and the feedback are made-up examples.","AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.":"AI feedback and scores are for reference only. Teachers must read each student's writing themselves and check the result before using it.","대신 써 주지 않습니다":"It does not write for the student","모범 문장을 주는 대신, 무엇을 왜 손보면 좋을지 알려 주도록 정해 두었습니다.":"Instead of model sentences, the AI is told to explain what to improve and why.","학생 글의 구절을 짚습니다":"It points to the student's own words","글에서 실제로 찾은 구절만 학생에게 보입니다. 찾지 못한 구절은 교사에게만 알립니다.":"Students see only quotes that were really found in their text. Any quote that cannot be found is reported to the teacher alone.","누가 썼는지 판정하지 않습니다":"It does not judge who wrote it","AI에게 학생의 성격이나 형편을 짐작하거나 대필을 가려내게 하지 않습니다.":"The AI is told not to guess a student's character or circumstances, or whether someone else wrote the text.","망설인 점은 교사에게만 말합니다":"Doubts go to the teacher only","점수가 갈릴 만한 곳이나 확인이 필요한 주장은 선생님만 보는 메모로 남깁니다.":"Borderline scores and claims that need checking are left as notes only you can see.","초안을 고쳐서 돌려줍니다":"Edit the draft, then return it","기준 정하기":"Set the criteria","방식과 강도, 말투를 고릅니다. 채점 기준표는 엑셀, 한글, 워드 파일로 올리거나 붙여넣습니다.":"Choose the method, depth and tone. Upload a rubric as an Excel, Hangul or Word file, or paste it in.","보낼 글 확인하기":"Check what will be sent","이름을 가린 글을 그대로 보여 줍니다. 교사가 확인해야 AI에게 갑니다.":"You see the text exactly as it will be sent, with names hidden. It goes to the AI only after you confirm.","초안 읽기":"Read the draft","돌려주기 전까지 학생에게는 보이지 않습니다.":"Students cannot see it until you return it.","고치기":"Edit","문장도 점수도 고치고, 지우고, 더할 수 있습니다. 처음부터 직접 써도 됩니다.":"Change, delete or add anything, scores included. You can also write it all yourself.","돌려주기":"Return","점수를 보일지, 고쳐 쓰기를 열지 정해서 돌려줍니다.":"Decide whether to show scores and whether to open the text for revision.","고쳐 쓰기 전과 후를 나란히 봅니다":"See the text before and after revision side by side","지운 말은 붉게, 새로 쓴 말은 초록으로 보입니다. 학생도 자기 글을 같은 방식으로 견주어 보고, 교사는 ‘성장 기록지’로 인쇄해 나눠 줄 수 있습니다.":"Removed words are red and new words are green. Students can compare their own texts the same way, and teachers can print the comparison as a growth record.","수업은 이렇게 흘러갑니다":"How a lesson flows","글 한 편이 선생님과 학생 사이를 오가며 나아집니다.":"One piece of writing gets better as it passes between teacher and student.","과제 만들기":"Create an assignment","과제 이름과 문항을 적으면 폴더, 문서, 점검 시트가 드라이브에 생깁니다.":"Enter a title and questions. The folder, documents and review sheet appear in your Drive.","링크 나눠 주기":"Share the link","링크나 QR 코드를 보여 줍니다. 학생은 구글 계정 없이 들어옵니다.":"Show the link or QR code. Students join without a Google account.","학생이 쓰기":"Students write","학년, 반, 번호, 이름을 적고 씁니다. 전체 화면 잠금도 켤 수 있습니다.":"They enter grade, class, number and name, then write. You can turn on the full-screen lock.","피드백 돌려주기":"Return feedback","쓴 과정을 살펴보고, 고친 피드백을 돌려줍니다.":"Look at how the text was written and return the feedback you edited.","고쳐 쓰기":"Revise","학생이 피드백을 읽고 다시 씁니다. 전과 후가 나란히 남습니다.":"The student reads the feedback and writes again. Before and after stay side by side.","이름과 학번은 AI에게 보내지 않습니다":"Names and student numbers are not sent to the AI","글은 내 드라이브에만 있습니다":"Writing stays in your own Drive","제작자의 서버가 없으니 제작자도 볼 수 없습니다.":"The maker runs no server, so the maker cannot see it either.","보내기 전에 가립니다":"Hidden before sending","명단의 이름과 학번, 학교 이름, 전화번호를 [이름1] 같은 표시로 바꿉니다.":"Names and numbers on your class list, school names and phone numbers are replaced with marks like [Name1].","보내기 직전에 다시 검사합니다":"Checked again right before sending","명단의 이름이나 학번이 하나라도 남아 있으면 보내지 않고 멈춥니다.":"If even one name or number from the class list remains, nothing is sent.","마지막 확인은 교사가 합니다":"The teacher makes the last check","가족 이야기나 별명까지 모두 걸러 내지는 못합니다. 걱정되는 낱말은 직접 더해 가립니다.":"It cannot catch every family story or nickname. Add any words you are worried about and they will be hidden too.","색은 여섯 가지, 언어는 다섯 가지입니다":"Six colors and five languages","대시보드의 색과 언어를 교실에 맞게 고릅니다. 이 페이지의 색도 아래에서 바꿔 볼 수 있습니다.":"Choose the dashboard color and language that suit your classroom. You can change the color of this page below.","프로그램은 무료이고, AI는 쓰던 구독을 씁니다":"The program is free, and the AI uses the subscription you already have","글결 스튜디오":"Keulgyeol Studio","무료":"Free","모든 기능을 씁니다. 회원 가입도 없습니다.":"Every feature is included. There is no sign-up.","저장 공간":"Storage","내 구글 드라이브":"Your Google Drive","이미 쓰고 있는 구글 계정의 공간을 씁니다.":"It uses the space of the Google account you already have.","AI 피드백과 채점":"AI feedback and scoring","내가 구독 중인 AI":"Your own AI subscription","Claude, ChatGPT, Gemini 가운데 쓰는 것으로 로그인합니다. 구독이 없으면 AI 기능만 빼고 그대로 쓸 수 있습니다.":"Sign in with the one you use: Claude, ChatGPT or Gemini. Without a subscription, everything except the AI features still works.","설치는 세 단계입니다":"Install in three steps","설치 파일 받기":"Get the installer","내 컴퓨터에 맞는 파일을 받아 엽니다.":"Download the file for your computer and open it.","구글 설정 한 번 하기":"Set up Google once","화면을 따라 내 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.":"Follow the screens to make a copy in your Drive and deploy it. You do this only once.","대시보드 열기":"Open the dashboard","다음부터는 아이콘만 누르면 바로 열립니다.":"From then on, just click the icon.","윈도우용과 리눅스용은 아직 실제 컴퓨터에서 시험해 보지 못한 시험판입니다.":"The Windows and Linux versions are previews. They have not been tested on real computers yet.","맥에서 “확인되지 않은 개발자”라고 나올 때":"If your Mac says “unidentified developer”","경고 창을 닫고 [시스템 설정]의 [개인정보 보호 및 보안]을 엽니다. 아래쪽에서 [그래도 열기]를 누릅니다.":"Close the warning and open [Privacy & Security] in [System Settings]. Near the bottom, press [Open Anyway].","윈도우에서 “Windows의 PC 보호”가 나올 때":"If Windows says “Windows protected your PC”","[추가 정보]를 누르면 [실행] 단추가 나옵니다. 그 단추를 누릅니다.":"Press [More info] and the [Run anyway] button appears. Press that button.","자주 묻는 질문":"Frequently asked questions","학생도 무언가를 설치해야 하나요?":"Do students have to install anything?","아니요. 학생은 링크나 QR 코드로 들어와 브라우저에서 씁니다. 구글 계정도 필요 없습니다.":"No. Students join with a link or QR code and write in the browser. They do not need a Google account.","AI 구독이 없어도 쓸 수 있나요?":"Can I use it without an AI subscription?","네. 과제 만들기, 쓰는 과정 기록, 다시 보기, 직접 쓰는 피드백은 AI 없이 됩니다.":"Yes. Assignments, writing records, replay and feedback you write yourself all work without AI.","붙여넣기를 막아 주나요?":"Does it block pasting?","막거나, 막지 않고 기록만 하도록 고를 수 있습니다. 어느 쪽이든 휴대전화로 보고 베껴 쓰는 일까지 알아낼 수는 없습니다.":"You can block it, or allow it and only record it. Either way, it cannot tell when a student copies by hand from a phone.","어떤 언어를 지원하나요?":"Which languages are supported?","한국어, 영어, 일본어, 독일어, 중국어입니다. 한국어를 뺀 네 언어는 기계 번역이라 어색한 곳이 있을 수 있습니다.":"Korean, English, Japanese, German and Chinese. All except Korean are machine translated, so some wording may sound awkward.","지우면 학생 글도 사라지나요?":"If I uninstall it, does student writing disappear?","아니요. 프로그램을 지워도 글은 구글 드라이브에 그대로 남습니다.":"No. The writing stays in your Google Drive.","쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Read the writing as it happens","38분 동안의 쓰는 흐름. 중간에 창을 벗어난 순간과 붙여넣은 순간이 있다.":"Writing flow over 38 minutes, with one moment away from the window and one paste.","학생이 글을 쓴 시간까지 함께 읽어 주세요":"Read the time behind the text, too","세명고 이동진 제작":"Made by Lee Dongjin, Semyeong High School","문의":"Contact","쓰는 과정까지 읽는|교실 글쓰기 스튜디오":"Read the writing|as it happens","맥":"Mac","윈도우":"Windows","윈도우 10, 11":"Windows 10, 11","리눅스":"Linux","파이썬 3.8 이상":"Python 3.8 or later","{os}용 내려받기":"Get for {os}","공개를 준비하고 있습니다.":"The public release is being prepared.","준비 중":"Coming soon","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다.":"I wish our library were not only a place to read quietly but also a place to talk together."," 그래서 시끄러워도":" So even if it is noisy"," 공간은 그 안에 머무는 사람의 행동을 바꾼다고 한다.":" It is said that a space changes how people in it behave."," 그래서 나는 창가에 둥근 책상을 놓자고 제안한다.":" So I suggest putting round tables by the window.","학생이 글쓰기 화면에서 쓰는 동안 아래 교사 기록에 1분마다 쓴 양이 막대로 쌓인다. 창을 벗어나면 원고가 잠기고, 붙여넣은 때는 붉은 막대로 남는다.":"While a student writes, bars for each minute build up in the teacher's record below. Leaving the window locks the text, and a paste leaves a red bar.","반 전체의 글이 쌓이는 모습을 실시간으로 봅니다. 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"Writing from the whole class builds up live. Texts to check first are marked ‘Needs review’ or ‘Suspected copy-paste’.","글이 만들어진 순서를 영상처럼 되돌려 봅니다. 지운 문장, 멈춘 자리, 붙여넣은 문장이 그대로 보입니다.":"The order in which a text was written plays back like a video, with deleted sentences, pauses and pasted text.","AI에게 보내기 전에 이름과 학번, 학교 이름, 전화번호를 표시로 바꿉니다. 하나라도 남아 있으면 보내지 않습니다.":"Names, student numbers, school names and phone numbers are replaced with marks before anything is sent to the AI. If one remains, nothing is sent.","AI는 초안만 씁니다. 교사가 글을 직접 읽고 고친 뒤 학생에게 돌려줍니다.":"The AI writes only a draft. The teacher reads the text, edits the draft and returns it to the student.","고쳐 쓰기 전의 글과 후의 글이 나란히 놓인다. 지운 말은 붉게, 새로 쓴 말은 초록으로 표시되고 글자 수와 문장 수의 변화가 세어진다.":"The text before and after revision side by side. Removed words are red, new words are green, and changes in characters and sentences are counted.","대시보드 색은 여섯 가지 가운데 고르고, 화면은 다섯 언어로 바꿀 수 있습니다.":"Choose one of six dashboard colors and one of five languages.","선생님이 과제를 만들어 링크를 나눠 주고, 학생이 쓴 글이 선생님에게 갔다가 피드백과 함께 학생에게 돌아와 고쳐 쓴 글이 되는 흐름.":"The teacher creates an assignment and shares a link, the student's text goes to the teacher, comes back with feedback and becomes a revised text.","학교 도서관을 바꾸는 제안":"Improving our school library","2학년 3반 7번 가상칠":"2-3-7 Student G","명조":"Serif","바탕":"Batang","고딕":"Sans","저장":"Save","제출":"Submit","나가기":"Exit","작성 주제":"Writing topic","우리 학교 도서관을 어떻게 바꾸면 좋을지 제안해 봅시다.":"Suggest one way to improve our school library.","화면 이탈이 감지되어 원고가 잠겼습니다":"The text was locked because you left the screen","화면 이탈 기록이 담당 선생님께 전송되었습니다.":"A record of this was sent to your teacher.","전체화면으로 복귀하여 이어쓰기":"Return to full screen and keep writing","선생님에게 보이는 쓰는 흐름":"Writing flow, as the teacher sees it","자 (공백제외 {n})":" chars ({n} without spaces)","{n}자":"{n} chars","작성 중":"Writing","쓰기 시작":"Started writing","창을 벗어남":"Left the window","돌아옴 (2분 48초)":"Back after 2 min 48 s","{n}자 붙여넣음":"Pasted {n} chars","멈추기":"Pause","가상일":"Student A","가상이":"Student B","가상삼":"Student C","가상사":"Student D","가상오":"Student E","가상육":"Student F","가상칠":"Student G","2학년 3반, 학교 도서관을 바꾸는 제안":"Class 2-3, Improving our school library","학번":"No.","성명":"Name","판정":"Verdict","분량":"Length","쓰는 흐름":"Writing flow","외부 복붙":"Pasted","화면 이탈":"Exits","정상":"Normal","확인 필요":"Needs review","복붙 의심":"Suspected copy-paste","쓰는 중":"Writing","{n}명 쓰는 중":"{n} writing","가상칠의 글, 과정 다시 보기":"Student G's text, replay","가상일의 피드백":"Feedback for Student A","학생에게 돌려주기":"Return to student","채점 초안":"Draft scores","주장이 분명하다":"Clear claim","근거가 알맞다":"Fitting reasons","표현이 정확하다":"Accurate wording","참고용입니다. 교사가 글을 읽고 확인한 뒤 씁니다.":"For reference only. Teachers read the text and check first.","둥근 책상을 놓자는 제안이 구체적이라 장면이 그려집니다.":"Your idea of round tables is concrete, so I can picture the scene.","근거가 부족합니다.":"The reasons are weak."," 둥근 책상이 왜 대화를 늘리는지, 직접 본 일을 하나 더해 보세요.":" Add one thing you have seen that shows why round tables help people talk.","AI 초안":"AI draft","가상일의 글, 수정 전과 후":"Student A's text, before and after","처음 쓴 글":"First version","고쳐 쓴 글":"Revised version","점수":"Score","글자 수":"Characters","문장":"Sentences","더한 글자":"Added","덜어낸 글자":"Removed","선생님":"Teacher","학생":"Student","가나고등학교":"Gana High School","학교1":"School1","이름1":"Name1","학번1":"ID1","이름2":"Name2","전화1":"Phone1","{0} {1}({2})은 도서관에 둥근 책상을 놓자고 썼다. 짝인 {3}도 찬성했다. 궁금한 점은 {4}으로 물어 달라고 했다.":"{1} ({2}) of {0} suggested round tables in the library. {3}, who sits next to them, agreed. For questions, call {4}.","AI에게 보내기 전에":"Before it goes to the AI","AI가 받는 글":"What the AI receives","명단의 이름과 학번이 남았는지 다시 검사하는 중":"Checking again for names and numbers from the class list","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. 그래서 나는 창가에 둥근 책상을 놓자고 제안한다. 그러면 친구들이 더 많이 올꺼라고 생각한다.":"I wish our library were not only a place to read quietly but also a place to talk together. So I suggest putting round tables by the window. Then more freinds will come, I think.","함께 이야기하는 곳이면 좋겠다":"a place to talk together","창가에 둥근 책상을 놓자고":"putting round tables by the window","친구들이 더 많이 올꺼라고":"more freinds will come","잘한 점과 자랄 점":"Strengths and next steps","잘한 점: 바라는 모습을 첫 문장에서 분명하게 밝혔어요.":"Strength: You say clearly in your first sentence what you hope for.","자랄 점: 왜 둥근 책상이어야 하는지 까닭을 이어 주면 제안에 힘이 생겨요.":"Next step: Explain why the tables should be round, and your idea gets stronger.","자랄 점: 그렇게 생각하게 된 일을 하나 적어 보세요.":"Next step: Write about one thing that made you think so.","채점 기준별":"By criterion","주장이 분명하다: 바라는 도서관의 모습이 뚜렷해요.":"Clear claim: The library you hope for is easy to picture.","근거가 알맞다: 제안은 구체적인데 까닭이 아직 없어요.":"Fitting reasons: The idea is concrete, but there is no reason yet.","표현이 정확하다: 띄어쓰기를 한 곳 살펴보세요.":"Accurate wording: Look at the spelling of one word.","다음에 할 일":"What to do next","둥근 책상이 필요한 까닭을 한 문장 더해 보세요.":"Add one sentence on why round tables are needed.","조용히 읽고 싶은 친구는 어떻게 하면 좋을지 적어 보세요.":"Write what could be done for friends who want to read in silence.","다 고친 뒤 소리 내어 한 번 읽어 보세요.":"When you have finished, read it aloud once.","문장별 댓글":"Comments by sentence","장면이 바로 그려져요. 몇 개가 필요한지도 알려 주면 더 또렷해져요.":"I can see it at once. Tell us how many tables, and it becomes even clearer.","‘책만 읽는 곳’과 짝을 이루어 뜻이 잘 드러나요.":"It pairs well with “a place to read quietly” and makes your point clear.","누가 왜 더 오게 될지 궁금해지는 문장이에요.":"This makes me curious about who will come, and why.","생각을 여는 질문":"Open questions","둥근 책상에 앉으면 네모난 책상과 무엇이 달라질까요?":"What would change if you sat at a round table and not a square one?","혼자 조용히 읽고 싶은 친구에게는 어떻게 말해 줄 수 있을까요?":"What would you say to a friend who wants to read alone in silence?","친구들이 더 왔다는 것은 무엇을 보면 알 수 있을까요?":"How could you tell that more friends are coming?","논리와 근거":"Logic and evidence","둥근 책상과 친구들이 더 오는 일 사이에 빠진 설명이 있어요.":"Something is missing between round tables and more friends coming.","시끄러워질 것을 걱정하는 사람의 생각도 다루어 보세요.":"Deal with the view of someone who worries about noise.","지금 책상이 어떤 점에서 불편한지 먼저 보여 주세요.":"Show first what is inconvenient about the desks you have now.","글의 짜임":"Structure","바람에서 제안으로 바로 넘어가요. 사이에 지금의 모습을 넣어 보세요.":"You go straight from a hope to a suggestion. Describe the library as it is now in between.","마지막 문장은 제안의 효과라서 끝에 잘 놓였어요.":"The last sentence gives the effect of your idea, so it fits well at the end.","문장과 맞춤법":"Sentences and spelling","‘올 거라고’가 바른 꼴이에요.":"The correct spelling is “friends”.","‘더 많이’가 무엇보다 많은지 견주는 말을 넣어 보세요.":"“More” than when? Add what you are comparing with.","독자의 반응":"Reader's response","창가 자리가 눈앞에 떠올라서 저도 앉아 보고 싶었어요.":"I could picture the seats by the window and wanted to sit there too.","정말 더 올지 궁금해서 다음 문장을 기다리게 돼요.":"I wonder if they really will come, so I look forward to the next sentence.","서술형 채점":"Essay scoring","주장이 분명하다: 5점 가운데 4점. 바라는 모습이 뚜렷해요.":"Clear claim: 4 out of 5. What you hope for is clear.","근거가 알맞다: 5점 가운데 3점. 제안의 까닭이 나오지 않았어요.":"Fitting reasons: 3 out of 5. There is no reason for the suggestion.","표현이 정확하다: 5점 가운데 4점. 맞춤법이 한 곳 틀렸어요.":"Accurate wording: 4 out of 5. One word is misspelled.","순하게":"Gentle","칭찬을 충분히 하고, 고칠 점은 하나만 권합니다.":"Gives plenty of praise and suggests only one thing to fix.","보통":"Standard","잘한 점과 고칠 점을 고르게 다룹니다.":"Covers strengths and things to fix evenly.","꼼꼼하게":"Thorough","중요한 문제를 빠짐없이 자세히 다룹니다.":"Covers every important problem in detail.","AI가 쓴 초안: ":"Draft written by the AI: ","칠판 초록":"Blackboard green","갈색":"Brown","먹색":"Ink","쪽빛":"Indigo","자두색":"Plum","청록":"Teal","재생하기":"Play","저장됨":"Saved","{n}회":"{n}×","{n}명 제출":"{n} submitted",", 되감는 중":", rewinding","교사가 고치는 중":"Teacher is editing","학생에게 돌려줌":"Returned to student","쓰는 흐름이 보입니다":"The flow is visible","남은 이름 0개, 남은 학번 0개. 보냅니다.":"0 names and 0 numbers left. Sending.","@고친 글":[["=","I wish our library were not only a place to read quietly but also a place to talk together. "],["+","Right now we only have long desks, so for group work we have to go out to the hallway. "],["=","So I suggest putting "],["+","two "],["=","round tables by the window. Then more "],["-","freinds"],["+","friends"],["="," will come, I think."],["+"," The inner seats can stay as they are for friends who want quiet."]],"제작: 세명고 이동진":"By Lee Dongjin, Semyeong High School","올꺼라고":"freinds","AI는 이미 구독하는 것을 그대로 씁니다":"Use the AI you already subscribe to","글결 스튜디오를 쓰려고 새 AI를 구독할 필요가 없습니다. 쓰던 AI를 고르고 그 계정으로 로그인하면 됩니다.":"You do not need a new AI subscription for Keulgyeol Studio. Choose the AI you already use and sign in with that account.","Claude, ChatGPT, Gemini 가운데 고릅니다":"Choose Claude, ChatGPT or Gemini","고른 AI 안에서 모델도 바꿀 수 있습니다. Gemini는 ‘안티그래비티’라는 이름으로 보입니다.":"You can also change the model within that AI. Gemini appears under the name ‘Antigravity’.","AI 사용료를 따로 받지 않습니다":"No separate AI fee","내 구독에 딸린 사용 한도 안에서 씁니다.":"It runs within the usage limit of your own subscription.","비밀번호는 글결이 알 수 없습니다":"Keulgyeol never sees your password","로그인은 그 AI 회사의 공식 화면에서 합니다.":"You sign in on the AI company's own official page.","언제든 다른 AI로 바꿉니다":"Switch to another AI at any time","사용 한도에 닿으면 다른 AI를 골라 이어서 할 수 있습니다.":"If you reach a usage limit, choose another AI and carry on.","선생님이 구독하는 AI를 고르고 그 계정으로 로그인합니다. 글이 AI 학습에 쓰이지 않게 설정했는지도 확인합니다.":"The teacher chooses the AI they subscribe to and signs in with that account, then confirms that writing is not used for AI training.","로그인 필요":"Sign-in required","로그인됨":"Signed in","이 AI 쓰기":"Use this AI","ChatGPT 계정의 공식 로그인 화면이 열립니다. 글결은 비밀번호를 보거나 저장하지 않습니다.":"ChatGPT's official sign-in page will open. Keulgyeol does not see or store your password.","ChatGPT 계정으로 로그인":"Sign in with ChatGPT","브라우저에 열린 ChatGPT 계정 로그인 화면에서 로그인해 주세요. 끝나면 저절로 바뀝니다.":"Sign in on the ChatGPT page opened in your browser. This will update automatically when you finish.","모델":"Model","내 구독의 기본 모델":"Default model of my subscription","내 글이 AI 학습에 쓰이지 않게 설정했습니다.":"I have set my writing not to be used for AI training.","ChatGPT의 설정 > 데이터 제어에서 ‘모두를 위한 모델 개선’을 끕니다.":"In ChatGPT, go to Settings > Data controls and turn off ‘Improve the model for everyone’.","글결 AI 도우미":"Keulgyeol AI helper","이 컴퓨터에서만 열리는 창입니다.":"This window opens only on this computer.","안티그래비티":"Antigravity","@제출":"Submitted"},"ja":{"글결 스튜디오 v2: 쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Keulgyeol Studio v2：書く過程まで読む教室の作文スタジオ","학생이 글을 쓰는 과정을 기록하고 다시 보여 주는 무료 교실 글쓰기 프로그램입니다. 글은 교사의 구글 드라이브에만 저장됩니다.":"生徒が文章を書く過程を記録し、あとで見返せる無料の教室用ライティングプログラムです。文章は教師の Google ドライブにだけ保存されます。","글결 스튜디오 v2":"Keulgyeol Studio v2","쓰는 과정":"書く過程","피드백":"フィードバック","수정 전후":"推敲","개인정보":"個人情報","비용":"費用","질문":"質問","설치하기":"インストール","페이지 안 이동":"ページ内の移動","페이지 색":"ページの色","본문으로 건너뛰기":"本文へ移動","학생이 글을 쓰는 동안 일어난 일을 기록하고, 교사가 그 과정을 다시 볼 수 있게 합니다. 서술형 평가와 글쓰기 수업을 하는 교사를 위한 무료 프로그램입니다.":"生徒が書いている間の出来事を記録し、教師がその過程を見返せるようにします。記述式の評価や作文の授業をする教師のための無料プログラムです。","학생이 글을 쓰는 동안의 모든 과정이 기록됩니다":"生徒が文章を書く過程がすべて記録されます","위는 학생이 쓰는 화면이고, 아래는 선생님에게 남는 기록입니다. 전체 화면 잠금을 켜 두면 창을 벗어난 순간 원고가 잠깁니다.":"上は生徒が書く画面、下は先生に残る記録です。全画面ロックをオンにすると、ウィンドウを離れた瞬間に原稿がロックされます。","막대 하나가 글을 쓴 1분입니다":"棒1本が、書いた1分間です","대시보드의 학생 이름 옆에는 작은 그래프가 붙습니다. 글을 열어 보기 전에 어떻게 쓴 글인지 먼저 짐작할 수 있습니다.":"ダッシュボードの生徒名の横に小さなグラフが付きます。文章を開く前に、どのように書かれたかの見当がつきます。","검은 막대":"黒い棒","그 1분 동안 직접 쓴 글자 수입니다. 높을수록 많이 썼습니다.":"その1分間に自分で入力した文字数です。高いほど多く書いています。","붉은 막대":"赤い棒","바깥에서 글을 붙여넣은 때입니다. 원고에서도 그 문장에 밑줄이 그어집니다.":"外部から文章を貼り付けた時点です。原稿でもその文に下線が付きます。","점선 칸":"点線の枠","글쓰기 창을 벗어난 때입니다. 몇 초 동안 벗어났는지도 기록됩니다.":"ウィンドウを離れた時点です。何秒離れていたかも記録されます。","그래프는 판정이 아니라 물어볼 거리입니다. 붙여넣은 까닭은 학생에게 직접 물어보고 교사가 판단합니다.":"グラフは判定ではなく、尋ねるきっかけです。貼り付けた理由は生徒に直接聞き、教師が判断します。","반 전체가 쓰는 모습을 한눈에 볼 수 있습니다":"クラス全体が書く様子をひと目で見られます","대시보드는 쓰는 동안 저절로 새로워집니다. 외부에서 붙여넣은 횟수와 화면을 벗어난 횟수가 학생마다 보이고, 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"ダッシュボードは書いている間、自動で更新されます。外部から貼り付けた回数と画面を離れた回数が生徒ごとに表示され、先に見るべき文章には「要確認」や「コピペの疑い」の表示が付きます。","학생의 글쓰기 과정을 영상처럼 다시 볼 수 있습니다":"生徒が書く過程を動画のように見返せます","지운 문장도 보입니다":"消した文も見えます","쓰다가 지운 말과 고쳐 쓴 자리를 그대로 따라갑니다.":"書いて消した言葉や書き直した箇所をそのままたどります。","2배, 8배, 30배로 봅니다":"2倍、8倍、30倍で再生","오래 멈춘 시간은 줄여서 재생합니다. 38분 동안 쓴 글도 금방 봅니다.":"長く止まった時間は短くして再生します。38分かけた文章もすぐに見終わります。","붙여넣은 곳으로 바로 갑니다":"貼り付けた箇所へすぐ移動","단추를 누르면 다음 붙여넣기 자리로 옮겨 갑니다.":"ボタンを押すと、次の貼り付け箇所へ移ります。","피드백은 선생님이 정한 방식대로 씁니다":"フィードバックは先生が決めた方式で書かれます","방식은 열 가지이고 여러 개를 함께 고를 수 있습니다. 눌러 보면 같은 글에 어떤 피드백이 나오는지 볼 수 있습니다.":"方式は10種類あり、組み合わせて選べます。押してみると、同じ文章にどんなフィードバックが出るかがわかります。","피드백 방식":"フィードバックの方式","강도":"詳しさ","학생이 쓴 글":"生徒の文章","예시로 지어낸 글과 피드백입니다.":"例として作った文章とフィードバックです。","AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.":"AI のフィードバックと採点は参考用です。必ず教師が生徒の文章を直接読み、確認してから使ってください。","대신 써 주지 않습니다":"代わりに書きません","모범 문장을 주는 대신, 무엇을 왜 손보면 좋을지 알려 주도록 정해 두었습니다.":"模範文を渡すのではなく、何をなぜ直すとよいかを伝えるように決めてあります。","학생 글의 구절을 짚습니다":"生徒自身の言葉を示します","글에서 실제로 찾은 구절만 학생에게 보입니다. 찾지 못한 구절은 교사에게만 알립니다.":"文章の中で実際に見つかった箇所だけを生徒に見せます。見つからない引用は教師にだけ知らせます。","누가 썼는지 판정하지 않습니다":"誰が書いたかを判定しません","AI에게 학생의 성격이나 형편을 짐작하거나 대필을 가려내게 하지 않습니다.":"生徒の性格や事情を推測したり、代筆を見抜いたりすることを AI にさせません。","망설인 점은 교사에게만 말합니다":"迷った点は教師にだけ伝えます","점수가 갈릴 만한 곳이나 확인이 필요한 주장은 선생님만 보는 메모로 남깁니다.":"点数が分かれそうな箇所や確認が必要な主張は、先生だけが見るメモに残します。","초안을 고쳐서 돌려줍니다":"下書きを直してから返します","기준 정하기":"基準を決める","방식과 강도, 말투를 고릅니다. 채점 기준표는 엑셀, 한글, 워드 파일로 올리거나 붙여넣습니다.":"方式、詳しさ、口調を選びます。採点基準表は Excel、Hangul、Word のファイルで読み込むか、貼り付けます。","보낼 글 확인하기":"送る文章を確認する","이름을 가린 글을 그대로 보여 줍니다. 교사가 확인해야 AI에게 갑니다.":"名前を隠した文章をそのまま表示します。教師が確認してはじめて AI に送られます。","초안 읽기":"下書きを読む","돌려주기 전까지 학생에게는 보이지 않습니다.":"返却するまで生徒には見えません。","고치기":"直す","문장도 점수도 고치고, 지우고, 더할 수 있습니다. 처음부터 직접 써도 됩니다.":"文も点数も、直す、消す、足すことができます。最初から自分で書くこともできます。","돌려주기":"返却する","점수를 보일지, 고쳐 쓰기를 열지 정해서 돌려줍니다.":"点数を見せるか、書き直しを開くかを決めて返します。","고쳐 쓰기 전과 후를 나란히 봅니다":"推敲の前と後を並べて見ます","지운 말은 붉게, 새로 쓴 말은 초록으로 보입니다. 학생도 자기 글을 같은 방식으로 견주어 보고, 교사는 ‘성장 기록지’로 인쇄해 나눠 줄 수 있습니다.":"消した言葉は赤、新しく書いた言葉は緑で表示されます。生徒も自分の文章を同じように見比べられ、教師は「成長記録」として印刷して配れます。","수업은 이렇게 흘러갑니다":"授業はこのように進みます","글 한 편이 선생님과 학생 사이를 오가며 나아집니다.":"1つの文章が、先生と生徒の間を行き来しながら良くなっていきます。","과제 만들기":"課題を作る","과제 이름과 문항을 적으면 폴더, 문서, 점검 시트가 드라이브에 생깁니다.":"課題名と設問を入力すると、フォルダ、文書、点検シートがドライブにできます。","링크 나눠 주기":"リンクを配る","링크나 QR 코드를 보여 줍니다. 학생은 구글 계정 없이 들어옵니다.":"リンクか QR コードを見せます。生徒は Google アカウントなしで入れます。","학생이 쓰기":"生徒が書く","학년, 반, 번호, 이름을 적고 씁니다. 전체 화면 잠금도 켤 수 있습니다.":"学年、組、番号、名前を入力して書きます。全画面ロックも使えます。","피드백 돌려주기":"フィードバックを返す","쓴 과정을 살펴보고, 고친 피드백을 돌려줍니다.":"書いた過程を確認し、手直ししたフィードバックを返します。","고쳐 쓰기":"書き直す","학생이 피드백을 읽고 다시 씁니다. 전과 후가 나란히 남습니다.":"生徒がフィードバックを読んで書き直します。前と後が並んで残ります。","이름과 학번은 AI에게 보내지 않습니다":"名前と学籍番号は AI に送りません","글은 내 드라이브에만 있습니다":"文章は自分のドライブにだけあります","제작자의 서버가 없으니 제작자도 볼 수 없습니다.":"制作者のサーバーはないので、制作者も見ることができません。","보내기 전에 가립니다":"送る前に隠します","명단의 이름과 학번, 학교 이름, 전화번호를 [이름1] 같은 표시로 바꿉니다.":"名簿の名前と学籍番号、学校名、電話番号を [名前1] のような記号に置き換えます。","보내기 직전에 다시 검사합니다":"送る直前にもう一度調べます","명단의 이름이나 학번이 하나라도 남아 있으면 보내지 않고 멈춥니다.":"名簿の名前や学籍番号が1つでも残っていれば、送らずに止まります。","마지막 확인은 교사가 합니다":"最後の確認は教師がします","가족 이야기나 별명까지 모두 걸러 내지는 못합니다. 걱정되는 낱말은 직접 더해 가립니다.":"家族の話やあだ名まですべて見つけられるわけではありません。気になる言葉は自分で追加して隠します。","색은 여섯 가지, 언어는 다섯 가지입니다":"色は6種類、言語は5つあります","대시보드의 색과 언어를 교실에 맞게 고릅니다. 이 페이지의 색도 아래에서 바꿔 볼 수 있습니다.":"ダッシュボードの色と言語を教室に合わせて選びます。このページの色も下で変えられます。","프로그램은 무료이고, AI는 쓰던 구독을 씁니다":"プログラムは無料、AI は今の契約を使います","글결 스튜디오":"Keulgyeol Studio","무료":"無料","모든 기능을 씁니다. 회원 가입도 없습니다.":"すべての機能を使えます。会員登録もありません。","저장 공간":"保存場所","내 구글 드라이브":"自分の Google ドライブ","이미 쓰고 있는 구글 계정의 공간을 씁니다.":"すでに使っている Google アカウントの容量を使います。","AI 피드백과 채점":"AI のフィードバックと採点","내가 구독 중인 AI":"自分が契約している AI","Claude, ChatGPT, Gemini 가운데 쓰는 것으로 로그인합니다. 구독이 없으면 AI 기능만 빼고 그대로 쓸 수 있습니다.":"Claude、ChatGPT、Gemini のうち、使っているものでログインします。契約がなくても、AI 以外の機能はそのまま使えます。","설치는 세 단계입니다":"インストールは3ステップです","설치 파일 받기":"インストーラーを入手する","내 컴퓨터에 맞는 파일을 받아 엽니다.":"自分のパソコンに合うファイルをダウンロードして開きます。","구글 설정 한 번 하기":"Google の設定を一度だけする","화면을 따라 내 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.":"画面に従って自分のドライブにコピーを作り、デプロイします。最初の一度だけです。","대시보드 열기":"ダッシュボードを開く","다음부터는 아이콘만 누르면 바로 열립니다.":"次からはアイコンを押すだけで開きます。","윈도우용과 리눅스용은 아직 실제 컴퓨터에서 시험해 보지 못한 시험판입니다.":"Windows 版と Linux 版は、まだ実際のパソコンで試していない試用版です。","맥에서 “확인되지 않은 개발자”라고 나올 때":"Mac で「開発元を確認できません」と出たとき","경고 창을 닫고 [시스템 설정]의 [개인정보 보호 및 보안]을 엽니다. 아래쪽에서 [그래도 열기]를 누릅니다.":"警告を閉じ、[システム設定] の [プライバシーとセキュリティ] を開きます。下のほうの [このまま開く] を押します。","윈도우에서 “Windows의 PC 보호”가 나올 때":"Windows で「Windows によって PC が保護されました」と出たとき","[추가 정보]를 누르면 [실행] 단추가 나옵니다. 그 단추를 누릅니다.":"[詳細情報] を押すと [実行] ボタンが出ます。そのボタンを押します。","자주 묻는 질문":"よくある質問","학생도 무언가를 설치해야 하나요?":"生徒も何かをインストールしますか？","아니요. 학생은 링크나 QR 코드로 들어와 브라우저에서 씁니다. 구글 계정도 필요 없습니다.":"いいえ。生徒はリンクや QR コードから入り、ブラウザで書きます。Google アカウントも必要ありません。","AI 구독이 없어도 쓸 수 있나요?":"AI の契約がなくても使えますか？","네. 과제 만들기, 쓰는 과정 기록, 다시 보기, 직접 쓰는 피드백은 AI 없이 됩니다.":"はい。課題作り、書く過程の記録、見返し、自分で書くフィードバックは AI なしで使えます。","붙여넣기를 막아 주나요?":"貼り付けを防げますか？","막거나, 막지 않고 기록만 하도록 고를 수 있습니다. 어느 쪽이든 휴대전화로 보고 베껴 쓰는 일까지 알아낼 수는 없습니다.":"防ぐか、防がずに記録だけするかを選べます。どちらの場合も、スマートフォンを見ながら書き写すことまではわかりません。","어떤 언어를 지원하나요?":"どの言語に対応していますか？","한국어, 영어, 일본어, 독일어, 중국어입니다. 한국어를 뺀 네 언어는 기계 번역이라 어색한 곳이 있을 수 있습니다.":"韓国語、英語、日本語、ドイツ語、中国語です。韓国語以外は機械翻訳なので、不自然な箇所があるかもしれません。","지우면 학생 글도 사라지나요?":"削除すると生徒の文章も消えますか？","아니요. 프로그램을 지워도 글은 구글 드라이브에 그대로 남습니다.":"いいえ。プログラムを削除しても、文章は Google ドライブにそのまま残ります。","쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"書く過程まで読む教室の作文スタジオ","38분 동안의 쓰는 흐름. 중간에 창을 벗어난 순간과 붙여넣은 순간이 있다.":"38分間の書く流れ。途中でウィンドウを離れた時点と貼り付けた時点がある。","학생이 글을 쓴 시간까지 함께 읽어 주세요":"生徒が書いた時間まで、いっしょに読んでください","세명고 이동진 제작":"セミョン高校 イ・ドンジン制作","문의":"お問い合わせ","쓰는 과정까지 읽는|교실 글쓰기 스튜디오":"書く過程まで読む|教室の作文スタジオ","맥":"Mac","윈도우":"Windows","윈도우 10, 11":"Windows 10、11","리눅스":"Linux","파이썬 3.8 이상":"Python 3.8 以上","{os}용 내려받기":"{os} 版を入手","공개를 준비하고 있습니다.":"公開の準備をしています。","준비 중":"準備中","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다.":"図書館は静かに本を読むだけの場所ではなく、みんなで話せる場所であってほしい。"," 그래서 시끄러워도":"だから少しうるさくても"," 공간은 그 안에 머무는 사람의 행동을 바꾼다고 한다.":"空間はその中にいる人の行動を変えるという。"," 그래서 나는 창가에 둥근 책상을 놓자고 제안한다.":"だから私は窓側に丸いテーブルを置くことを提案する。","학생이 글쓰기 화면에서 쓰는 동안 아래 교사 기록에 1분마다 쓴 양이 막대로 쌓인다. 창을 벗어나면 원고가 잠기고, 붙여넣은 때는 붉은 막대로 남는다.":"生徒が書いている間、下の教師の記録に1分ごとの量が棒で積み上がる。ウィンドウを離れると原稿がロックされ、貼り付けは赤い棒で残る。","반 전체의 글이 쌓이는 모습을 실시간으로 봅니다. 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"クラス全体の文章が増えていく様子をリアルタイムで見ます。先に見るべき文章には「要確認」や「コピペの疑い」が付きます。","글이 만들어진 순서를 영상처럼 되돌려 봅니다. 지운 문장, 멈춘 자리, 붙여넣은 문장이 그대로 보입니다.":"文章ができた順序を動画のように見返します。消した文、止まった箇所、貼り付けた文がそのまま見えます。","AI에게 보내기 전에 이름과 학번, 학교 이름, 전화번호를 표시로 바꿉니다. 하나라도 남아 있으면 보내지 않습니다.":"AI に送る前に、名前、学籍番号、学校名、電話番号を記号に置き換えます。1つでも残っていれば送りません。","AI는 초안만 씁니다. 교사가 글을 직접 읽고 고친 뒤 학생에게 돌려줍니다.":"AI は下書きだけを書きます。教師が文章を読んで直し、生徒に返します。","고쳐 쓰기 전의 글과 후의 글이 나란히 놓인다. 지운 말은 붉게, 새로 쓴 말은 초록으로 표시되고 글자 수와 문장 수의 변화가 세어진다.":"推敲前と推敲後の文章が並ぶ。消した言葉は赤、新しい言葉は緑で示され、文字数と文の数の変化が数えられる。","대시보드 색은 여섯 가지 가운데 고르고, 화면은 다섯 언어로 바꿀 수 있습니다.":"ダッシュボードの色は6種類、画面の言語は5つから選べます。","선생님이 과제를 만들어 링크를 나눠 주고, 학생이 쓴 글이 선생님에게 갔다가 피드백과 함께 학생에게 돌아와 고쳐 쓴 글이 되는 흐름.":"先生が課題を作ってリンクを配り、生徒の文章が先生に届き、フィードバックとともに戻って、書き直した文章になる流れ。","학교 도서관을 바꾸는 제안":"学校の図書館をよくする提案","2학년 3반 7번 가상칠":"2年3組7番 生徒G","명조":"明朝","바탕":"バタン体","고딕":"ゴシック","저장":"保存","제출":"提出","나가기":"退出","작성 주제":"作文のテーマ","우리 학교 도서관을 어떻게 바꾸면 좋을지 제안해 봅시다.":"学校の図書館をどう変えるとよいか提案しましょう。","화면 이탈이 감지되어 원고가 잠겼습니다":"画面離脱が検知され、原稿がロックされました","화면 이탈 기록이 담당 선생님께 전송되었습니다.":"画面離脱の記録が担当の先生に送られました。","전체화면으로 복귀하여 이어쓰기":"全画面に戻って続きを書く","선생님에게 보이는 쓰는 흐름":"先生に見える書く流れ","자 (공백제외 {n})":"字 (空白を除く {n})","{n}자":"{n}字","작성 중":"作成中","쓰기 시작":"書き始め","창을 벗어남":"ウィンドウを離れた","돌아옴 (2분 48초)":"戻った (2分48秒)","{n}자 붙여넣음":"{n}字を貼り付け","멈추기":"停止","가상일":"生徒A","가상이":"生徒B","가상삼":"生徒C","가상사":"生徒D","가상오":"生徒E","가상육":"生徒F","가상칠":"生徒G","2학년 3반, 학교 도서관을 바꾸는 제안":"2年3組、学校の図書館をよくする提案","학번":"学籍番号","성명":"氏名","판정":"判定","분량":"分量","쓰는 흐름":"書く流れ","외부 복붙":"外部コピペ","화면 이탈":"画面離脱","정상":"通常","확인 필요":"要確認","복붙 의심":"コピペの疑い","쓰는 중":"執筆中","{n}명 쓰는 중":"{n}人が執筆中","가상칠의 글, 과정 다시 보기":"生徒Gの文章、過程の見返し","가상일의 피드백":"生徒Aへのフィードバック","학생에게 돌려주기":"生徒に返却する","채점 초안":"採点の下書き","주장이 분명하다":"主張がはっきりしている","근거가 알맞다":"根拠が適切だ","표현이 정확하다":"表現が正確だ","참고용입니다. 교사가 글을 읽고 확인한 뒤 씁니다.":"参考用です。教師が文章を読み、確認してから使います。","둥근 책상을 놓자는 제안이 구체적이라 장면이 그려집니다.":"丸いテーブルを置くという提案が具体的で、場面が目に浮かびます。","근거가 부족합니다.":"根拠が足りません。"," 둥근 책상이 왜 대화를 늘리는지, 직접 본 일을 하나 더해 보세요.":"丸いテーブルがなぜ会話を増やすのか、自分が見たことを1つ足してみましょう。","AI 초안":"AI の下書き","가상일의 글, 수정 전과 후":"生徒Aの文章、推敲の前と後","처음 쓴 글":"最初の文章","고쳐 쓴 글":"書き直した文章","점수":"点数","글자 수":"文字数","문장":"文","더한 글자":"増えた文字","덜어낸 글자":"減った文字","선생님":"先生","학생":"生徒","가나고등학교":"カナ高校","학교1":"学校1","이름1":"名前1","학번1":"番号1","이름2":"名前2","전화1":"電話1","{0} {1}({2})은 도서관에 둥근 책상을 놓자고 썼다. 짝인 {3}도 찬성했다. 궁금한 점은 {4}으로 물어 달라고 했다.":"{0}の{1}({2})は、図書館に丸いテーブルを置こうと書いた。隣の{3}も賛成した。質問は{4}に聞いてほしいと書いた。","AI에게 보내기 전에":"AI に送る前に","AI가 받는 글":"AI が受け取る文章","명단의 이름과 학번이 남았는지 다시 검사하는 중":"名簿の名前と番号が残っていないか、もう一度調べています","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. 그래서 나는 창가에 둥근 책상을 놓자고 제안한다. 그러면 친구들이 더 많이 올꺼라고 생각한다.":"図書館は静かに本を読むだけの場所ではなく、みんなで話せる場所であってほしい。だから私は窓側に丸いテーブルを置くことを提案する。そうすれば以外と多くの友だちが来ると思う。","함께 이야기하는 곳이면 좋겠다":"みんなで話せる場所であってほしい","창가에 둥근 책상을 놓자고":"窓側に丸いテーブルを置く","친구들이 더 많이 올꺼라고":"以外と多くの友だちが来る","잘한 점과 자랄 점":"よい点と伸ばす点","잘한 점: 바라는 모습을 첫 문장에서 분명하게 밝혔어요.":"よい点：どうあってほしいかを最初の文ではっきり書いています。","자랄 점: 왜 둥근 책상이어야 하는지 까닭을 이어 주면 제안에 힘이 생겨요.":"伸ばす点：なぜ丸いテーブルなのか、理由を続けると提案が強くなります。","자랄 점: 그렇게 생각하게 된 일을 하나 적어 보세요.":"伸ばす点：そう考えるようになった出来事を1つ書いてみましょう。","채점 기준별":"採点基準別","주장이 분명하다: 바라는 도서관의 모습이 뚜렷해요.":"主張がはっきりしている：望む図書館の姿がよくわかります。","근거가 알맞다: 제안은 구체적인데 까닭이 아직 없어요.":"根拠が適切だ：提案は具体的ですが、理由がまだありません。","표현이 정확하다: 띄어쓰기를 한 곳 살펴보세요.":"表現が正確だ：漢字を1か所見直しましょう。","다음에 할 일":"次にすること","둥근 책상이 필요한 까닭을 한 문장 더해 보세요.":"丸いテーブルが必要な理由を1文足してみましょう。","조용히 읽고 싶은 친구는 어떻게 하면 좋을지 적어 보세요.":"静かに読みたい友だちはどうすればよいか書いてみましょう。","다 고친 뒤 소리 내어 한 번 읽어 보세요.":"直し終えたら、一度声に出して読んでみましょう。","문장별 댓글":"文ごとのコメント","장면이 바로 그려져요. 몇 개가 필요한지도 알려 주면 더 또렷해져요.":"場面がすぐ浮かびます。いくつ必要かも書くと、もっとはっきりします。","‘책만 읽는 곳’과 짝을 이루어 뜻이 잘 드러나요.":"「静かに本を読むだけの場所」と対になり、言いたいことがよく伝わります。","누가 왜 더 오게 될지 궁금해지는 문장이에요.":"誰がなぜ来るようになるのか、知りたくなる文です。","생각을 여는 질문":"考えを開く問い","둥근 책상에 앉으면 네모난 책상과 무엇이 달라질까요?":"丸いテーブルに座ると、四角い机と何が変わるでしょうか？","혼자 조용히 읽고 싶은 친구에게는 어떻게 말해 줄 수 있을까요?":"一人で静かに読みたい友だちには、どう話せばよいでしょうか？","친구들이 더 왔다는 것은 무엇을 보면 알 수 있을까요?":"友だちが増えたことは、何を見ればわかるでしょうか？","논리와 근거":"論理と根拠","둥근 책상과 친구들이 더 오는 일 사이에 빠진 설명이 있어요.":"丸いテーブルと友だちが増えることの間に、説明が抜けています。","시끄러워질 것을 걱정하는 사람의 생각도 다루어 보세요.":"うるさくなることを心配する人の考えにも触れてみましょう。","지금 책상이 어떤 점에서 불편한지 먼저 보여 주세요.":"今の机のどこが不便なのかを先に見せましょう。","글의 짜임":"文章の構成","바람에서 제안으로 바로 넘어가요. 사이에 지금의 모습을 넣어 보세요.":"願いから提案へすぐ移っています。間に今の様子を入れてみましょう。","마지막 문장은 제안의 효과라서 끝에 잘 놓였어요.":"最後の文は提案の効果なので、終わりによく合っています。","문장과 맞춤법":"文と表記","‘올 거라고’가 바른 꼴이에요.":"正しくは「意外と」です。","‘더 많이’가 무엇보다 많은지 견주는 말을 넣어 보세요.":"何と比べて「多く」なのか、わかる言葉を足してみましょう。","독자의 반응":"読者の反応","창가 자리가 눈앞에 떠올라서 저도 앉아 보고 싶었어요.":"窓側の席が目に浮かび、私も座ってみたくなりました。","정말 더 올지 궁금해서 다음 문장을 기다리게 돼요.":"本当に来るのか気になって、次の文が楽しみになります。","서술형 채점":"記述式の採点","주장이 분명하다: 5점 가운데 4점. 바라는 모습이 뚜렷해요.":"主張がはっきりしている：5点中4点。望む姿がよくわかります。","근거가 알맞다: 5점 가운데 3점. 제안의 까닭이 나오지 않았어요.":"根拠が適切だ：5点中3点。提案の理由が書かれていません。","표현이 정확하다: 5점 가운데 4점. 맞춤법이 한 곳 틀렸어요.":"表現が正確だ：5点中4点。漢字の誤りが1か所あります。","순하게":"やさしく","칭찬을 충분히 하고, 고칠 점은 하나만 권합니다.":"十分にほめ、直す点は1つだけすすめます。","보통":"ふつう","잘한 점과 고칠 점을 고르게 다룹니다.":"よい点と直す点をバランスよく扱います。","꼼꼼하게":"くわしく","중요한 문제를 빠짐없이 자세히 다룹니다.":"大事な問題をもれなく詳しく扱います。","AI가 쓴 초안: ":"AI が書いた下書き：","칠판 초록":"黒板の緑","갈색":"茶色","먹색":"墨色","쪽빛":"藍色","자두색":"すもも色","청록":"青緑","재생하기":"再生","저장됨":"保存済み","{n}회":"{n}回","{n}명 제출":"{n}人が提出",", 되감는 중":"、巻き戻し中","교사가 고치는 중":"教師が手直し中","학생에게 돌려줌":"生徒に返却済み","쓰는 흐름이 보입니다":"書く流れが見えます","남은 이름 0개, 남은 학번 0개. 보냅니다.":"残った名前 0、残った番号 0。送ります。","@고친 글":[["=","図書館は静かに本を読むだけの場所ではなく、みんなで話せる場所であってほしい。"],["+","今は長い机しかなく、グループの宿題をするには廊下に出なければならない。"],["=","だから私は窓側に丸いテーブルを"],["+","二つ"],["=","置くことを提案する。そうすれば"],["-","以外と"],["+","意外と"],["=","多くの友だちが来ると思う。"],["+","静かに読みたい友だちのために、奥の席はそのまま残す。"]],"제작: 세명고 이동진":"制作：セミョン高校 イ・ドンジン","올꺼라고":"以外と","AI는 이미 구독하는 것을 그대로 씁니다":"AIは契約中のものをそのまま使えます","글결 스튜디오를 쓰려고 새 AI를 구독할 필요가 없습니다. 쓰던 AI를 고르고 그 계정으로 로그인하면 됩니다.":"Keulgyeol Studio のために新しい AI を契約する必要はありません。使っている AI を選び、そのアカウントでログインするだけです。","Claude, ChatGPT, Gemini 가운데 고릅니다":"Claude、ChatGPT、Gemini から選びます","고른 AI 안에서 모델도 바꿀 수 있습니다. Gemini는 ‘안티그래비티’라는 이름으로 보입니다.":"選んだ AI の中でモデルも変えられます。Gemini は「Antigravity」という名前で表示されます。","AI 사용료를 따로 받지 않습니다":"AI の利用料は別にいただきません","내 구독에 딸린 사용 한도 안에서 씁니다.":"自分の契約に含まれる利用上限の範囲で使います。","비밀번호는 글결이 알 수 없습니다":"パスワードは Keulgyeol には見えません","로그인은 그 AI 회사의 공식 화면에서 합니다.":"ログインは、その AI の会社の公式画面で行います。","언제든 다른 AI로 바꿉니다":"いつでも別の AI に変えられます","사용 한도에 닿으면 다른 AI를 골라 이어서 할 수 있습니다.":"利用上限に達したら、別の AI を選んで続けられます。","선생님이 구독하는 AI를 고르고 그 계정으로 로그인합니다. 글이 AI 학습에 쓰이지 않게 설정했는지도 확인합니다.":"先生が契約している AI を選び、そのアカウントでログインします。文章が AI の学習に使われない設定かどうかも確認します。","로그인 필요":"ログインが必要","로그인됨":"ログイン済み","이 AI 쓰기":"この AI を使う","ChatGPT 계정의 공식 로그인 화면이 열립니다. 글결은 비밀번호를 보거나 저장하지 않습니다.":"ChatGPT の公式ログイン画面が開きます。Keulgyeol がパスワードを見たり保存したりすることはありません。","ChatGPT 계정으로 로그인":"ChatGPT アカウントでログイン","브라우저에 열린 ChatGPT 계정 로그인 화면에서 로그인해 주세요. 끝나면 저절로 바뀝니다.":"ブラウザで開いた ChatGPT のログイン画面でログインしてください。終わると自動的に切り替わります。","모델":"モデル","내 구독의 기본 모델":"契約の既定モデル","내 글이 AI 학습에 쓰이지 않게 설정했습니다.":"自分の文章が AI の学習に使われないように設定しました。","ChatGPT의 설정 > 데이터 제어에서 ‘모두를 위한 모델 개선’을 끕니다.":"ChatGPT の「設定」>「データ コントロール」で「すべての人のためにモデルを改善する」をオフにします。","글결 AI 도우미":"Keulgyeol AI ヘルパー","이 컴퓨터에서만 열리는 창입니다.":"このパソコンでのみ開くウィンドウです。","안티그래비티":"Antigravity","@제출":"提出"},"de":{"글결 스튜디오 v2: 쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Keulgyeol Studio v2: Lesen, wie Texte entstehen","학생이 글을 쓰는 과정을 기록하고 다시 보여 주는 무료 교실 글쓰기 프로그램입니다. 글은 교사의 구글 드라이브에만 저장됩니다.":"Ein kostenloses Schreibprogramm für den Unterricht. Es zeichnet auf, wie Lernende schreiben, und spielt es wieder ab. Alle Texte bleiben im Google Drive der Lehrkraft.","글결 스튜디오 v2":"Keulgyeol Studio v2","쓰는 과정":"Schreiben","피드백":"Feedback","수정 전후":"Vergleich","개인정보":"Datenschutz","비용":"Kosten","질문":"Fragen","설치하기":"Installieren","페이지 안 이동":"Auf dieser Seite","페이지 색":"Seitenfarbe","본문으로 건너뛰기":"Zum Inhalt springen","학생이 글을 쓰는 동안 일어난 일을 기록하고, 교사가 그 과정을 다시 볼 수 있게 합니다. 서술형 평가와 글쓰기 수업을 하는 교사를 위한 무료 프로그램입니다.":"Das Programm zeichnet auf, was beim Schreiben geschieht, damit Sie den Weg zum Text noch einmal ansehen können. Kostenlos für Lehrkräfte, die Schreibunterricht geben und offene Aufgaben bewerten.","학생이 글을 쓰는 동안의 모든 과정이 기록됩니다":"Der gesamte Schreibprozess wird aufgezeichnet","위는 학생이 쓰는 화면이고, 아래는 선생님에게 남는 기록입니다. 전체 화면 잠금을 켜 두면 창을 벗어난 순간 원고가 잠깁니다.":"Oben sehen Sie den Bildschirm beim Schreiben, unten die Aufzeichnung für die Lehrkraft. Ist die Vollbildsperre an, wird der Text gesperrt, sobald jemand das Fenster verlässt.","막대 하나가 글을 쓴 1분입니다":"Ein Balken ist eine Minute Schreiben","대시보드의 학생 이름 옆에는 작은 그래프가 붙습니다. 글을 열어 보기 전에 어떻게 쓴 글인지 먼저 짐작할 수 있습니다.":"Neben jedem Namen im Dashboard steht eine kleine Grafik. So ahnen Sie schon vor dem Öffnen, wie der Text entstanden ist.","검은 막대":"Schwarzer Balken","그 1분 동안 직접 쓴 글자 수입니다. 높을수록 많이 썼습니다.":"In dieser Minute selbst getippte Zeichen. Je höher, desto mehr wurde geschrieben.","붉은 막대":"Roter Balken","바깥에서 글을 붙여넣은 때입니다. 원고에서도 그 문장에 밑줄이 그어집니다.":"Hier wurde Text von außen eingefügt. Der Satz ist auch im Text unterstrichen.","점선 칸":"Gestrichelter Kasten","글쓰기 창을 벗어난 때입니다. 몇 초 동안 벗어났는지도 기록됩니다.":"Hier wurde das Schreibfenster verlassen. Auch die Dauer wird aufgezeichnet.","그래프는 판정이 아니라 물어볼 거리입니다. 붙여넣은 까닭은 학생에게 직접 물어보고 교사가 판단합니다.":"Die Grafik ist kein Urteil, sondern ein Anlass zum Nachfragen. Fragen Sie nach dem Grund für das Einfügen und entscheiden Sie dann selbst.","반 전체가 쓰는 모습을 한눈에 볼 수 있습니다":"Die ganze Klasse beim Schreiben auf einen Blick","대시보드는 쓰는 동안 저절로 새로워집니다. 외부에서 붙여넣은 횟수와 화면을 벗어난 횟수가 학생마다 보이고, 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"Das Dashboard aktualisiert sich beim Schreiben von selbst. Sie sehen für jede Person, wie oft von außen eingefügt und der Bildschirm verlassen wurde. Texte, die Sie zuerst ansehen sollten, tragen den Hinweis „Prüfung nötig“ oder „Verdacht auf Copy-and-paste“.","학생의 글쓰기 과정을 영상처럼 다시 볼 수 있습니다":"Den Schreibprozess noch einmal ansehen wie ein Video","지운 문장도 보입니다":"Auch gelöschte Sätze sind sichtbar","쓰다가 지운 말과 고쳐 쓴 자리를 그대로 따라갑니다.":"Sie verfolgen gelöschte Wörter und umgeschriebene Stellen genau so, wie sie entstanden sind.","2배, 8배, 30배로 봅니다":"Abspielen mit 2-, 8- oder 30-facher Geschwindigkeit","오래 멈춘 시간은 줄여서 재생합니다. 38분 동안 쓴 글도 금방 봅니다.":"Lange Pausen werden verkürzt. 38 Minuten Schreiben sind schnell angesehen.","붙여넣은 곳으로 바로 갑니다":"Direkt zur eingefügten Stelle","단추를 누르면 다음 붙여넣기 자리로 옮겨 갑니다.":"Ein Knopf bringt Sie zur nächsten eingefügten Stelle.","피드백은 선생님이 정한 방식대로 씁니다":"Feedback nach der Methode, die Sie wählen","방식은 열 가지이고 여러 개를 함께 고를 수 있습니다. 눌러 보면 같은 글에 어떤 피드백이 나오는지 볼 수 있습니다.":"Es gibt zehn Methoden, die Sie kombinieren können. Klicken Sie eine an und sehen Sie, welches Feedback derselbe Text bekommt.","피드백 방식":"Feedback-Methode","강도":"Genauigkeit","학생이 쓴 글":"Text aus der Klasse","예시로 지어낸 글과 피드백입니다.":"Text und Feedback sind erfundene Beispiele.","AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.":"KI-Feedback und Bewertung dienen nur als Orientierung. Die Lehrkraft muss jeden Text selbst lesen und prüfen, bevor sie verwendet werden.","대신 써 주지 않습니다":"Die KI schreibt nicht für die Klasse","모범 문장을 주는 대신, 무엇을 왜 손보면 좋을지 알려 주도록 정해 두었습니다.":"Statt Mustersätzen soll sie erklären, was sich zu verbessern lohnt und warum.","학생 글의 구절을 짚습니다":"Sie zeigt auf eigene Worte der Lernenden","글에서 실제로 찾은 구절만 학생에게 보입니다. 찾지 못한 구절은 교사에게만 알립니다.":"Lernende sehen nur Zitate, die wirklich im Text stehen. Nicht gefundene Zitate werden nur der Lehrkraft gemeldet.","누가 썼는지 판정하지 않습니다":"Sie urteilt nicht, wer geschrieben hat","AI에게 학생의 성격이나 형편을 짐작하거나 대필을 가려내게 하지 않습니다.":"Die KI soll weder Charakter oder Lebensumstände erraten noch fremde Hilfe aufspüren.","망설인 점은 교사에게만 말합니다":"Zweifel gehen nur an die Lehrkraft","점수가 갈릴 만한 곳이나 확인이 필요한 주장은 선생님만 보는 메모로 남깁니다.":"Strittige Punkte und Behauptungen, die zu prüfen sind, bleiben als Notiz, die nur Sie sehen.","초안을 고쳐서 돌려줍니다":"Entwurf überarbeiten und zurückgeben","기준 정하기":"Kriterien festlegen","방식과 강도, 말투를 고릅니다. 채점 기준표는 엑셀, 한글, 워드 파일로 올리거나 붙여넣습니다.":"Wählen Sie Methode, Genauigkeit und Ton. Das Bewertungsraster laden Sie als Excel-, Hangul- oder Word-Datei hoch oder fügen es ein.","보낼 글 확인하기":"Prüfen, was gesendet wird","이름을 가린 글을 그대로 보여 줍니다. 교사가 확인해야 AI에게 갑니다.":"Sie sehen den Text genau so, wie er gesendet wird, mit verdeckten Namen. Erst nach Ihrer Bestätigung geht er an die KI.","초안 읽기":"Entwurf lesen","돌려주기 전까지 학생에게는 보이지 않습니다.":"Bis zur Rückgabe ist er für Lernende nicht sichtbar.","고치기":"Überarbeiten","문장도 점수도 고치고, 지우고, 더할 수 있습니다. 처음부터 직접 써도 됩니다.":"Sätze und Punkte können Sie ändern, löschen und ergänzen. Sie können auch alles selbst schreiben.","돌려주기":"Zurückgeben","점수를 보일지, 고쳐 쓰기를 열지 정해서 돌려줍니다.":"Entscheiden Sie, ob Punkte sichtbar sind und ob der Text überarbeitet werden darf.","고쳐 쓰기 전과 후를 나란히 봅니다":"Vorher und nachher nebeneinander","지운 말은 붉게, 새로 쓴 말은 초록으로 보입니다. 학생도 자기 글을 같은 방식으로 견주어 보고, 교사는 ‘성장 기록지’로 인쇄해 나눠 줄 수 있습니다.":"Gelöschte Wörter sind rot, neue grün. Auch Lernende können ihre Texte so vergleichen, und Sie können den Vergleich als Lernbericht ausdrucken.","수업은 이렇게 흘러갑니다":"So läuft der Unterricht ab","글 한 편이 선생님과 학생 사이를 오가며 나아집니다.":"Ein Text wandert zwischen Lehrkraft und Klasse hin und her und wird dabei besser.","과제 만들기":"Aufgabe anlegen","과제 이름과 문항을 적으면 폴더, 문서, 점검 시트가 드라이브에 생깁니다.":"Titel und Fragen eingeben. Ordner, Dokumente und Kontrolltabelle entstehen in Ihrem Drive.","링크 나눠 주기":"Link verteilen","링크나 QR 코드를 보여 줍니다. 학생은 구글 계정 없이 들어옵니다.":"Link oder QR-Code zeigen. Ein Google-Konto ist für die Klasse nicht nötig.","학생이 쓰기":"Schreiben","학년, 반, 번호, 이름을 적고 씁니다. 전체 화면 잠금도 켤 수 있습니다.":"Jahrgang, Klasse, Nummer und Namen eingeben und schreiben. Eine Vollbildsperre ist möglich.","피드백 돌려주기":"Feedback geben","쓴 과정을 살펴보고, 고친 피드백을 돌려줍니다.":"Den Schreibprozess ansehen und das überarbeitete Feedback zurückgeben.","고쳐 쓰기":"Überarbeiten","학생이 피드백을 읽고 다시 씁니다. 전과 후가 나란히 남습니다.":"Feedback lesen und neu schreiben. Vorher und nachher bleiben nebeneinander stehen.","이름과 학번은 AI에게 보내지 않습니다":"Namen und Nummern gehen nicht an die KI","글은 내 드라이브에만 있습니다":"Texte liegen nur in Ihrem Drive","제작자의 서버가 없으니 제작자도 볼 수 없습니다.":"Es gibt keinen Server des Herstellers. Auch von dort kann niemand mitlesen.","보내기 전에 가립니다":"Vor dem Senden verdeckt","명단의 이름과 학번, 학교 이름, 전화번호를 [이름1] 같은 표시로 바꿉니다.":"Namen und Nummern aus der Klassenliste, Schulnamen und Telefonnummern werden durch Zeichen wie [Name1] ersetzt.","보내기 직전에 다시 검사합니다":"Direkt vor dem Senden noch einmal geprüft","명단의 이름이나 학번이 하나라도 남아 있으면 보내지 않고 멈춥니다.":"Bleibt auch nur ein Name oder eine Nummer aus der Liste übrig, wird nichts gesendet.","마지막 확인은 교사가 합니다":"Die letzte Prüfung macht die Lehrkraft","가족 이야기나 별명까지 모두 걸러 내지는 못합니다. 걱정되는 낱말은 직접 더해 가립니다.":"Familiengeschichten oder Spitznamen werden nicht immer erkannt. Wörter, die Ihnen Sorgen machen, fügen Sie selbst hinzu.","색은 여섯 가지, 언어는 다섯 가지입니다":"Sechs Farben, fünf Sprachen","대시보드의 색과 언어를 교실에 맞게 고릅니다. 이 페이지의 색도 아래에서 바꿔 볼 수 있습니다.":"Wählen Sie Farbe und Sprache des Dashboards passend zu Ihrer Klasse. Auch die Farbe dieser Seite können Sie hier ändern.","프로그램은 무료이고, AI는 쓰던 구독을 씁니다":"Das Programm ist kostenlos, die KI nutzt Ihr bestehendes Abo","글결 스튜디오":"Keulgyeol Studio","무료":"Kostenlos","모든 기능을 씁니다. 회원 가입도 없습니다.":"Alle Funktionen sind enthalten. Eine Anmeldung gibt es nicht.","저장 공간":"Speicherplatz","내 구글 드라이브":"Ihr Google Drive","이미 쓰고 있는 구글 계정의 공간을 씁니다.":"Genutzt wird der Platz Ihres vorhandenen Google-Kontos.","AI 피드백과 채점":"KI-Feedback und Bewertung","내가 구독 중인 AI":"Ihr eigenes KI-Abo","Claude, ChatGPT, Gemini 가운데 쓰는 것으로 로그인합니다. 구독이 없으면 AI 기능만 빼고 그대로 쓸 수 있습니다.":"Melden Sie sich mit Claude, ChatGPT oder Gemini an. Ohne Abo funktioniert alles außer den KI-Funktionen.","설치는 세 단계입니다":"Installation in drei Schritten","설치 파일 받기":"Installationsdatei holen","내 컴퓨터에 맞는 파일을 받아 엽니다.":"Laden Sie die Datei für Ihren Computer herunter und öffnen Sie sie.","구글 설정 한 번 하기":"Google einmal einrichten","화면을 따라 내 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.":"Folgen Sie den Anweisungen, legen Sie eine Kopie in Ihrem Drive an und stellen Sie sie bereit. Das ist nur einmal nötig.","대시보드 열기":"Dashboard öffnen","다음부터는 아이콘만 누르면 바로 열립니다.":"Danach genügt ein Klick auf das Symbol.","윈도우용과 리눅스용은 아직 실제 컴퓨터에서 시험해 보지 못한 시험판입니다.":"Die Versionen für Windows und Linux sind Vorabversionen. Sie wurden noch nicht auf echten Computern getestet.","맥에서 “확인되지 않은 개발자”라고 나올 때":"Wenn der Mac einen „nicht verifizierten Entwickler“ meldet","경고 창을 닫고 [시스템 설정]의 [개인정보 보호 및 보안]을 엽니다. 아래쪽에서 [그래도 열기]를 누릅니다.":"Schließen Sie die Warnung und öffnen Sie in den [Systemeinstellungen] den Bereich [Datenschutz & Sicherheit]. Klicken Sie unten auf [Dennoch öffnen].","윈도우에서 “Windows의 PC 보호”가 나올 때":"Wenn „Der Computer wurde durch Windows geschützt“ erscheint","[추가 정보]를 누르면 [실행] 단추가 나옵니다. 그 단추를 누릅니다.":"Klicken Sie auf [Weitere Informationen]. Dann erscheint [Trotzdem ausführen]. Klicken Sie darauf.","자주 묻는 질문":"Häufige Fragen","학생도 무언가를 설치해야 하나요?":"Muss die Klasse etwas installieren?","아니요. 학생은 링크나 QR 코드로 들어와 브라우저에서 씁니다. 구글 계정도 필요 없습니다.":"Nein. Alle kommen über einen Link oder QR-Code hinein und schreiben im Browser. Ein Google-Konto ist nicht nötig.","AI 구독이 없어도 쓸 수 있나요?":"Geht es auch ohne KI-Abo?","네. 과제 만들기, 쓰는 과정 기록, 다시 보기, 직접 쓰는 피드백은 AI 없이 됩니다.":"Ja. Aufgaben, Aufzeichnung, Wiedergabe und selbst geschriebenes Feedback funktionieren ohne KI.","붙여넣기를 막아 주나요?":"Wird das Einfügen verhindert?","막거나, 막지 않고 기록만 하도록 고를 수 있습니다. 어느 쪽이든 휴대전화로 보고 베껴 쓰는 일까지 알아낼 수는 없습니다.":"Sie können es sperren oder erlauben und nur aufzeichnen. Abschreiben vom Handy lässt sich in keinem Fall erkennen.","어떤 언어를 지원하나요?":"Welche Sprachen gibt es?","한국어, 영어, 일본어, 독일어, 중국어입니다. 한국어를 뺀 네 언어는 기계 번역이라 어색한 곳이 있을 수 있습니다.":"Koreanisch, Englisch, Japanisch, Deutsch und Chinesisch. Alle außer Koreanisch sind maschinell übersetzt und können holprig klingen.","지우면 학생 글도 사라지나요?":"Gehen die Texte verloren, wenn ich das Programm lösche?","아니요. 프로그램을 지워도 글은 구글 드라이브에 그대로 남습니다.":"Nein. Die Texte bleiben in Ihrem Google Drive.","쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Lesen, wie Texte entstehen","38분 동안의 쓰는 흐름. 중간에 창을 벗어난 순간과 붙여넣은 순간이 있다.":"Schreibfluss über 38 Minuten, mit einem Moment außerhalb des Fensters und einer Einfügung.","학생이 글을 쓴 시간까지 함께 읽어 주세요":"Lesen Sie auch die Zeit, die im Text steckt","세명고 이동진 제작":"Erstellt von Lee Dongjin, Semyeong High School","문의":"Kontakt","쓰는 과정까지 읽는|교실 글쓰기 스튜디오":"Lesen, wie Texte|entstehen","맥":"Mac","윈도우":"Windows","윈도우 10, 11":"Windows 10, 11","리눅스":"Linux","파이썬 3.8 이상":"Python 3.8 oder neuer","{os}용 내려받기":"Für {os} laden","공개를 준비하고 있습니다.":"Die Veröffentlichung wird vorbereitet.","준비 중":"In Vorbereitung","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다.":"Unsere Bibliothek sollte nicht nur ein Ort zum stillen Lesen sein, sondern auch ein Ort für Gespräche."," 그래서 시끄러워도":" Auch wenn es laut ist"," 공간은 그 안에 머무는 사람의 행동을 바꾼다고 한다.":" Ein Raum verändert, so heißt es, das Verhalten der Menschen darin."," 그래서 나는 창가에 둥근 책상을 놓자고 제안한다.":" Deshalb schlage ich runde Tische am Fenster vor.","학생이 글쓰기 화면에서 쓰는 동안 아래 교사 기록에 1분마다 쓴 양이 막대로 쌓인다. 창을 벗어나면 원고가 잠기고, 붙여넣은 때는 붉은 막대로 남는다.":"Beim Schreiben wachsen unten in der Aufzeichnung der Lehrkraft Balken für jede Minute. Beim Verlassen des Fensters wird der Text gesperrt, eine Einfügung hinterlässt einen roten Balken.","반 전체의 글이 쌓이는 모습을 실시간으로 봅니다. 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"Die Texte der ganzen Klasse wachsen live. Texte, die zuerst zu prüfen sind, tragen den Hinweis „Prüfung nötig“ oder „Verdacht auf Copy-and-paste“.","글이 만들어진 순서를 영상처럼 되돌려 봅니다. 지운 문장, 멈춘 자리, 붙여넣은 문장이 그대로 보입니다.":"Die Entstehung eines Textes läuft wie ein Video ab, mit gelöschten Sätzen, Pausen und eingefügtem Text.","AI에게 보내기 전에 이름과 학번, 학교 이름, 전화번호를 표시로 바꿉니다. 하나라도 남아 있으면 보내지 않습니다.":"Vor dem Senden an die KI werden Namen, Nummern, Schulnamen und Telefonnummern ersetzt. Bleibt etwas übrig, wird nicht gesendet.","AI는 초안만 씁니다. 교사가 글을 직접 읽고 고친 뒤 학생에게 돌려줍니다.":"Die KI schreibt nur einen Entwurf. Die Lehrkraft liest den Text, überarbeitet den Entwurf und gibt ihn zurück.","고쳐 쓰기 전의 글과 후의 글이 나란히 놓인다. 지운 말은 붉게, 새로 쓴 말은 초록으로 표시되고 글자 수와 문장 수의 변화가 세어진다.":"Der Text vor und nach der Überarbeitung nebeneinander. Gelöschtes ist rot, Neues grün, Zeichen und Sätze werden gezählt.","대시보드 색은 여섯 가지 가운데 고르고, 화면은 다섯 언어로 바꿀 수 있습니다.":"Wählen Sie eine von sechs Farben und eine von fünf Sprachen.","선생님이 과제를 만들어 링크를 나눠 주고, 학생이 쓴 글이 선생님에게 갔다가 피드백과 함께 학생에게 돌아와 고쳐 쓴 글이 되는 흐름.":"Die Lehrkraft legt eine Aufgabe an und verteilt den Link, der Text geht an die Lehrkraft, kommt mit Feedback zurück und wird überarbeitet.","학교 도서관을 바꾸는 제안":"Ideen für unsere Schulbibliothek","2학년 3반 7번 가상칠":"2-3-7 Person G","명조":"Serif","바탕":"Batang","고딕":"Sans","저장":"Speichern","제출":"Abgeben","나가기":"Verlassen","작성 주제":"Schreibthema","우리 학교 도서관을 어떻게 바꾸면 좋을지 제안해 봅시다.":"Mache einen Vorschlag, wie unsere Schulbibliothek besser werden kann.","화면 이탈이 감지되어 원고가 잠겼습니다":"Bildschirm verlassen. Der Text wurde gesperrt","화면 이탈 기록이 담당 선생님께 전송되었습니다.":"Ein Hinweis darauf wurde an die Lehrkraft gesendet.","전체화면으로 복귀하여 이어쓰기":"Zurück zum Vollbild und weiterschreiben","선생님에게 보이는 쓰는 흐름":"Schreibfluss, wie ihn die Lehrkraft sieht","자 (공백제외 {n})":" Zeichen ({n} ohne Leerz.)","{n}자":"{n} Z.","작성 중":"Schreibt","쓰기 시작":"Schreiben begonnen","창을 벗어남":"Fenster verlassen","돌아옴 (2분 48초)":"Zurück nach 2 Min. 48 Sek.","{n}자 붙여넣음":"{n} Zeichen eingefügt","멈추기":"Anhalten","가상일":"Person A","가상이":"Person B","가상삼":"Person C","가상사":"Person D","가상오":"Person E","가상육":"Person F","가상칠":"Person G","2학년 3반, 학교 도서관을 바꾸는 제안":"Klasse 2-3, Ideen für unsere Schulbibliothek","학번":"Nr.","성명":"Name","판정":"Urteil","분량":"Umfang","쓰는 흐름":"Schreibfluss","외부 복붙":"Eingefügt","화면 이탈":"Verlassen","정상":"Normal","확인 필요":"Prüfung nötig","복붙 의심":"Verdacht auf Copy-and-paste","쓰는 중":"Schreibt","{n}명 쓰는 중":"{n} schreiben","가상칠의 글, 과정 다시 보기":"Text von Person G, Wiedergabe","가상일의 피드백":"Feedback für Person A","학생에게 돌려주기":"Zurückgeben","채점 초안":"Punkteentwurf","주장이 분명하다":"Klare These","근거가 알맞다":"Passende Gründe","표현이 정확하다":"Genauer Ausdruck","참고용입니다. 교사가 글을 읽고 확인한 뒤 씁니다.":"Nur zur Orientierung. Die Lehrkraft liest und prüft zuerst.","둥근 책상을 놓자는 제안이 구체적이라 장면이 그려집니다.":"Dein Vorschlag mit den runden Tischen ist konkret. Ich kann mir die Szene vorstellen.","근거가 부족합니다.":"Die Gründe reichen nicht."," 둥근 책상이 왜 대화를 늘리는지, 직접 본 일을 하나 더해 보세요.":" Ergänze etwas, das du selbst gesehen hast: Warum führen runde Tische zu mehr Gesprächen?","AI 초안":"KI-Entwurf","가상일의 글, 수정 전과 후":"Text von Person A, vorher und nachher","처음 쓴 글":"Erste Fassung","고쳐 쓴 글":"Überarbeitete Fassung","점수":"Punkte","글자 수":"Zeichen","문장":"Sätze","더한 글자":"Ergänzt","덜어낸 글자":"Gelöscht","선생님":"Lehrkraft","학생":"Klasse","가나고등학교":"Gana-Schule","학교1":"Schule1","이름1":"Name1","학번1":"Nr1","이름2":"Name2","전화1":"Tel1","{0} {1}({2})은 도서관에 둥근 책상을 놓자고 썼다. 짝인 {3}도 찬성했다. 궁금한 점은 {4}으로 물어 달라고 했다.":"{1} ({2}) von der {0} schlägt runde Tische in der Bibliothek vor. {3} vom Platz daneben ist auch dafür. Fragen bitte an {4}.","AI에게 보내기 전에":"Bevor der Text an die KI geht","AI가 받는 글":"Was die KI bekommt","명단의 이름과 학번이 남았는지 다시 검사하는 중":"Prüft noch einmal auf Namen und Nummern aus der Liste","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. 그래서 나는 창가에 둥근 책상을 놓자고 제안한다. 그러면 친구들이 더 많이 올꺼라고 생각한다.":"Unsere Bibliothek sollte nicht nur ein Ort zum stillen Lesen sein, sondern auch ein Ort für Gespräche. Deshalb schlage ich runde Tische am Fenster vor. Dann kommen warscheinlich mehr Freunde.","함께 이야기하는 곳이면 좋겠다":"auch ein Ort für Gespräche","창가에 둥근 책상을 놓자고":"runde Tische am Fenster","친구들이 더 많이 올꺼라고":"kommen warscheinlich mehr Freunde","잘한 점과 자랄 점":"Stärken und nächste Schritte","잘한 점: 바라는 모습을 첫 문장에서 분명하게 밝혔어요.":"Stärke: Du sagst schon im ersten Satz klar, was du dir wünschst.","자랄 점: 왜 둥근 책상이어야 하는지 까닭을 이어 주면 제안에 힘이 생겨요.":"Nächster Schritt: Erkläre, warum die Tische rund sein sollen. Das macht den Vorschlag stärker.","자랄 점: 그렇게 생각하게 된 일을 하나 적어 보세요.":"Nächster Schritt: Schreibe ein Erlebnis auf, das dich darauf gebracht hat.","채점 기준별":"Nach Kriterien","주장이 분명하다: 바라는 도서관의 모습이 뚜렷해요.":"Klare These: Deine Wunschbibliothek ist gut vorstellbar.","근거가 알맞다: 제안은 구체적인데 까닭이 아직 없어요.":"Passende Gründe: Der Vorschlag ist konkret, aber ein Grund fehlt noch.","표현이 정확하다: 띄어쓰기를 한 곳 살펴보세요.":"Genauer Ausdruck: Prüfe die Schreibweise eines Wortes.","다음에 할 일":"Nächste Schritte","둥근 책상이 필요한 까닭을 한 문장 더해 보세요.":"Ergänze einen Satz dazu, warum runde Tische nötig sind.","조용히 읽고 싶은 친구는 어떻게 하면 좋을지 적어 보세요.":"Schreibe, was mit Freunden ist, die in Ruhe lesen möchten.","다 고친 뒤 소리 내어 한 번 읽어 보세요.":"Lies den Text am Ende einmal laut vor.","문장별 댓글":"Kommentare zu Sätzen","장면이 바로 그려져요. 몇 개가 필요한지도 알려 주면 더 또렷해져요.":"Das Bild entsteht sofort. Mit der Anzahl der Tische wird es noch klarer.","‘책만 읽는 곳’과 짝을 이루어 뜻이 잘 드러나요.":"Das passt gut zum „Ort zum stillen Lesen“ und macht deine Aussage deutlich.","누가 왜 더 오게 될지 궁금해지는 문장이에요.":"Der Satz macht neugierig, wer kommen wird und warum.","생각을 여는 질문":"Offene Fragen","둥근 책상에 앉으면 네모난 책상과 무엇이 달라질까요?":"Was ist an einem runden Tisch anders als an einem eckigen?","혼자 조용히 읽고 싶은 친구에게는 어떻게 말해 줄 수 있을까요?":"Was sagst du jemandem, der allein und in Ruhe lesen möchte?","친구들이 더 왔다는 것은 무엇을 보면 알 수 있을까요?":"Woran würdest du merken, dass mehr Freunde kommen?","논리와 근거":"Logik und Gründe","둥근 책상과 친구들이 더 오는 일 사이에 빠진 설명이 있어요.":"Zwischen den runden Tischen und mehr Freunden fehlt eine Erklärung.","시끄러워질 것을 걱정하는 사람의 생각도 다루어 보세요.":"Gehe auch auf Menschen ein, die sich wegen des Lärms sorgen.","지금 책상이 어떤 점에서 불편한지 먼저 보여 주세요.":"Zeige zuerst, was an den jetzigen Tischen unpraktisch ist.","글의 짜임":"Aufbau","바람에서 제안으로 바로 넘어가요. 사이에 지금의 모습을 넣어 보세요.":"Du springst vom Wunsch direkt zum Vorschlag. Beschreibe dazwischen, wie es jetzt ist.","마지막 문장은 제안의 효과라서 끝에 잘 놓였어요.":"Der letzte Satz nennt die Wirkung und steht deshalb gut am Ende.","문장과 맞춤법":"Sätze und Rechtschreibung","‘올 거라고’가 바른 꼴이에요.":"Richtig ist „wahrscheinlich“.","‘더 많이’가 무엇보다 많은지 견주는 말을 넣어 보세요.":"„Mehr“ als wann? Ergänze, womit du vergleichst.","독자의 반응":"Reaktion beim Lesen","창가 자리가 눈앞에 떠올라서 저도 앉아 보고 싶었어요.":"Ich sah den Platz am Fenster vor mir und wollte mich gleich hinsetzen.","정말 더 올지 궁금해서 다음 문장을 기다리게 돼요.":"Ob sie wirklich kommen? Ich bin gespannt auf den nächsten Satz.","서술형 채점":"Offene Aufgaben bewerten","주장이 분명하다: 5점 가운데 4점. 바라는 모습이 뚜렷해요.":"Klare These: 4 von 5 Punkten. Dein Wunsch ist deutlich.","근거가 알맞다: 5점 가운데 3점. 제안의 까닭이 나오지 않았어요.":"Passende Gründe: 3 von 5 Punkten. Ein Grund für den Vorschlag fehlt.","표현이 정확하다: 5점 가운데 4점. 맞춤법이 한 곳 틀렸어요.":"Genauer Ausdruck: 4 von 5 Punkten. Ein Wort ist falsch geschrieben.","순하게":"Sanft","칭찬을 충분히 하고, 고칠 점은 하나만 권합니다.":"Viel Lob und nur ein Vorschlag zur Verbesserung.","보통":"Mittel","잘한 점과 고칠 점을 고르게 다룹니다.":"Stärken und Schwächen ausgewogen.","꼼꼼하게":"Gründlich","중요한 문제를 빠짐없이 자세히 다룹니다.":"Alle wichtigen Probleme ausführlich.","AI가 쓴 초안: ":"Entwurf der KI: ","칠판 초록":"Tafelgrün","갈색":"Braun","먹색":"Tusche","쪽빛":"Indigo","자두색":"Pflaume","청록":"Petrol","재생하기":"Abspielen","저장됨":"Gespeichert","{n}회":"{n}×","{n}명 제출":"{n} abgegeben",", 되감는 중":", wird zurückgespult","교사가 고치는 중":"Lehrkraft überarbeitet","학생에게 돌려줌":"Zurückgegeben","쓰는 흐름이 보입니다":"Schreibfluss sichtbar","남은 이름 0개, 남은 학번 0개. 보냅니다.":"0 Namen, 0 Nummern übrig. Wird gesendet.","@고친 글":[["=","Unsere Bibliothek sollte nicht nur ein Ort zum stillen Lesen sein, sondern auch ein Ort für Gespräche. "],["+","Jetzt gibt es nur lange Tische, und für Gruppenarbeiten müssen wir auf den Flur. "],["=","Deshalb schlage ich "],["+","zwei "],["=","runde Tische am Fenster vor. Dann kommen "],["-","warscheinlich"],["+","wahrscheinlich"],["="," mehr Freunde."],["+"," Die hinteren Plätze bleiben, wie sie sind, für alle, die Ruhe brauchen."]],"제작: 세명고 이동진":"Von Lee Dongjin, Semyeong High School","올꺼라고":"warscheinlich","AI는 이미 구독하는 것을 그대로 씁니다":"Nutzen Sie die KI, die Sie schon abonniert haben","글결 스튜디오를 쓰려고 새 AI를 구독할 필요가 없습니다. 쓰던 AI를 고르고 그 계정으로 로그인하면 됩니다.":"Für Keulgyeol Studio brauchen Sie kein neues KI-Abo. Wählen Sie die KI, die Sie schon nutzen, und melden Sie sich mit diesem Konto an.","Claude, ChatGPT, Gemini 가운데 고릅니다":"Claude, ChatGPT oder Gemini","고른 AI 안에서 모델도 바꿀 수 있습니다. Gemini는 ‘안티그래비티’라는 이름으로 보입니다.":"Auch das Modell können Sie wechseln. Gemini erscheint unter dem Namen „Antigravity“.","AI 사용료를 따로 받지 않습니다":"Keine zusätzlichen KI-Gebühren","내 구독에 딸린 사용 한도 안에서 씁니다.":"Es gilt das Nutzungslimit Ihres eigenen Abos.","비밀번호는 글결이 알 수 없습니다":"Keulgyeol sieht Ihr Passwort nie","로그인은 그 AI 회사의 공식 화면에서 합니다.":"Sie melden sich auf der offiziellen Seite des KI-Anbieters an.","언제든 다른 AI로 바꿉니다":"Jederzeit zu einer anderen KI wechseln","사용 한도에 닿으면 다른 AI를 골라 이어서 할 수 있습니다.":"Ist ein Nutzungslimit erreicht, wählen Sie eine andere KI und machen weiter.","선생님이 구독하는 AI를 고르고 그 계정으로 로그인합니다. 글이 AI 학습에 쓰이지 않게 설정했는지도 확인합니다.":"Die Lehrkraft wählt ihre abonnierte KI, meldet sich mit ihrem Konto an und bestätigt, dass Texte nicht zum KI-Training verwendet werden.","로그인 필요":"Anmeldung nötig","로그인됨":"Angemeldet","이 AI 쓰기":"Diese KI verwenden","ChatGPT 계정의 공식 로그인 화면이 열립니다. 글결은 비밀번호를 보거나 저장하지 않습니다.":"Die offizielle Anmeldeseite von ChatGPT wird geöffnet. Keulgyeol sieht und speichert Ihr Passwort nicht.","ChatGPT 계정으로 로그인":"Mit ChatGPT-Konto anmelden","브라우저에 열린 ChatGPT 계정 로그인 화면에서 로그인해 주세요. 끝나면 저절로 바뀝니다.":"Bitte melden Sie sich auf der im Browser geöffneten ChatGPT-Seite an. Danach wechselt die Anzeige von selbst.","모델":"Modell","내 구독의 기본 모델":"Standardmodell meines Abos","내 글이 AI 학습에 쓰이지 않게 설정했습니다.":"Ich habe eingestellt, dass meine Texte nicht zum KI-Training verwendet werden.","ChatGPT의 설정 > 데이터 제어에서 ‘모두를 위한 모델 개선’을 끕니다.":"Schalten Sie in ChatGPT unter Einstellungen > Datenkontrollen „Das Modell für alle verbessern“ aus.","글결 AI 도우미":"Keulgyeol KI-Assistent","이 컴퓨터에서만 열리는 창입니다.":"Dieses Fenster lässt sich nur auf diesem Computer öffnen.","안티그래비티":"Antigravity","@제출":"Abgegeben"},"zh":{"글결 스튜디오 v2: 쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"Keulgyeol Studio v2：读得到写作过程的课堂写作工作室","학생이 글을 쓰는 과정을 기록하고 다시 보여 주는 무료 교실 글쓰기 프로그램입니다. 글은 교사의 구글 드라이브에만 저장됩니다.":"一款免费的课堂写作程序，记录学生写作的过程并可重新播放。文章只保存在教师自己的 Google 云端硬盘中。","글결 스튜디오 v2":"Keulgyeol Studio v2","쓰는 과정":"写作过程","피드백":"反馈","수정 전후":"修改对照","개인정보":"个人信息","비용":"费用","질문":"问题","설치하기":"安装","페이지 안 이동":"页内导航","페이지 색":"页面颜色","본문으로 건너뛰기":"跳到正文","학생이 글을 쓰는 동안 일어난 일을 기록하고, 교사가 그 과정을 다시 볼 수 있게 합니다. 서술형 평가와 글쓰기 수업을 하는 교사를 위한 무료 프로그램입니다.":"它记录学生写作时发生的事情，让教师可以回看整个过程。这是为开展写作课和论述题评价的教师准备的免费程序。","학생이 글을 쓰는 동안의 모든 과정이 기록됩니다":"学生写作的全过程都会被记录","위는 학생이 쓰는 화면이고, 아래는 선생님에게 남는 기록입니다. 전체 화면 잠금을 켜 두면 창을 벗어난 순간 원고가 잠깁니다.":"上面是学生写作的画面，下面是留给老师的记录。开启全屏锁定后，学生一离开窗口，稿件就会被锁定。","막대 하나가 글을 쓴 1분입니다":"一根柱子就是写作的一分钟","대시보드의 학생 이름 옆에는 작은 그래프가 붙습니다. 글을 열어 보기 전에 어떻게 쓴 글인지 먼저 짐작할 수 있습니다.":"控制台里，每个学生姓名旁都有一张小图。打开文章之前，就能大致看出它是怎样写出来的。","검은 막대":"黑色柱子","그 1분 동안 직접 쓴 글자 수입니다. 높을수록 많이 썼습니다.":"这一分钟里亲手输入的字数。越高写得越多。","붉은 막대":"红色柱子","바깥에서 글을 붙여넣은 때입니다. 원고에서도 그 문장에 밑줄이 그어집니다.":"从外部粘贴文字的时刻。稿件中对应的句子也会加下划线。","점선 칸":"虚线框","글쓰기 창을 벗어난 때입니다. 몇 초 동안 벗어났는지도 기록됩니다.":"离开写作窗口的时刻。离开了多少秒也会记录。","그래프는 판정이 아니라 물어볼 거리입니다. 붙여넣은 까닭은 학생에게 직접 물어보고 교사가 판단합니다.":"图表不是判定，而是提问的线索。为什么粘贴，请直接问学生，再由教师判断。","반 전체가 쓰는 모습을 한눈에 볼 수 있습니다":"全班写作的情况一目了然","대시보드는 쓰는 동안 저절로 새로워집니다. 외부에서 붙여넣은 횟수와 화면을 벗어난 횟수가 학생마다 보이고, 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"学生写作时，控制台会自动更新。每个学生从外部粘贴的次数和离开画面的次数都会显示，需要先看的文章会标上“需要确认”或“疑似复制粘贴”。","학생의 글쓰기 과정을 영상처럼 다시 볼 수 있습니다":"学生的写作过程可以像视频一样重新观看","지운 문장도 보입니다":"删掉的句子也看得到","쓰다가 지운 말과 고쳐 쓴 자리를 그대로 따라갑니다.":"写了又删的词、改过的地方，都能原样回看。","2배, 8배, 30배로 봅니다":"可用 2 倍、8 倍、30 倍播放","오래 멈춘 시간은 줄여서 재생합니다. 38분 동안 쓴 글도 금방 봅니다.":"长时间的停顿会缩短。写了 38 分钟的文章也能很快看完。","붙여넣은 곳으로 바로 갑니다":"直接跳到粘贴的位置","단추를 누르면 다음 붙여넣기 자리로 옮겨 갑니다.":"按一下按钮，就会跳到下一处粘贴。","피드백은 선생님이 정한 방식대로 씁니다":"反馈按老师选定的方式来写","방식은 열 가지이고 여러 개를 함께 고를 수 있습니다. 눌러 보면 같은 글에 어떤 피드백이 나오는지 볼 수 있습니다.":"共有十种方式，可以同时选择多种。点一点，就能看到同一篇文章会得到怎样的反馈。","피드백 방식":"反馈方式","강도":"详细程度","학생이 쓴 글":"学生的文章","예시로 지어낸 글과 피드백입니다.":"文章和反馈都是虚构的示例。","AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.":"AI 反馈和评分仅供参考。教师必须亲自阅读并确认学生的文章后再使用。","대신 써 주지 않습니다":"不替学生写","모범 문장을 주는 대신, 무엇을 왜 손보면 좋을지 알려 주도록 정해 두었습니다.":"不提供范文，而是告诉学生哪里值得修改、为什么。","학생 글의 구절을 짚습니다":"指出学生自己的语句","글에서 실제로 찾은 구절만 학생에게 보입니다. 찾지 못한 구절은 교사에게만 알립니다.":"学生只会看到在文章中确实找到的语句。找不到的引文只告诉教师。","누가 썼는지 판정하지 않습니다":"不判定是谁写的","AI에게 학생의 성격이나 형편을 짐작하거나 대필을 가려내게 하지 않습니다.":"不让 AI 猜测学生的性格或处境，也不让它判断是否代写。","망설인 점은 교사에게만 말합니다":"拿不准的地方只告诉教师","점수가 갈릴 만한 곳이나 확인이 필요한 주장은 선생님만 보는 메모로 남깁니다.":"评分可能有分歧的地方、需要核实的主张，会写成只有老师能看到的备注。","초안을 고쳐서 돌려줍니다":"修改草稿后再发还","기준 정하기":"确定标准","방식과 강도, 말투를 고릅니다. 채점 기준표는 엑셀, 한글, 워드 파일로 올리거나 붙여넣습니다.":"选择方式、详细程度和语气。评分标准可以上传 Excel、Hangul、Word 文件，也可以直接粘贴。","보낼 글 확인하기":"确认要发送的文章","이름을 가린 글을 그대로 보여 줍니다. 교사가 확인해야 AI에게 갑니다.":"隐去姓名后的文章会原样显示。教师确认后才会发给 AI。","초안 읽기":"阅读草稿","돌려주기 전까지 학생에게는 보이지 않습니다.":"发还之前，学生看不到。","고치기":"修改","문장도 점수도 고치고, 지우고, 더할 수 있습니다. 처음부터 직접 써도 됩니다.":"句子和分数都可以修改、删除、添加。也可以从头自己写。","돌려주기":"发还","점수를 보일지, 고쳐 쓰기를 열지 정해서 돌려줍니다.":"决定是否显示分数、是否开放修改，然后发还。","고쳐 쓰기 전과 후를 나란히 봅니다":"修改前后并排对照","지운 말은 붉게, 새로 쓴 말은 초록으로 보입니다. 학생도 자기 글을 같은 방식으로 견주어 보고, 교사는 ‘성장 기록지’로 인쇄해 나눠 줄 수 있습니다.":"删掉的词显示为红色，新写的词显示为绿色。学生也能这样对照自己的文章，教师可以打印成“成长记录”发给学生。","수업은 이렇게 흘러갑니다":"课堂这样进行","글 한 편이 선생님과 학생 사이를 오가며 나아집니다.":"一篇文章在老师和学生之间来回，越改越好。","과제 만들기":"创建作业","과제 이름과 문항을 적으면 폴더, 문서, 점검 시트가 드라이브에 생깁니다.":"输入作业名称和题目，文件夹、文档和检查表就会出现在云端硬盘中。","링크 나눠 주기":"分享链接","링크나 QR 코드를 보여 줍니다. 학생은 구글 계정 없이 들어옵니다.":"出示链接或二维码。学生不需要 Google 账号就能进入。","학생이 쓰기":"学生写作","학년, 반, 번호, 이름을 적고 씁니다. 전체 화면 잠금도 켤 수 있습니다.":"填写年级、班级、学号和姓名后开始写。也可以开启全屏锁定。","피드백 돌려주기":"发还反馈","쓴 과정을 살펴보고, 고친 피드백을 돌려줍니다.":"查看写作过程，发还修改好的反馈。","고쳐 쓰기":"修改文章","학생이 피드백을 읽고 다시 씁니다. 전과 후가 나란히 남습니다.":"学生读完反馈后重新写。修改前后并排保留。","이름과 학번은 AI에게 보내지 않습니다":"姓名和学号不会发给 AI","글은 내 드라이브에만 있습니다":"文章只在自己的云端硬盘里","제작자의 서버가 없으니 제작자도 볼 수 없습니다.":"制作者没有服务器，所以制作者也看不到。","보내기 전에 가립니다":"发送前先隐去","명단의 이름과 학번, 학교 이름, 전화번호를 [이름1] 같은 표시로 바꿉니다.":"名单中的姓名和学号、学校名称、电话号码会换成 [姓名1] 这样的标记。","보내기 직전에 다시 검사합니다":"发送前再检查一遍","명단의 이름이나 학번이 하나라도 남아 있으면 보내지 않고 멈춥니다.":"名单中的姓名或学号只要还剩一个，就会停下，不发送。","마지막 확인은 교사가 합니다":"最后由教师确认","가족 이야기나 별명까지 모두 걸러 내지는 못합니다. 걱정되는 낱말은 직접 더해 가립니다.":"家庭故事或绰号不一定都能找出来。担心的词语可以自己添加并隐去。","색은 여섯 가지, 언어는 다섯 가지입니다":"六种颜色，五种语言","대시보드의 색과 언어를 교실에 맞게 고릅니다. 이 페이지의 색도 아래에서 바꿔 볼 수 있습니다.":"按教室的需要选择控制台的颜色和语言。本页的颜色也可以在下面更换。","프로그램은 무료이고, AI는 쓰던 구독을 씁니다":"程序免费，AI 使用您已有的订阅","글결 스튜디오":"Keulgyeol Studio","무료":"免费","모든 기능을 씁니다. 회원 가입도 없습니다.":"可以使用全部功能，也不需要注册会员。","저장 공간":"存储空间","내 구글 드라이브":"自己的 Google 云端硬盘","이미 쓰고 있는 구글 계정의 공간을 씁니다.":"使用您现有 Google 账号的空间。","AI 피드백과 채점":"AI 反馈和评分","내가 구독 중인 AI":"自己订阅的 AI","Claude, ChatGPT, Gemini 가운데 쓰는 것으로 로그인합니다. 구독이 없으면 AI 기능만 빼고 그대로 쓸 수 있습니다.":"用您正在使用的 Claude、ChatGPT 或 Gemini 登录。没有订阅时，除 AI 功能外都能照常使用。","설치는 세 단계입니다":"安装只需三步","설치 파일 받기":"获取安装文件","내 컴퓨터에 맞는 파일을 받아 엽니다.":"下载适合自己电脑的文件并打开。","구글 설정 한 번 하기":"设置一次 Google","화면을 따라 내 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.":"按画面提示，在自己的云端硬盘中创建副本并部署。只需做一次。","대시보드 열기":"打开控制台","다음부터는 아이콘만 누르면 바로 열립니다.":"以后点一下图标就能打开。","윈도우용과 리눅스용은 아직 실제 컴퓨터에서 시험해 보지 못한 시험판입니다.":"Windows 版和 Linux 版是试用版，还没有在真实电脑上测试过。","맥에서 “확인되지 않은 개발자”라고 나올 때":"Mac 提示“无法验证开发者”时","경고 창을 닫고 [시스템 설정]의 [개인정보 보호 및 보안]을 엽니다. 아래쪽에서 [그래도 열기]를 누릅니다.":"关闭警告，打开 [系统设置] 中的 [隐私与安全性]。在下方点击 [仍要打开]。","윈도우에서 “Windows의 PC 보호”가 나올 때":"Windows 提示“Windows 已保护你的电脑”时","[추가 정보]를 누르면 [실행] 단추가 나옵니다. 그 단추를 누릅니다.":"点击 [更多信息]，会出现 [仍要运行] 按钮。点击该按钮。","자주 묻는 질문":"常见问题","학생도 무언가를 설치해야 하나요?":"学生也需要安装什么吗？","아니요. 학생은 링크나 QR 코드로 들어와 브라우저에서 씁니다. 구글 계정도 필요 없습니다.":"不需要。学生通过链接或二维码进入，在浏览器中写作，也不需要 Google 账号。","AI 구독이 없어도 쓸 수 있나요?":"没有 AI 订阅也能用吗？","네. 과제 만들기, 쓰는 과정 기록, 다시 보기, 직접 쓰는 피드백은 AI 없이 됩니다.":"可以。创建作业、记录写作过程、回看、自己写反馈，都不需要 AI。","붙여넣기를 막아 주나요?":"能阻止粘贴吗？","막거나, 막지 않고 기록만 하도록 고를 수 있습니다. 어느 쪽이든 휴대전화로 보고 베껴 쓰는 일까지 알아낼 수는 없습니다.":"可以阻止，也可以不阻止只做记录。但无论哪种，都无法发现学生看着手机抄写。","어떤 언어를 지원하나요?":"支持哪些语言？","한국어, 영어, 일본어, 독일어, 중국어입니다. 한국어를 뺀 네 언어는 기계 번역이라 어색한 곳이 있을 수 있습니다.":"韩语、英语、日语、德语和中文。除韩语外都是机器翻译，可能有不自然的地方。","지우면 학생 글도 사라지나요?":"卸载后学生的文章会消失吗？","아니요. 프로그램을 지워도 글은 구글 드라이브에 그대로 남습니다.":"不会。卸载程序后，文章仍保留在 Google 云端硬盘中。","쓰는 과정까지 읽는 교실 글쓰기 스튜디오":"读得到写作过程的课堂写作工作室","38분 동안의 쓰는 흐름. 중간에 창을 벗어난 순간과 붙여넣은 순간이 있다.":"38 分钟的写作节奏。中间有离开窗口的时刻和粘贴的时刻。","학생이 글을 쓴 시간까지 함께 읽어 주세요":"请把学生写作的时间，也一起读进去","세명고 이동진 제작":"世明高中 李东镇 制作","문의":"联系方式","쓰는 과정까지 읽는|교실 글쓰기 스튜디오":"读得到写作过程|课堂写作工作室","맥":"Mac","윈도우":"Windows","윈도우 10, 11":"Windows 10、11","리눅스":"Linux","파이썬 3.8 이상":"Python 3.8 以上","{os}용 내려받기":"下载 {os} 版","공개를 준비하고 있습니다.":"正在准备公开。","준비 중":"准备中","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다.":"我希望图书馆不只是安静看书的地方，也是可以一起交谈的地方。"," 그래서 시끄러워도":"所以就算有点吵"," 공간은 그 안에 머무는 사람의 행동을 바꾼다고 한다.":"据说空间会改变身处其中的人的行为。"," 그래서 나는 창가에 둥근 책상을 놓자고 제안한다.":"所以我建议在窗边放圆桌。","학생이 글쓰기 화면에서 쓰는 동안 아래 교사 기록에 1분마다 쓴 양이 막대로 쌓인다. 창을 벗어나면 원고가 잠기고, 붙여넣은 때는 붉은 막대로 남는다.":"学生写作时，下面的教师记录中每分钟的字数以柱子累积。离开窗口稿件就会锁定，粘贴会留下红色柱子。","반 전체의 글이 쌓이는 모습을 실시간으로 봅니다. 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.":"实时查看全班文章逐渐写成的样子。需要先看的文章会标上“需要确认”或“疑似复制粘贴”。","글이 만들어진 순서를 영상처럼 되돌려 봅니다. 지운 문장, 멈춘 자리, 붙여넣은 문장이 그대로 보입니다.":"像视频一样回看文章写成的顺序。删掉的句子、停顿的地方、粘贴的句子都原样显示。","AI에게 보내기 전에 이름과 학번, 학교 이름, 전화번호를 표시로 바꿉니다. 하나라도 남아 있으면 보내지 않습니다.":"发给 AI 之前，姓名、学号、学校名称和电话号码会换成标记。只要还剩一个就不发送。","AI는 초안만 씁니다. 교사가 글을 직접 읽고 고친 뒤 학생에게 돌려줍니다.":"AI 只写草稿。教师亲自阅读并修改后再发还给学生。","고쳐 쓰기 전의 글과 후의 글이 나란히 놓인다. 지운 말은 붉게, 새로 쓴 말은 초록으로 표시되고 글자 수와 문장 수의 변화가 세어진다.":"修改前和修改后的文章并排显示。删掉的词为红色，新写的词为绿色，并统计字数和句数的变化。","대시보드 색은 여섯 가지 가운데 고르고, 화면은 다섯 언어로 바꿀 수 있습니다.":"控制台有六种颜色可选，画面可以切换五种语言。","선생님이 과제를 만들어 링크를 나눠 주고, 학생이 쓴 글이 선생님에게 갔다가 피드백과 함께 학생에게 돌아와 고쳐 쓴 글이 되는 흐름.":"老师创建作业并分享链接，学生的文章交到老师手中，再带着反馈回到学生那里，成为修改后的文章。","학교 도서관을 바꾸는 제안":"改进学校图书馆的建议","2학년 3반 7번 가상칠":"2年级3班7号 学生G","명조":"明朝体","바탕":"宋体","고딕":"黑体","저장":"保存","제출":"提交","나가기":"退出","작성 주제":"写作主题","우리 학교 도서관을 어떻게 바꾸면 좋을지 제안해 봅시다.":"请提出一个改进学校图书馆的建议。","화면 이탈이 감지되어 원고가 잠겼습니다":"检测到离开画面，稿件已被锁定","화면 이탈 기록이 담당 선생님께 전송되었습니다.":"离开画面的记录已发送给任课老师。","전체화면으로 복귀하여 이어쓰기":"返回全屏继续写","선생님에게 보이는 쓰는 흐름":"老师看到的写作节奏","자 (공백제외 {n})":"字 (不含空格 {n})","{n}자":"{n}字","작성 중":"书写中","쓰기 시작":"开始写作","창을 벗어남":"离开窗口","돌아옴 (2분 48초)":"返回 (2分48秒)","{n}자 붙여넣음":"粘贴了 {n} 字","멈추기":"暂停","가상일":"学生A","가상이":"学生B","가상삼":"学生C","가상사":"学生D","가상오":"学生E","가상육":"学生F","가상칠":"学生G","2학년 3반, 학교 도서관을 바꾸는 제안":"2年级3班，改进学校图书馆的建议","학번":"学号","성명":"姓名","판정":"判定","분량":"篇幅","쓰는 흐름":"写作节奏","외부 복붙":"外部粘贴","화면 이탈":"离开画面","정상":"正常","확인 필요":"需要确认","복붙 의심":"疑似复制粘贴","쓰는 중":"书写中","{n}명 쓰는 중":"{n}人书写中","가상칠의 글, 과정 다시 보기":"学生G的文章，回看过程","가상일의 피드백":"给学生A的反馈","학생에게 돌려주기":"发还给学生","채점 초안":"评分草稿","주장이 분명하다":"主张明确","근거가 알맞다":"依据恰当","표현이 정확하다":"表达准确","참고용입니다. 교사가 글을 읽고 확인한 뒤 씁니다.":"仅供参考。教师阅读文章并确认后再使用。","둥근 책상을 놓자는 제안이 구체적이라 장면이 그려집니다.":"放圆桌的建议很具体，让人能想象出那个场景。","근거가 부족합니다.":"依据不足。"," 둥근 책상이 왜 대화를 늘리는지, 직접 본 일을 하나 더해 보세요.":"圆桌为什么能让交谈变多？请补充一件你亲眼见过的事。","AI 초안":"AI 草稿","가상일의 글, 수정 전과 후":"学生A的文章，修改前后","처음 쓴 글":"最初的文章","고쳐 쓴 글":"修改后的文章","점수":"分数","글자 수":"字数","문장":"句数","더한 글자":"增加的字","덜어낸 글자":"删去的字","선생님":"老师","학생":"学生","가나고등학교":"佳娜高中","학교1":"学校1","이름1":"姓名1","학번1":"学号1","이름2":"姓名2","전화1":"电话1","{0} {1}({2})은 도서관에 둥근 책상을 놓자고 썼다. 짝인 {3}도 찬성했다. 궁금한 점은 {4}으로 물어 달라고 했다.":"{0}的{1}({2})建议在图书馆放圆桌。同桌{3}也赞成。有问题请打{4}。","AI에게 보내기 전에":"发给 AI 之前","AI가 받는 글":"AI 收到的文章","명단의 이름과 학번이 남았는지 다시 검사하는 중":"正在再次检查是否还有名单中的姓名和学号","도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. 그래서 나는 창가에 둥근 책상을 놓자고 제안한다. 그러면 친구들이 더 많이 올꺼라고 생각한다.":"我希望图书馆不只是安静看书的地方，也是可以一起交谈的地方。所以我建议在窗边放圆桌。这样因该会有更多朋友来。","함께 이야기하는 곳이면 좋겠다":"可以一起交谈的地方","창가에 둥근 책상을 놓자고":"在窗边放圆桌","친구들이 더 많이 올꺼라고":"因该会有更多朋友来","잘한 점과 자랄 점":"优点和可提高之处","잘한 점: 바라는 모습을 첫 문장에서 분명하게 밝혔어요.":"优点：第一句就清楚说出了你希望的样子。","자랄 점: 왜 둥근 책상이어야 하는지 까닭을 이어 주면 제안에 힘이 생겨요.":"可提高：接着说明为什么要用圆桌，建议会更有力。","자랄 점: 그렇게 생각하게 된 일을 하나 적어 보세요.":"可提高：写一件让你这样想的事情。","채점 기준별":"按评分标准","주장이 분명하다: 바라는 도서관의 모습이 뚜렷해요.":"主张明确：你希望的图书馆是什么样子，很清楚。","근거가 알맞다: 제안은 구체적인데 까닭이 아직 없어요.":"依据恰当：建议很具体，但还没有说明理由。","표현이 정확하다: 띄어쓰기를 한 곳 살펴보세요.":"表达准确：请检查一处错别字。","다음에 할 일":"接下来要做的事","둥근 책상이 필요한 까닭을 한 문장 더해 보세요.":"加一句话，说明为什么需要圆桌。","조용히 읽고 싶은 친구는 어떻게 하면 좋을지 적어 보세요.":"写一写想安静看书的朋友该怎么办。","다 고친 뒤 소리 내어 한 번 읽어 보세요.":"全部改完后，出声读一遍。","문장별 댓글":"逐句评语","장면이 바로 그려져요. 몇 개가 필요한지도 알려 주면 더 또렷해져요.":"场景一下子就浮现出来。再说明需要几张，会更清楚。","‘책만 읽는 곳’과 짝을 이루어 뜻이 잘 드러나요.":"和“安静看书的地方”形成对照，意思表达得很好。","누가 왜 더 오게 될지 궁금해지는 문장이에요.":"这句话让人想知道谁会来、为什么会来。","생각을 여는 질문":"启发思考的问题","둥근 책상에 앉으면 네모난 책상과 무엇이 달라질까요?":"坐在圆桌旁，和坐在方桌旁会有什么不同？","혼자 조용히 읽고 싶은 친구에게는 어떻게 말해 줄 수 있을까요?":"对想一个人安静看书的朋友，你会怎么说？","친구들이 더 왔다는 것은 무엇을 보면 알 수 있을까요?":"看到什么，就能知道来的朋友变多了？","논리와 근거":"逻辑与依据","둥근 책상과 친구들이 더 오는 일 사이에 빠진 설명이 있어요.":"从圆桌到朋友变多，中间少了说明。","시끄러워질 것을 걱정하는 사람의 생각도 다루어 보세요.":"也写一写担心太吵的人会怎么想。","지금 책상이 어떤 점에서 불편한지 먼저 보여 주세요.":"先说明现在的桌子哪里不方便。","글의 짜임":"文章结构","바람에서 제안으로 바로 넘어가요. 사이에 지금의 모습을 넣어 보세요.":"从愿望直接跳到了建议。中间加上现在的情况试试。","마지막 문장은 제안의 효과라서 끝에 잘 놓였어요.":"最后一句写的是建议的效果，放在结尾很合适。","문장과 맞춤법":"句子与错别字","‘올 거라고’가 바른 꼴이에요.":"正确的写法是“应该”。","‘더 많이’가 무엇보다 많은지 견주는 말을 넣어 보세요.":"“更多”是和什么时候相比？请补充说明。","독자의 반응":"读者的反应","창가 자리가 눈앞에 떠올라서 저도 앉아 보고 싶었어요.":"窗边的座位浮现在眼前，我也想去坐一坐。","정말 더 올지 궁금해서 다음 문장을 기다리게 돼요.":"真的会来吗？让人很期待下一句。","서술형 채점":"论述题评分","주장이 분명하다: 5점 가운데 4점. 바라는 모습이 뚜렷해요.":"主张明确：5 分中得 4 分。希望的样子很清楚。","근거가 알맞다: 5점 가운데 3점. 제안의 까닭이 나오지 않았어요.":"依据恰当：5 分中得 3 分。没有写出建议的理由。","표현이 정확하다: 5점 가운데 4점. 맞춤법이 한 곳 틀렸어요.":"表达准确：5 分中得 4 分。有一处错别字。","순하게":"温和","칭찬을 충분히 하고, 고칠 점은 하나만 권합니다.":"多给表扬，只建议改一处。","보통":"适中","잘한 점과 고칠 점을 고르게 다룹니다.":"优点和需要修改的地方都均衡地谈。","꼼꼼하게":"细致","중요한 문제를 빠짐없이 자세히 다룹니다.":"详细指出所有重要问题，不遗漏。","AI가 쓴 초안: ":"AI 写的草稿：","칠판 초록":"黑板绿","갈색":"棕色","먹색":"墨色","쪽빛":"靛蓝","자두색":"梅子色","청록":"青绿","재생하기":"播放","저장됨":"已保存","{n}회":"{n}次","{n}명 제출":"{n}人已提交",", 되감는 중":"，倒回中","교사가 고치는 중":"教师修改中","학생에게 돌려줌":"已发还给学生","쓰는 흐름이 보입니다":"看得到写作节奏","남은 이름 0개, 남은 학번 0개. 보냅니다.":"剩余姓名 0，剩余学号 0。发送。","@고친 글":[["=","我希望图书馆不只是安静看书的地方，也是可以一起交谈的地方。"],["+","现在只有长桌，做小组作业时只能到走廊去。"],["=","所以我建议在窗边放"],["+","两张"],["=","圆桌。这样"],["-","因该"],["+","应该"],["=","会有更多朋友来。"],["+","里面的座位保持原样，留给想安静看书的朋友。"]],"제작: 세명고 이동진":"制作：世明高中 李东镇","올꺼라고":"因该","AI는 이미 구독하는 것을 그대로 씁니다":"直接使用您已订阅的 AI","글결 스튜디오를 쓰려고 새 AI를 구독할 필요가 없습니다. 쓰던 AI를 고르고 그 계정으로 로그인하면 됩니다.":"不必为 Keulgyeol Studio 另外订阅 AI。选择正在使用的 AI，用该账号登录即可。","Claude, ChatGPT, Gemini 가운데 고릅니다":"可选 Claude、ChatGPT 或 Gemini","고른 AI 안에서 모델도 바꿀 수 있습니다. Gemini는 ‘안티그래비티’라는 이름으로 보입니다.":"所选 AI 中的模型也可以更换。Gemini 以“Antigravity”的名称显示。","AI 사용료를 따로 받지 않습니다":"不另收 AI 使用费","내 구독에 딸린 사용 한도 안에서 씁니다.":"在您自己订阅的使用上限内使用。","비밀번호는 글결이 알 수 없습니다":"Keulgyeol 看不到您的密码","로그인은 그 AI 회사의 공식 화면에서 합니다.":"登录在该 AI 公司的官方页面上进行。","언제든 다른 AI로 바꿉니다":"随时可以换成其他 AI","사용 한도에 닿으면 다른 AI를 골라 이어서 할 수 있습니다.":"达到使用上限时，可以选择其他 AI 继续。","선생님이 구독하는 AI를 고르고 그 계정으로 로그인합니다. 글이 AI 학습에 쓰이지 않게 설정했는지도 확인합니다.":"老师选择自己订阅的 AI，用该账号登录，并确认文章不会用于 AI 训练。","로그인 필요":"需要登录","로그인됨":"已登录","이 AI 쓰기":"使用此 AI","ChatGPT 계정의 공식 로그인 화면이 열립니다. 글결은 비밀번호를 보거나 저장하지 않습니다.":"将打开 ChatGPT 的官方登录页面。Keulgyeol 不会查看或保存密码。","ChatGPT 계정으로 로그인":"用 ChatGPT 账号登录","브라우저에 열린 ChatGPT 계정 로그인 화면에서 로그인해 주세요. 끝나면 저절로 바뀝니다.":"请在浏览器中打开的 ChatGPT 登录页面登录。完成后会自动切换。","모델":"模型","내 구독의 기본 모델":"我的订阅的默认模型","내 글이 AI 학습에 쓰이지 않게 설정했습니다.":"已设置为不将我的文章用于 AI 训练。","ChatGPT의 설정 > 데이터 제어에서 ‘모두를 위한 모델 개선’을 끕니다.":"在 ChatGPT 的 设置 > 数据管理 中关闭“为所有人改进模型”。","글결 AI 도우미":"Keulgyeol AI 助手","이 컴퓨터에서만 열리는 창입니다.":"此窗口只能在这台电脑上打开。","안티그래비티":"Antigravity","@제출":"提交"}}/*끝*/;
+var LANGS = ['ko', 'en', 'ja', 'de', 'zh'], LANG = 'ko', GEN = 0, MAIN = $('main').innerHTML, FOOT = $('#foot').innerHTML, MISS = window.ggMiss = {};
+function _(s) { if (LANG === 'ko') return s; var d = TR[LANG] || {}; if (s in d) return d[s]; MISS[s] = 1; return s; }
+function tree(root) {
+  var w = document.createTreeWalker(root, 4), n;
+  while ((n = w.nextNode())) { if (n.ko === undefined) n.ko = n.data; var k = n.ko.trim(); if (/[가-힣]/.test(k) && k !== '한국어') n.data = n.ko.replace(k, function () { return _(k); }); }
+  [].forEach.call(root.querySelectorAll('[aria-label]'), function (e) { if (e.ko === undefined) e.ko = e.getAttribute('aria-label'); if (/[가-힣]/.test(e.ko)) e.setAttribute('aria-label', _(e.ko)); });
+}
+var META = [document.title, $('meta[name=description]').content];
+
+function boot() {
+var gen = ++GEN;
+document.documentElement.lang = LANG === 'zh' ? 'zh' : LANG;
+if (gen > 1) { $('main').innerHTML = MAIN; $('#foot').innerHTML = FOOT; }
+var face = { ja: 'Noto+Serif+JP', zh: 'Noto+Serif+SC' }[LANG];
+if (face && !$('#f-' + LANG)) { var f = document.createElement('link'); f.id = 'f-' + LANG; f.rel = 'stylesheet'; f.href = 'https://fonts.googleapis.com/css2?family=' + face + ':wght@400;600;700&display=swap'; document.head.appendChild(f); }
+document.title = _(META[0]); $('meta[name=description]').content = _(META[1]);
+tree($('.skip').parentNode === document.body ? $('header.top') : document.body); tree($('.skip')); tree($('main')); tree($('#foot'));
+
+/* ── 제목 원고지 ── */
+(function () {
+  var out = '', n = 0;
+  var rows = _('쓰는 과정까지 읽는|교실 글쓰기 스튜디오').split('|'), C = Math.max(11, rows[0].length, rows[1].length);
+  $('#title').style.setProperty('--c', C);
+  rows.forEach(function (line, li) {
+    if (li) out += '<span class="gap" aria-hidden="true"></span>';
+    for (var i = 0; i < C; i++) { var c = line[i] || ''; out += '<span aria-hidden="true"' + (i === C - 1 ? ' style="border-right:0"' : '') + '>' + (c.trim() ? '<b style="--i:' + (n++) + '">' + c + '</b>' : '') + '</span>'; }
+  });
+  $('#title').innerHTML = out;
+})();
+
+/* ── 내려받기 단추 ── */
+(function () {
+  var os = [['mac', _('맥'), 'macOS'], ['win', _('윈도우'), _('윈도우 10, 11')], ['linux', _('리눅스'), _('파이썬 3.8 이상')]], any = LINKS.mac || LINKS.win || LINKS.linux;
+  var me = /Win/.test(navigator.platform) ? 'win' : /Linux/.test(navigator.platform) && !/Android/.test(navigator.userAgent) ? 'linux' : 'mac';
+  document.querySelectorAll('[data-dl]').forEach(function (box) {
+    var full = box.dataset.dl === 'full';
+    box.innerHTML = os.map(function (o) {
+      var u = LINKS[o[0]];
+      return '<a class="btn' + (u && o[0] === me ? ' main' : '') + '"' + (u ? ' href="' + u + '" target="_top" rel="noopener"' : ' role="link" aria-disabled="true"') + '>' + _('{os}용 내려받기').replace('{os}', o[1]) + (full ? '<span>' + (u ? o[2] : _('준비 중')) + '</span>' : '') + '</a>';
+    }).join('') + (full ? '' : '<small>' + (any ? _('무료이고 회원 가입이 없습니다.') : _('공개를 준비하고 있습니다.')) + '</small>');
+  });
+})();
+
+/* 앱스크립트 화면 안에서도 페이지 안 이동이 되게 한다 */
+document.addEventListener('click', function (e) {
+  if (gen !== GEN) return;
+  var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+  var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+  e.preventDefault(); t.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'start' });
+  t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true });
+});
+
+/* ══ 움직임 도구: 모든 장면은 시간 t 하나로 그린다 ══ */
+function cl(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
+function pr(t, a, b) { return cl((t - a) / (b - a)); }
+function eo(x) { return 1 - Math.pow(1 - x, 3); }
+function ei(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+function mix(a, b, x) { return a + (b - a) * x; }
+function mk(html, cls) { var d = document.createElement('div'); d.className = 'scene ' + (cls || ''); d.innerHTML = html; tree(d); return d; }
+function SUB() { return LANG === 'ko' ? '제출' : _('@제출'); }
+function num(key, n) { return _(key).replace('{n}', n); }
+function clock(m) { var s = Math.round(m * 60); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+var HAND = '<svg class="hand" viewBox="0 0 24 24"><path d="M4 2l15 11-6.6 1.1L16 21l-3 1.4-3.5-7L4 20z" fill="#2b251f" stroke="#fff" stroke-width="1.4"/></svg>';
+
+/* ── 학생 한 명이 글을 쓴 기록 (지어낸 글) ── 장면 1과 3, 설명 그래프가 같은 기록을 쓴다 */
+var A = _('도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다.'), D = _(' 그래서 시끄러워도'), P = _(' 공간은 그 안에 머무는 사람의 행동을 바꾼다고 한다.'), B = _(' 그래서 나는 창가에 둥근 책상을 놓자고 제안한다.');
+var MIN = 38, EV = [], AWAY = [17.4, 20.2], PASTE = 20.9;
+(function () {
+  function type(s, a, b) { for (var i = 0; i < s.length; i++) { var x = (i + .5 + .38 * Math.sin(i * 2.3)) / s.length; EV.push([mix(a, b, x), 1, s[i], 0]); } }
+  type(A, .8, 12.4); type(D, 12.8, 14.8);
+  for (var i = 0; i < D.length; i++) EV.push([15.3 + i * .12, -1]);
+  EV.push([PASTE, 1, P, 1]);
+  type(B, 24, 36.4);
+  EV.sort(function (x, y) { return x[0] - y[0]; });
+})();
+function textAt(m) { var o = []; for (var i = 0; i < EV.length && EV[i][0] <= m; i++) { var e = EV[i]; if (e[1] < 0) o.pop(); else for (var j = 0; j < e[2].length; j++) o.push([e[2][j], e[3]]); } return o; }
+var BINS = [], PB = Math.floor(PASTE);
+for (var q = 0; q < MIN; q++) BINS.push(0);
+EV.forEach(function (e) { if (e[1] > 0 && !e[3]) BINS[Math.floor(e[0])]++; });
+function bars(w, h, m, labels) {
+  var g = w / MIN, top = Math.max.apply(null, [7].concat(BINS)), s = '';
+  for (var i = 0; i < MIN; i++) {
+    var k = eo(cl((m - i) / 1)); if (k <= 0) break;
+    var x = i * g + g * .14, bw = g * .72;
+    if (i === PB) { s += '<rect class="p" x="' + x + '" y="' + (h - h * k) + '" width="' + bw + '" height="' + h * k + '"/>'; continue; }
+    if (i >= Math.floor(AWAY[0]) && i < AWAY[1] - .3) { s += '<rect class="a" x="' + (x + 1) + '" y="1" width="' + (bw - 2) + '" height="' + (h - 2) + '" opacity="' + k + '"/>'; }
+    var v = Math.min(1, BINS[i] / top); if (v) s += '<rect class="b" x="' + x + '" y="' + (h - h * v * k) + '" width="' + bw + '" height="' + h * v * k + '"/>';
+  }
+  return s;
+}
+$('#big').innerHTML = bars(1000, 190, 99);
+/* 맨 아래: 같은 기록이 배경으로 선다 */
+$('#foot .sky').innerHTML = bars(1000, 200, 99);
+[].forEach.call($('#foot .sky').children, function (e, i) { e.style.setProperty('--i', i); });
+new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { $('#foot').classList.add('seen'); o.disconnect(); } }, { threshold: .25 }).observe($('#foot'));
+
+/* ══ 장면 ══ */
+var SC = [
+{ cap: _('학생이 글쓰기 화면에서 쓰는 동안 아래 교사 기록에 1분마다 쓴 양이 막대로 쌓인다. 창을 벗어나면 원고가 잠기고, 붙여넣은 때는 붉은 막대로 남는다.'), dur: 15,
+  make: function () { var NAR = this.N;
+    var d = mk('<div class="st"><div class="st-h"><strong>학교 도서관을 바꾸는 제안</strong><span class="nm">2학년 3반 7번 가상칠</span><span class="fonts"><span class="on">명조</span><span>바탕</span><span>고딕</span></span><span class="tm"></span><span class="ct"></span><span class="sv"></span><span class="bt"><span>저장</span><span class="sub">제출</span><span>나가기</span></span></div>' +
+      '<div class="ms"><div class="ms-h"><div><span>작성 주제</span><span class="q"></span></div>우리 학교 도서관을 어떻게 바꾸면 좋을지 제안해 봅시다.</div><div class="ms-b"><div class="ta"></div></div></div>' +
+      '<div class="lock"><div><b>화면 이탈이 감지되어 원고가 잠겼습니다</b><p>화면 이탈 기록이 담당 선생님께 전송되었습니다.</p><span>전체화면으로 복귀하여 이어쓰기</span></div></div></div>' +
+      '<div class="tb"><div class="lane"><div class="g"><div>선생님에게 보이는 쓰는 흐름</div><svg class="flow" viewBox="0 0 760 86" height="' + (NAR ? 64 : 80) + '" preserveAspectRatio="none"></svg></div><ul class="log"></ul></div></div>', 'wr');
+    this.ta = $('.ta', d); this.tm = $('.tm', d); this.ct = $('.ct', d); this.q = $('.q', d); this.sv = $('.sv', d); this.sub = $('.sub', d); this.lk = $('.lock', d); this.go = $('.lock span', d); this.f = $('.flow', d); this.l = $('.log', d);
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    /* 화면 시간 → 글 쓴 시간(분). 창을 벗어나는 대목은 천천히 보여 준다 */
+    var m = t < 5.2 ? mix(0, 17.2, t / 5.2) : t < 7.4 ? mix(17.2, 20.3, (t - 5.2) / 2.2) : t < 8.4 ? mix(20.3, 21.4, (t - 7.4)) : mix(21.4, 38, pr(t, 8.8, 13.4));
+    var s = textAt(m).map(function (x) { return x[0]; }).join(''), away = eo(pr(t, 5.3, 5.6)) * (1 - pr(t, 7.2, 7.4)), end = m > 37.6, on = !end && away < .5;
+    if (this.last !== s + on) { this.last = s + on; this.ta.textContent = s; if (on) this.ta.appendChild(document.createElement('i')); }
+    this.lk.style.opacity = away; this.lk.style.visibility = away > 0 ? 'visible' : 'hidden'; this.go.style.transform = 'scale(' + (1 - .05 * Math.sin(Math.PI * pr(t, 6.9, 7.2))) + ')';
+    this.tm.textContent = clock(m).replace(/^(\d):/, '0$1:');
+    this.ct.innerHTML = '<b>' + s.length + '</b>' + _('자 (공백제외 {n})').replace('{n}', s.replace(/\s/g, '').length); this.q.textContent = num('{n}자', s.length);
+    var sv = away > .5 || end || t % 2.6 > 1.7; this.sv.className = 'sv ' + (sv ? 'ok' : 'do'); this.sv.textContent = sv ? _('저장됨') : _('작성 중');
+    this.sub.style.transform = 'scale(' + (1 - .1 * Math.sin(Math.PI * pr(t, 13, 13.4))) + ')';
+    this.f.innerHTML = bars(760, 86, m);
+    var L = [[.8, _('쓰기 시작')], [17.4, _('창을 벗어남')], [20.2, _('돌아옴 (2분 48초)')], [PASTE, num('{n}자 붙여넣음', P.trim().length), 1], [37.6, SUB()]].filter(function (x) { return x[0] <= m; }).slice(NAR ? -2 : -3);
+    var h = L.map(function (x) { return '<li' + (x[2] ? ' class="bad"' : '') + '><time>' + clock(x[0]) + '</time>' + x[1] + '</li>'; }).join('');
+    if (this.h !== h) this.l.innerHTML = this.h = h;
+  } },
+
+{ cap: _('반 전체의 글이 쌓이는 모습을 실시간으로 봅니다. 먼저 살펴볼 글에는 ‘확인 필요’나 ‘복붙 의심’ 표시가 붙습니다.'), dur: 10,
+  make: function () { var NAR = this.N;
+    var names = '일이삼사오육칠'.split(''), R = this.R = names.map(function (n, i) {
+      var v = []; for (var j = 0; j < 24; j++) v.push(Math.max(0, .32 + .42 * Math.sin(j * (1.1 + i * .13) + i * 2) * Math.cos(j * .7 + i) + .22 * Math.sin(j * 3.1 + i)));
+      return { n: _('가상' + n), v: v, len: [612, 548, 703, 420, 655, 587, 690][i], s: [0, 0, 0, 1, 0, 0, 2][i] };
+    });
+    R[3].away = [10, 11]; R[3].v[10] = R[3].v[11] = 0; R[6].paste = 13; R[6].away = [11, 12]; R[6].v[11] = R[6].v[12] = 0;
+    if (NAR) R.splice(4, 1);
+    var d = mk('<div class="bar-h"><strong>2학년 3반, 학교 도서관을 바꾸는 제안</strong><span class="r"></span></div><table class="roll" style="table-layout:fixed"><thead><tr><th style="width:100px">학번</th><th style="width:' + (NAR ? 108 : 112) + 'px">성명</th><th style="width:' + (NAR ? 146 : 136) + 'px">판정</th><th class="n">분량</th><th style="width:' + (NAR ? 166 : 270) + 'px">쓰는 흐름</th><th style="width:156px">외부 복붙</th><th>화면 이탈</th><th>' + SUB() + '</th></tr></thead><tbody>' + R.map(function (r, i) { return '<tr><td>2-3-' + (i + 1) + '</td><td>' + r.n + '</td><td><span class="tag"></span></td><td class="n"></td><td style="width:' + (NAR ? 170 : 270) + 'px"><svg class="flow" viewBox="0 0 360 36" height="36" preserveAspectRatio="none"></svg></td><td></td><td></td><td></td></tr>'; }).join('') + '</tbody></table>' + HAND);
+    this.tr = [].slice.call(d.querySelectorAll('tbody tr')); this.r = $('.r', d); this.hd = $('.hand', d);
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    var self = this, last = this.tr.length - 1;
+    this.tr.forEach(function (tr, i) {
+      var r = self.R[i], p = pr(t, .3 + i * .16, 6.2 + i * .1), done = t > 6.5 + i * .14, s = '';
+      for (var j = 0; j < 24; j++) { var k = eo(cl(p * 24 - j)); if (k <= 0) break; var x = j * 15 + 1.5;
+        if (r.away && r.away.indexOf(j) > -1) s += '<rect class="a" x="' + (x + 1) + '" y="1" width="10" height="34"/>';
+        else { var v = (r.paste === j ? 1 : Math.min(.86, r.v[j])) * 36 * k; s += '<rect class="' + (r.paste === j ? 'p' : 'b') + '" x="' + x + '" y="' + (36 - v) + '" width="12" height="' + v + '"/>'; } }
+      tr.querySelector('svg').innerHTML = s;
+      tr.children[3].textContent = num('{n}자', Math.round(r.len * p));
+      /* 판정은 쓰는 동안에도 바뀐다: 이탈하면 확인 필요, 많이 붙여넣으면 복붙 의심 */
+      var n = p * 24, out = r.away && n > r.away[0] ? (!r.paste && n > r.away[1] + 5 ? 2 : 1) : 0, pa = r.paste && n > r.paste, st = pa ? 2 : out ? 1 : 0;
+      if (r.k !== st) { r.k = st; r.at = t; }
+      var g = tr.querySelector('.tag'); g.className = 'tag ' + ['ok', 'warn', 'bad'][st]; g.textContent = [_('정상'), _('확인 필요'), _('복붙 의심')][st];
+      tr.children[5].innerHTML = pa ? '<b class="bad">' + num('{n}회', 1) + '</b> (' + num('{n}자', 214) + ')' : '<i>0</i>';
+      tr.children[6].innerHTML = out ? '<b class="warn">' + num('{n}회', out) + '</b>' : '<i>0</i>';
+      tr.children[7].innerHTML = done ? '<b>' + SUB() + '</b>' : _('쓰는 중');
+      g.style.transform = 'scale(' + (st && t >= r.at ? 1 + .18 * (1 - eo(pr(t, r.at, r.at + .45))) : 1) + ')'; g.style.display = 'inline-block';
+      tr.className = i === last && t > 8.5 ? 'hl' : '';
+    });
+    this.r.textContent = num(t > 6.5 ? '{n}명 제출' : '{n}명 쓰는 중', this.tr.length);
+    var m = ei(pr(t, 7.4, 8.5)), y = NAR ? 620 : 570;
+    this.hd.style.opacity = t > 7.2 ? 1 : 0; this.hd.style.transform = 'translate(' + mix(NAR ? 460 : 1040, NAR ? 88 : 150, m) + 'px,' + mix(650, y, m) + 'px)';
+  } },
+
+{ cap: _('글이 만들어진 순서를 영상처럼 되돌려 봅니다. 지운 문장, 멈춘 자리, 붙여넣은 문장이 그대로 보입니다.'), dur: 13,
+  make: function () { var NAR = this.N;
+    var d = mk('<div class="bar-h"><strong>가상칠의 글, 과정 다시 보기</strong><span class="r"></span></div><div class="para"></div><div class="scrub"><svg class="flow" viewBox="0 0 1100 74" preserveAspectRatio="none"></svg><div class="track"></div><div class="done"></div><div class="head"></div></div>');
+    this.p = $('.para', d); this.r = $('.r', d); this.k = $('.head', d); this.dn = $('.done', d); $('.flow', d).innerHTML = bars(1100, 74, 99);
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    var m = t < 4.4 ? mix(0, 22.6, ei(pr(t, .3, 4.2))) : t < 6.6 ? mix(22.6, 11.5, ei(pr(t, 4.7, 6))) : t < 9.4 ? mix(11.5, 18, pr(t, 6.6, 9.2)) : mix(18, 38, ei(pr(t, 9.5, 12.2)));
+    var o = textAt(m), s = '', on = 0;
+    o.forEach(function (x) { if (x[1] && !on) { s += '<mark>'; on = 1; } if (!x[1] && on) { s += '</mark>'; on = 0; } s += x[0]; });
+    this.p.innerHTML = s + (on ? '</mark>' : '') + '<i class="caret"></i>';
+    this.k.style.left = m / MIN * 100 + '%'; this.dn.style.transform = 'scaleX(' + m / MIN + ')';
+    this.r.textContent = clock(m) + ' / 38:00' + (t > 4.5 && t < 6.1 ? _(', 되감는 중') : '');
+  } },
+
+{ cap: _('AI에게 보내기 전에 이름과 학번, 학교 이름, 전화번호를 표시로 바꿉니다. 하나라도 남아 있으면 보내지 않습니다.'), dur: 11,
+  make: function () { var NAR = this.N;
+    var W = [[_('가나고등학교'), _('학교1')], [_('가상일'), _('이름1')], ['20301', _('학번1')], [_('가상이'), _('이름2')], ['010-0000-0000', _('전화1')]];
+    function body(k) { return _('{0} {1}({2})은 도서관에 둥근 책상을 놓자고 썼다. 짝인 {3}도 찬성했다. 궁금한 점은 {4}으로 물어 달라고 했다.').replace(/\{(\d)\}/g, function (c, i) { var w = W[i]; return k ? '<span class="sw"><em>' + w[0] + '</em><span class="m">[' + w[1] + ']</span></span>' : '<b class="tk">[' + w[1] + ']</b>'; }); }
+    var d = mk('<div class="bar-h"><strong>AI에게 보내기 전에</strong></div><div class="two"><div class="card"><h4>학생이 쓴 글</h4><div class="txt">' + body(1) + '</div></div><div class="card b2"><h4>AI가 받는 글</h4><div class="txt">' + body(0) + '</div></div></div><div class="gate"><svg class="tick" viewBox="0 0 28 28"><path d="M5 15l6 6L23 8"/></svg><span></span></div>');
+    this.s = [].slice.call(d.querySelectorAll('.sw')); this.b = $('.b2', d); this.tk = $('.tick path', d); this.g = $('.gate', d); this.gt = $('.gate span', d);
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    this.s.forEach(function (e, i) { var k = eo(pr(t, 1.2 + i * .62, 1.6 + i * .62)); e.lastChild.style.clipPath = 'inset(0 ' + (1 - k) * 100 + '% 0 0)'; e.firstChild.style.opacity = 1 - k; var a = e.firstChild.offsetWidth, b = e.lastChild.offsetWidth; if (a && b) e.style.width = mix(a, b, k) + 'px'; });
+    var c = pr(t, 4.7, 6), go = eo(pr(t, 6.6, 7.6));
+    this.g.style.opacity = pr(t, 4.5, 4.8); this.gt.textContent = c < 1 ? _('명단의 이름과 학번이 남았는지 다시 검사하는 중') : _('남은 이름 0개, 남은 학번 0개. 보냅니다.');
+    this.tk.style.strokeDashoffset = 30 * (1 - pr(t, 6, 6.5));
+    this.b.style.opacity = go; this.b.style.transform = NAR ? 'translateY(' + (1 - go) * -120 + 'px)' : 'translateX(' + (1 - go) * -260 + 'px)';
+  } },
+
+{ cap: _('AI는 초안만 씁니다. 교사가 글을 직접 읽고 고친 뒤 학생에게 돌려줍니다.'), dur: 13,
+  make: function () { var NAR = this.N;
+    var d = mk('<div class="bar-h"><strong>가상일의 피드백</strong><span class="r"><span class="tag warn st"></span></span></div><div class="two" style="grid-template-columns:' + (NAR ? '1fr' : '1.5fr 1fr') + '"><div class="card"><h4>피드백</h4><div class="txt"><span class="a1"></span> <span class="strike"></span><span class="pen"></span></div><span class="push">학생에게 돌려주기</span></div><div class="card" style="display:flex;flex-direction:column"><h4>채점 초안</h4><table class="rub"><tr><td>주장이 분명하다</td><td></td></tr><tr><td>근거가 알맞다</td><td></td></tr><tr><td>표현이 정확하다</td><td></td></tr></table><p class="note">참고용입니다. 교사가 글을 읽고 확인한 뒤 씁니다.</p></div></div>' + HAND);
+    this.a = $('.a1', d); this.x = $('.strike', d); this.pn = $('.pen', d); this.st = $('.st', d); this.pu = $('.push', d); this.h = $('.hand', d); this.n = [].slice.call(d.querySelectorAll('.rub td:last-child'));
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    var a = _('둥근 책상을 놓자는 제안이 구체적이라 장면이 그려집니다.'), x = _('근거가 부족합니다.'), y = _(' 둥근 책상이 왜 대화를 늘리는지, 직접 본 일을 하나 더해 보세요.');
+    this.a.textContent = a.slice(0, Math.round(a.length * pr(t, .5, 2.4))); this.x.textContent = x.slice(0, Math.round(x.length * pr(t, 2.4, 3.2)));
+    this.x.style.setProperty('--s', eo(pr(t, 5, 5.5))); this.pn.textContent = y.slice(0, Math.round(y.length * pr(t, 5.7, 8.6)));
+    var f = [4, 3, 4]; this.n.forEach(function (e, i) { var k = pr(t, 1 + i * .6, 1.5 + i * .6); e.innerHTML = k <= 0 ? '' : i === 1 && t > 9.1 ? '<span class="pen">4</span> / 5' : Math.round(f[i] * k) + ' / 5'; });
+    var sent = t > 11; this.st.className = 'tag st ' + (sent ? 'ok' : t > 4.4 ? '' : 'warn'); this.st.textContent = sent ? _('학생에게 돌려줌') : t > 4.4 ? _('교사가 고치는 중') : _('AI 초안');
+    var m = ei(pr(t, 9.6, 10.6)), b = this.pu, bx = b.offsetLeft + b.offsetParent.offsetLeft + 110, by = b.offsetTop + b.offsetParent.offsetTop + 26;
+    this.h.style.opacity = t > 9.4 ? 1 : 0; this.h.style.transform = 'translate(' + mix(bx + 340, bx, m) + 'px,' + mix(by + 70, by, m) + 'px)';
+    b.style.transform = 'scale(' + (1 - .06 * Math.sin(Math.PI * pr(t, 10.8, 11.1))) + ')';
+  } },
+
+{ cap: _('고쳐 쓰기 전의 글과 후의 글이 나란히 놓인다. 지운 말은 붉게, 새로 쓴 말은 초록으로 표시되고 글자 수와 문장 수의 변화가 세어진다.'), dur: 11,
+  make: function () { var NAR = this.N;
+    var d = mk('<div class="bar-h"><strong>가상일의 글, 수정 전과 후</strong></div><div class="nums"></div><div class="two"><div class="card"><h4>처음 쓴 글</h4><div class="dif x"></div></div><div class="card"><h4>고쳐 쓴 글</h4><div class="dif y"></div></div></div>');
+    this.x = $('.x', d); this.y = $('.y', d); this.n = $('.nums', d); this.k = ''; return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    var DF = LANG !== 'ko' ? _('@고친 글') : [['=', _('도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. ')], ['+', _('지금은 긴 책상뿐이라 모둠 숙제를 하려면 복도로 나가야 한다. ')], ['=', _('그래서 나는 창가에 둥근 책상')], ['-', _('을')], ['+', _(' 두 개를')], ['=', _(' 놓자고 제안한다. 그러면 친구들이 더 많이 ')], ['-', _('올꺼라고')], ['+', _('올 거라고')], ['=', _(' 생각한다.')], ['+', _(' 조용히 읽고 싶은 친구를 위해 안쪽 자리는 그대로 둔다.')]];
+    var plus = DF.filter(function (p) { return p[0] === '+'; }).reduce(function (a, p) { return a + p[1].length; }, 0), w = plus * pr(t, 1.2, 7.2), left = w, del = 0, add = 0, A0 = '', B0 = '', x = '', y = '', len = function (s) { return s.replace(/\s/g, '').length; }, sen = function (s) { return (s.match(/[.。]/g) || []).length; };
+    DF.forEach(function (p) {
+      if (p[0] === '=') { x += p[1]; y += p[1]; A0 += p[1]; B0 += p[1]; return; }
+      if (p[0] === '-') { A0 += p[1]; var on = left > 0; x += on ? '<del>' + p[1] + '</del>' : p[1]; if (on) del += len(p[1]); else { y += p[1]; B0 += p[1]; } return; }
+      var s = p[1].slice(0, Math.max(0, Math.floor(left))); left -= p[1].length; if (s) { y += '<ins>' + s + '</ins>'; B0 += s; add += len(s); }
+    });
+    if (this.k !== y) { this.k = y; this.x.innerHTML = x; this.y.innerHTML = y; }
+    var sc = _('점수') + (t > 8 ? '<b>12 → 14</b> / 15' : '<b>12</b> / 15');
+    this.n.innerHTML = '<span>' + sc + '</span><span>' + _('글자 수') + '<b>' + len(A0) + ' → ' + len(B0) + '</b></span><span>' + _('문장') + '<b>' + sen(A0) + ' → ' + sen(B0) + '</b></span><span>' + _('더한 글자') + '<b>' + add + '</b></span><span>' + _('덜어낸 글자') + '<b>' + del + '</b></span>';
+  } },
+
+{ cap: _('대시보드 색은 여섯 가지 가운데 고르고, 화면은 다섯 언어로 바꿀 수 있습니다.'), dur: 10,
+  make: function () { var NAR = this.N;
+    this.T = [['#b85c38', '#a84e2e', '#faf6ec', '#f6f2e8'], ['#3a3a3a', '#1f1f1f', '#f8f7f3', '#f4f2ed'], ['#35568f', '#2f4a7a', '#f5f7fa', '#eff2f6'], ['#3a6f54', '#2f5d46', '#f5f7f1', '#f0f3ec'], ['#8c4160', '#7a3550', '#faf5f6', '#f6f1f2'], ['#147d7d', '#0f6b6b', '#f4f7f7', '#eef2f2']];
+    this.L = [['글결 스튜디오 v2', '새 과제 개설', '성명', '판정', '분량', '쓰는 흐름', '정상', '확인 필요', '복붙 의심'], ['Keulgyeol Studio v2', 'New assignment', 'Name', 'Verdict', 'Length', 'Writing flow', 'Normal', 'Needs review', 'Suspected copy-paste'], ['Keulgyeol Studio v2', '新しい課題を開設', '氏名', '判定', '分量', '書く流れ', '通常', '要確認', 'コピペの疑い'], ['Keulgyeol Studio v2', 'Neue Aufgabe anlegen', 'Name', 'Urteil', 'Umfang', 'Schreibfluss', 'Normal', 'Prüfung nötig', 'Verdacht auf Copy-and-paste'], ['Keulgyeol Studio v2', '新建作业', '姓名', '判定', '篇幅', '写作节奏', '正常', '需要确认', '疑似复制粘贴']];
+    var d = mk('<div class="bar-h pal">' + this.T.map(function (c) { return '<span style="background:' + c[0] + '"></span>'; }).join('') + '<strong class="r lg" style="color:var(--ink)"></strong></div><div class="mini"><div class="hd"><strong></strong><span class="push"></span></div><table class="roll"><thead><tr><th></th><th></th><th></th><th></th><th></th></tr></thead><tbody>' + [0, 1, 2].map(function (i) { return '<tr><td>2-3-' + (i + 1) + '</td><td>' + _('가상' + '일이삼'[i]) + '</td><td><span class="tag ' + ['ok', 'warn', 'bad'][i] + '"></span></td><td class="n">' + [612, 420, 690][i] + '</td><td style="width:34%"><svg class="flow" viewBox="0 0 360 36" height="36" preserveAspectRatio="none"></svg></td></tr>'; }).join('') + '</tbody></table></div>');
+    this.d = d; this.pl = [].slice.call(d.querySelectorAll('.pal span')); this.nm = $('.mini strong', d); this.bt = $('.push', d); this.th = d.querySelectorAll('th'); this.tg = d.querySelectorAll('.tag'); this.lg = $('.lg', d); this.last = '';
+    [].forEach.call(d.querySelectorAll('svg.flow'), function (s, i) { var h = ''; for (var j = 0; j < 24; j++) { var v = Math.max(3, 18 + 14 * Math.sin(j * (1.3 + i * .2) + i * 2)); if (i === 1 && (j === 10 || j === 11)) { h += '<rect class="a" x="' + (j * 15 + 2) + '" y="1" width="10" height="34"/>'; continue; } if (i === 2 && j === 13) v = 36; h += '<rect class="' + (i === 2 && j === 13 ? 'p' : 'b') + '" x="' + (j * 15 + 1) + '" y="' + (36 - v) + '" width="12" height="' + v + '"/>'; } s.innerHTML = h; });
+    return d;
+  },
+  draw: function (t) { var NAR = this.N;
+    var c = t < 4.8 ? Math.min(5, Math.floor(t / .8)) : t > 9.2 ? 0 : 5, l = t < 4.8 || t > 9.2 ? 0 : Math.min(4, Math.floor((t - 4.8) / .9)); l = (l + LANGS.indexOf(LANG)) % 5;
+    var T = this.T[c], L = this.L[l], s = this.d.style, k = c + '/' + l; if (k === this.last) return; this.last = k;
+    s.setProperty('--accent', T[0]); s.setProperty('--brick', T[1]); s.setProperty('--subtle', T[2]); s.background = T[3];
+    this.pl.forEach(function (e, i) { e.style.setProperty('--c', i === c ? T[0] : 'transparent'); });
+    this.nm.textContent = L[0]; this.bt.textContent = L[1];
+    for (var i = 0; i < 4; i++) this.th[i + 1].textContent = L[i + 2];
+    for (i = 0; i < 3; i++) this.tg[i].textContent = L[i + 6];
+    this.lg.textContent = ['한국어', 'English', '日本語', 'Deutsch', '中文'][l];
+  } },
+
+{ cap: _('선생님이 과제를 만들어 링크를 나눠 주고, 학생이 쓴 글이 선생님에게 갔다가 피드백과 함께 학생에게 돌아와 고쳐 쓴 글이 되는 흐름.'), dur: 13.4, H: 460,
+  make: function () { var N = this.N;
+    /* 넓은 화면은 위아래 두 줄, 좁은 화면은 왼쪽 오른쪽 두 칸 */
+    var C = this.C = N ? [[146, 136], [146, 284], [424, 430], [146, 574], [424, 704]] : [[124, 136], [364, 136], [604, 345], [844, 136], [1084, 345]];
+    var L = function (a, b) { return 'M' + a + 'C' + (N ? [a[0], (a[1] + b[1]) / 2, b[0], (a[1] + b[1]) / 2] : [(a[0] + b[0]) / 2, a[1], (a[0] + b[0]) / 2, b[1]]) + ',' + b; }, way = '', todo = '';
+    for (var i = 0; i < 4; i++) { var d = L(C[i], C[i + 1]); todo += '<path class="todo" d="' + d + '"/>'; way += '<path class="way" pathLength="1" d="' + d + '"/>'; }
+    var el = mk('<svg viewBox="0 0 ' + (N ? '560 780' : '1200 460') + '" aria-hidden="true">' + (N ? '<rect class="lane1" width="280" height="780"/><rect class="lane2" x="280" width="280" height="780"/><text class="who" x="22" y="38">선생님</text><text class="who" x="302" y="38">학생</text>' : '<rect class="lane1" width="1200" height="230"/><rect class="lane2" y="230" width="1200" height="230"/><text class="who" x="24" y="42">선생님</text><text class="who" x="24" y="436">학생</text>') + todo + way + '<g class="ex"></g><g class="st5"></g><g class="tk"><path class="pp" d="M-13-17h18l8 8v26h-26z"/><path class="ln" style="stroke-width:2.5" d="M-7-3h13M-7 4h13M-7 11h8"/></g></svg>', 'rl');
+    this.w = [].slice.call(el.querySelectorAll('.way')); this.x = $('.ex', el); this.g = $('.st5', el); this.tk = $('.tk', el); this.li = document.querySelectorAll('#steps li'); this.q = -1;
+    return el;
+  },
+  draw: function (t) {
+    var N = this.N, C = this.C, B = 2.7, HOLD2 = 1.75, at = Math.min(4, Math.floor(t / B)), self = this;
+    var k = function (i) { return pr(t, i * B, i * B + HOLD2); };
+    var bar = function (x, y, w, p, c) { return p > .01 ? '<path class="' + (c || 'ln') + '" d="M' + x + ' ' + y + 'h' + (w * cl(p)).toFixed(1) + '"/>' : ''; };
+    var pop = function (x, y, p, s) { return p > 0 ? '<g transform="translate(' + x + ' ' + y + ') scale(' + (p < 1 ? eo(p) * (1 + .35 * Math.sin(Math.PI * p)) : 1).toFixed(3) + ')">' + s + '</g>' : ''; };
+    var page = function (x, y) { return '<path class="pp" d="M' + x + ' ' + y + 'h70l20 20v102h-90z"/><path class="pp" fill="none" d="M' + (x + 70) + ' ' + y + 'v20h20"/>'; };
+    var lines = function (x, y, p) { var s = ''; for (var i = 0; i < 6; i++) s += bar(x, y + i * 15, [62, 62, 54, 62, 62, 36][i], p * 6 - i); return s; };
+    var D = [
+      function (p) { /* 과제 만들기: 이름과 문항을 적으면 폴더, 문서, 시트가 생긴다 */
+        return '<rect class="pp" x="-74" y="-60" width="148" height="78" rx="7"/>' + bar(-58, -38, 72, p * 3, 'gn') + bar(-58, -18, 116, p * 3 - .8) + bar(-58, -2, 84, p * 3 - 1.4) +
+          pop(-48, 44, p * 5 - 3.1, '<path class="pp" style="fill:var(--soft)" d="M-19-13h13l5 6h20v21h-38z"/>') + pop(0, 44, p * 5 - 3.6, '<path class="pp" d="M-13-17h17l9 9v25h-26z"/><path class="ln" style="stroke-width:2.5" d="M-6-2h12M-6 5h12"/>') + pop(48, 44, p * 5 - 4, '<path class="pp" d="M-17-15h34v30h-34zM-17-5h34M-17 5h34M-5-15v30"/>'); },
+      function (p) { /* 링크 나눠 주기 */
+        var s = '<rect class="pp" x="-58" y="-58" width="116" height="116" rx="7"/>', n = 11, u = 9, seen = p * 1.25 * n * 2;
+        for (var a = 0; a < n; a++) for (var b = 0; b < n; b++) { var f = function (r, c) { return r >= 0 && r < 4 && c >= 0 && c < 4 ? (r % 3 === 0 || c % 3 === 0 ? 1 : 0) : -1; }, v = Math.max(f(a, b), f(a, b - 7), f(a - 7, b)); if (v < 0) v = (a * 7 + b * 5 + a * b * 3) % 4 < 2 ? 1 : 0; if (v && a + b < seen) s += '<rect class="dk" x="' + (-49.5 + b * u) + '" y="' + (-49.5 + a * u) + '" width="9.3" height="9.3"/>'; }
+        return s; },
+      function (p) { /* 학생이 쓰기 */
+        var q = Math.min(5, Math.floor(p * 6)), x = -31 + [62, 62, 54, 62, 62, 36][q] * cl(p * 6 - q), y = -32 + q * 15;
+        return page(-45, -61) + lines(-31, -32, p) + (p > 0 && p < 1 ? '<g transform="translate(' + x + ' ' + y + ')"><path class="ac" d="M0 0l5-14 26-26 9 9-26 26z"/></g>' : ''); },
+      function (p) { /* 피드백: 붉은 펜 */
+        return page(-65, -61) + lines(-51, -32, 1) + (p > .05 ? '<path class="rd" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="' + (1 - cl(p * 2.6)) + '" d="M-53-9q10 6 20 0t20 0t20 0"/>' : '') +
+          pop(46, -6, p * 3 - 1, '<path class="pp" d="M-30-28h62v48h-44l-18 14z"/>' + bar(-19, -12, 38, p * 4 - 2, 'rd') + bar(-19, 3, 26, p * 4 - 2.7, 'rd')); },
+      function (p) { /* 고쳐 쓰기: 전과 후 */
+        return '<g transform="translate(-30 -6)" class="' + (p > .2 ? 'off' : '') + '">' + page(-45, -55) + lines(-31, -26, 1) + '</g><g transform="translate(' + mix(-30, 32, eo(cl(p * 3))) + ' ' + mix(-6, 4, eo(cl(p * 3))) + ')">' + page(-45, -55) + bar(-31, -26, 62, 1) + bar(-31, -11, 62, p * 4 - 1.2, 'gn') + bar(-31, 4, 54, 1) + bar(-31, 19, 62, p * 4 - 1.9, 'gn') + bar(-31, 34, 44, p * 4 - 2.6, 'gn') + '</g>'; }
+    ];
+    this.g.innerHTML = D.map(function (f, i) { var live = t >= i * B; return '<g transform="translate(' + C[i] + ')" class="' + (live ? '' : 'off') + '">' + f(k(i)) + '<circle class="no" cx="-84" cy="-58" r="16"/><text class="nt" x="-84" y="-52">' + (i + 1) + '</text></g>'; }).join('');
+    /* 링크를 받은 학생들, 선생님에게 보이는 쓰는 흐름 */
+    var e2 = N ? [424, 284] : [364, 350], e3 = N ? [146, 430] : [604, 128], s = '', j, g = pr(t, B + 1, B + 2.6), w = k(2);
+    for (j = 0; j < 3; j++) s += '<g transform="translate(' + (e2[0] - 62 + j * 62) + ' ' + e2[1] + ')" class="' + (g * 4 > j + .2 ? '' : 'off') + '"><rect class="pp" x="-23" y="-17" width="46" height="31" rx="4"/><path class="pp" d="M-29 19h58"/>' + pop(0, -2, g * 4 - j, '<path d="M-9 0l6 6 12-12" style="fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round"/>') + '</g>';
+    if (w > 0) { for (j = 0; j < 14; j++) { var v = 46 * (.45 + .4 * Math.abs(Math.sin(j * 1.7))) * eo(cl(w * 14 - j)); s += '<rect class="dk" x="' + (e3[0] - 70 + j * 10) + '" y="' + (e3[1] + 14 - v) + '" width="7" height="' + v + '"/>'; } s += '<text class="tx" opacity="' + cl(w * 4) + '" x="' + e3[0] + '" y="' + (e3[1] + 40) + '">' + _('쓰는 흐름이 보입니다') + '</text>'; }
+    this.x.innerHTML = s;
+    /* 길과 종이 */
+    this.w.forEach(function (q, i) { var p = ei(pr(t, i * B + HOLD2, (i + 1) * B)); q.style.strokeDasharray = '1 2'; q.style.strokeDashoffset = 1 - p; q.style.opacity = p ? 1 : 0; });
+    var m = ei(pr(t, at * B + HOLD2, (at + 1) * B)), show = at < 4 && m > 0 && m < 1;
+    this.tk.style.opacity = show ? 1 : 0;
+    if (show) { var q = this.w[at], o = q.getPointAtLength(q.getTotalLength() * m); this.tk.setAttribute('transform', 'translate(' + o.x + ' ' + o.y + ') scale(1.25)'); }
+    if (this.q !== at) { this.q = at; [].forEach.call(this.li, function (e, i) { e.classList.toggle('on', i === at); }); }
+  } },
+
+{ cap: '선생님이 구독하는 AI를 고르고 그 계정으로 로그인합니다. 글이 AI 학습에 쓰이지 않게 설정했는지도 확인합니다.', dur: 12.5,
+  make: function () { var G = this.G = {};
+    function c(n, b) { return '<div class="ai"><div class="rw"><b>' + n + '</b><span class="s1">로그인 필요</span><span class="bt2">이 AI 쓰기</span></div>' + (b ? '<div class="in"><div class="i1"><p>ChatGPT 계정의 공식 로그인 화면이 열립니다. 글결은 비밀번호를 보거나 저장하지 않습니다.</p><span class="push">ChatGPT 계정으로 로그인</span></div></div><div class="in"><div class="i2">브라우저에 열린 ChatGPT 계정 로그인 화면에서 로그인해 주세요. 끝나면 저절로 바뀝니다.</div></div><div class="in"><div class="i3"><div class="sel">모델<span>내 구독의 기본 모델</span></div><div class="ck"><i><svg viewBox="0 0 28 28"><path d="M5 15l6 6L23 8"/></svg></i><p><b>내 글이 AI 학습에 쓰이지 않게 설정했습니다.</b>ChatGPT의 설정 &gt; 데이터 제어에서 ‘모두를 위한 모델 개선’을 끕니다.</p></div></div></div>' : '') + '</div>'; }
+    var d = mk('<div class="ah">글결 AI 도우미</div><p>이 컴퓨터에서만 열리는 창입니다.</p><div class="ais">' + c('Claude') + c('GPT', 1) + c('안티그래비티') + '</div>' + HAND);
+    G.d = d; G.c = d.querySelectorAll('.ai'); G.g = G.c[1]; G.s = $('.s1', G.g); G.b = $('.bt2', G.g); G.n = G.g.querySelectorAll('.in'); G.p = $('.push', G.g); G.k = $('.ck i', G.g); G.h = $('.hand', d);
+    return d;
+  },
+  draw: function (t) { var G = this.G, on = t > 2.6, ok = t > 7.2, ck = t > 9.8;
+    G.g.className = 'ai' + (on ? ' on' : ''); G.b.style.display = on ? 'none' : '';
+    G.s.className = 's1' + (ok ? ' ok' : ''); G.s.textContent = ok ? _('로그인됨') : _('로그인 필요');
+    [[2.6, 5.5], [5.5, 7.2], [7.2, 99]].forEach(function (w, i) { var k = Math.min(eo(pr(t, w[0], w[0] + .4)), 1 - eo(pr(t, w[1], w[1] + .3))), e = G.n[i]; e.style.height = e.firstChild.offsetHeight * k + 'px'; e.style.opacity = k; });
+    G.k.className = ck ? 'y' : ''; G.k.firstChild.style.strokeDashoffset = 30 * (1 - pr(t, 9.8, 10.1));
+    function at(e, fx) { var x = e.offsetWidth * fx, y = e.offsetHeight * .6; while (e && e !== G.d) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; }
+    /* 단추가 사라진 뒤에도 손이 튀지 않게 마지막 자리를 기억한다 */
+    if (!on) G.a = at(G.b, .5); if (t > 3 && t < 5.5) G.q = at(G.p, .5);
+    var A = G.a || [430, 250], B = t > 3 && G.q || [150, 400], C = t > 7.6 ? at(G.k, .6) : B, S0 = [470, 690], m;
+    m = t < 2.6 ? [S0, A, ei(pr(t, .9, 2.1))] : t < 5.5 ? [A, B, ei(pr(t, 3.5, 4.9))] : [B, C, ei(pr(t, 8.3, 9.4))];
+    var dn = [2.4, 5.2, 9.6].reduce(function (a, x) { return a + Math.sin(Math.PI * pr(t, x, x + .35)); }, 0);
+    G.h.style.transform = 'translate(' + mix(m[0][0], m[1][0], m[2]) + 'px,' + mix(m[0][1], m[1][1], m[2]) + 'px) scale(' + (1 - .16 * dn) + ')'; G.h.style.opacity = pr(t, .5, .9) * (1 - pr(t, 5.9, 6.2) + pr(t, 7.7, 8)) * (1 - pr(t, 10.8, 11.2));
+    G.b.style.transform = 'scale(' + (1 - .06 * Math.sin(Math.PI * pr(t, 2.3, 2.6))) + ')'; G.p.style.transform = 'scale(' + (1 - .05 * Math.sin(Math.PI * pr(t, 5.2, 5.5))) + ')';
+  } }
+];
+
+/* ══ 재생기: 장면마다 따로, 화면에 보일 때만 돈다 ══ */
+var HOLD = 1.6;
+var PL = [].slice.call(document.querySelectorAll('.play')).map(function (box) {
+  var s = SC[+box.dataset.sc], tall = box.hasAttribute('data-tall');
+  box.innerHTML = '<div class="stagebox" role="img"><div class="stage"></div></div><div class="pc"><div><i></i></div><button class="ctl" type="button"></button></div>';
+  var p = { s: s, t: REDUCED ? s.dur * .97 : 0, on: !REDUCED, seen: false, sb: $('.stagebox', box), st: $('.stage', box), bar: $('.pc i', box), b: $('.ctl', box) };
+  p.sb.setAttribute('aria-label', s.cap);
+  p.draw = function () { var t = Math.min(p.t, s.dur); s.draw(t); p.bar.style.transform = 'scaleX(' + t / s.dur + ')'; };
+  p.label = function () { p.b.textContent = p.on ? _('멈추기') : _('재생하기'); };
+  p.lay = function () {
+    var w = p.sb.clientWidth, n = tall || w < 700;
+    if (s.N !== n || !s.el) { s.N = n; s.last = s.h = ''; p.st.innerHTML = ''; p.st.className = 'stage' + (n ? ' nar' : ''); s.el = s.make(); s.el.classList.add('on'); p.st.appendChild(s.el); }
+    var W = n ? 560 : 1200, H = n ? 780 : s.H || 640; p.st.style.width = W + 'px'; p.st.style.height = H + 'px'; p.st.style.transform = 'scale(' + w / W + ')'; p.sb.style.height = H * w / W + 'px'; p.draw();
+  };
+  p.b.onclick = function () { p.on = !p.on; if (p.on && p.t >= s.dur * .96) p.t = 0; p.label(); };
+  new IntersectionObserver(function (e) { var v = e[e.length - 1].isIntersecting; if (v && !p.seen && p.on) p.t = 0; p.seen = v; }, { threshold: .2 }).observe(p.sb);
+  p.lay(); p.label(); return p;
+});
+addEventListener('resize', function () { if (gen === GEN) PL.forEach(function (p) { p.lay(); }); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (gen === GEN) PL.forEach(function (p) { p.draw(); }); });
+var prev = 0;
+requestAnimationFrame(function loop(now) {
+  if (gen !== GEN) return;
+  var dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (!document.hidden) PL.forEach(function (p) { if (p.on && p.seen) { p.t += dt; if (p.t > p.s.dur + HOLD) p.t = 0; p.draw(); } });
+  requestAnimationFrame(loop);
+});
+
+/* ══ 피드백 방식 고르기 ══ */
+(function () {
+  var T = _('도서관은 조용히 책만 읽는 곳이 아니라 함께 이야기하는 곳이면 좋겠다. 그래서 나는 창가에 둥근 책상을 놓자고 제안한다. 그러면 친구들이 더 많이 올꺼라고 생각한다.');
+  var a = _('함께 이야기하는 곳이면 좋겠다'), b = _('창가에 둥근 책상을 놓자고'), c = _('친구들이 더 많이 올꺼라고');
+  var M = [
+    [_('잘한 점과 자랄 점'), [[a, _('잘한 점: 바라는 모습을 첫 문장에서 분명하게 밝혔어요.')], [b, _('자랄 점: 왜 둥근 책상이어야 하는지 까닭을 이어 주면 제안에 힘이 생겨요.')], [c, _('자랄 점: 그렇게 생각하게 된 일을 하나 적어 보세요.')]]],
+    [_('채점 기준별'), [[a, _('주장이 분명하다: 바라는 도서관의 모습이 뚜렷해요.')], [b, _('근거가 알맞다: 제안은 구체적인데 까닭이 아직 없어요.')], [c, _('표현이 정확하다: 띄어쓰기를 한 곳 살펴보세요.')]]],
+    [_('다음에 할 일'), [['', _('둥근 책상이 필요한 까닭을 한 문장 더해 보세요.')], ['', _('조용히 읽고 싶은 친구는 어떻게 하면 좋을지 적어 보세요.')], ['', _('다 고친 뒤 소리 내어 한 번 읽어 보세요.')]]],
+    [_('문장별 댓글'), [[b, _('장면이 바로 그려져요. 몇 개가 필요한지도 알려 주면 더 또렷해져요.')], [a, _('‘책만 읽는 곳’과 짝을 이루어 뜻이 잘 드러나요.')], [c, _('누가 왜 더 오게 될지 궁금해지는 문장이에요.')]]],
+    [_('생각을 여는 질문'), [[b, _('둥근 책상에 앉으면 네모난 책상과 무엇이 달라질까요?')], [a, _('혼자 조용히 읽고 싶은 친구에게는 어떻게 말해 줄 수 있을까요?')], [c, _('친구들이 더 왔다는 것은 무엇을 보면 알 수 있을까요?')]]],
+    [_('논리와 근거'), [[c, _('둥근 책상과 친구들이 더 오는 일 사이에 빠진 설명이 있어요.')], [a, _('시끄러워질 것을 걱정하는 사람의 생각도 다루어 보세요.')], [b, _('지금 책상이 어떤 점에서 불편한지 먼저 보여 주세요.')]]],
+    [_('글의 짜임'), [[b, _('바람에서 제안으로 바로 넘어가요. 사이에 지금의 모습을 넣어 보세요.')], [c, _('마지막 문장은 제안의 효과라서 끝에 잘 놓였어요.')]]],
+    [_('문장과 맞춤법'), [[_('올꺼라고'), _('‘올 거라고’가 바른 꼴이에요.')], [c, _('‘더 많이’가 무엇보다 많은지 견주는 말을 넣어 보세요.')]]],
+    [_('독자의 반응'), [[b, _('창가 자리가 눈앞에 떠올라서 저도 앉아 보고 싶었어요.')], [c, _('정말 더 올지 궁금해서 다음 문장을 기다리게 돼요.')]]],
+    [_('서술형 채점'), [[a, _('주장이 분명하다: 5점 가운데 4점. 바라는 모습이 뚜렷해요.')], [b, _('근거가 알맞다: 5점 가운데 3점. 제안의 까닭이 나오지 않았어요.')], [_('올꺼라고'), _('표현이 정확하다: 5점 가운데 4점. 맞춤법이 한 곳 틀렸어요.')]]]
+  ], S = [[_('순하게'), _('칭찬을 충분히 하고, 고칠 점은 하나만 권합니다.')], [_('보통'), _('잘한 점과 고칠 점을 고르게 다룹니다.')], [_('꼼꼼하게'), _('중요한 문제를 빠짐없이 자세히 다룹니다.')]], m = 0, s = 1;
+  function esc(x) { return x.replace(/[&<]/g, function (k) { return k === '&' ? '&amp;' : '&lt;'; }); }
+  function draw() {
+    var L = M[m][1].slice(0, s + 1), hit = [];
+    L.forEach(function (x) { var i = x[0] ? T.indexOf(x[0]) : -1; if (i > -1) for (var j = 0; j < x[0].length; j++) hit[i + j] = 1; });
+    var o = ''; for (var i = 0; i < T.length; i++) { if (hit[i] && !hit[i - 1]) o += '<mark>'; if (!hit[i] && hit[i - 1]) o += '</mark>'; o += T[i]; } if (hit[T.length - 1]) o += '</mark>';
+    $('#src').innerHTML = o; $('#r-h').textContent = _('AI가 쓴 초안: ') + M[m][0]; $('#s-hint').textContent = S[s][1];
+    $('#res').innerHTML = L.map(function (x) { return '<li>' + (x[0] ? '<q>' + esc(x[0]) + '</q>' : '') + esc(x[1]) + '</li>'; }).join('');
+    [].forEach.call($('.ways').children, function (e, i) { e.setAttribute('aria-pressed', i === m); }); [].forEach.call($('.seg').children, function (e, i) { e.setAttribute('aria-pressed', i === s); });
+  }
+  function add(box, name, f) { var e = document.createElement('button'); e.type = 'button'; e.textContent = name; e.onclick = function () { f(); draw(); }; box.appendChild(e); }
+  M.forEach(function (x, i) { add($('.ways'), x[0], function () { m = i; }); }); S.forEach(function (x, i) { add($('.seg'), x[0], function () { s = i; }); }); draw();
+})();
+
+/* ══ 페이지 색 ══ 처음 색을 바꾸려면 FIRST 를 clay, ink, indigo, pine, plum, teal 가운데 하나로 */
+(function () {
+  var FIRST = 'pine', H = [['pine', '#2f6f52', _('칠판 초록')], ['clay', '#b85c38', _('갈색')], ['ink', '#3a3a3a', _('먹색')], ['indigo', '#35568f', _('쪽빛')], ['plum', '#8c4160', _('자두색')], ['teal', '#147d7d', _('청록')]], now = FIRST;
+  try { now = localStorage.getItem('ggIntroHue') || FIRST; } catch (e) {}
+  function set(k, keep) { document.documentElement.dataset.hue = k; document.querySelectorAll('.hue button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.k === k); }); $('meta[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim(); if (keep) try { localStorage.setItem('ggIntroHue', k); } catch (e) {} }
+  document.querySelectorAll('.hue').forEach(function (box) { box.innerHTML = ''; H.forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.dataset.k = x[0]; b.style.setProperty('--h', x[1]); b.setAttribute('aria-label', x[2]); b.title = x[2]; b.onclick = function () { set(x[0], 1); }; box.appendChild(b); }); });
+  set(now);
+  window.ggPage = { hue: set, n: PL.length, go: function (i, t) { var p = PL[i]; p.on = false; p.t = t; p.label(); p.draw(); }, dur: PL.map(function (p) { return p.s.dur; }) };
+})();
+}
+
+/* ══ 언어 고르기 ══ */
+(function () {
+  var s = $('#lang'), k = '';
+  try { k = new URLSearchParams(location.search).get('lang') || localStorage.getItem('ggIntroLang') || ''; } catch (e) {}
+  if (LANGS.indexOf(k) < 0) k = (navigator.language || 'ko').slice(0, 2).toLowerCase();
+  if (LANGS.indexOf(k) < 0) k = 'en';
+  LANG = s.value = k; boot();
+  s.onchange = function () {
+    /* 보고 있던 자리를 지킨다 */
+    var at = [].filter.call(document.querySelectorAll('section[id]'), function (e) { return e.getBoundingClientRect().top < 120; }).pop(), id = at && at.id, top = at && at.getBoundingClientRect().top;
+    LANG = s.value; boot();
+    try { localStorage.setItem('ggIntroLang', LANG); } catch (e) {}
+    if (id) scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY - Math.max(top, 64 - document.getElementById(id).offsetHeight * .6), behavior: 'instant' });
+  };
+})();
+})();
+</script>
+</body>
+</html>

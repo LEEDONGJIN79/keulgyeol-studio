@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글결 스튜디오 v2 처음 설정</title><link rel="stylesheet" href="/page.css"></head>
+<body class="two"><aside class="hero light">
+<p class="brand"><span data-t="tag">교사용</span>글결 스튜디오 v2</p>
+<h2 class="pitch" data-t="pitch">결과만이 아니라<br><em>쓰는 과정까지 읽는</em><br>교실 글쓰기 스튜디오</h2>
+<p class="lead" data-t="lead">붙여넣기 감지부터 AI 피드백 초안까지, 서술형·논술형 수업을 한 곳에서.</p>
+<figure class="shot"><div class="win">
+<p class="bar"><i></i><i></i><i></i><span data-t="shotBar">2학년 3반 · 논설문 · 집필 과정 다시 보기</span></p>
+<p class="text"><span data-t="shotText">기술이 발전할수록 우리는 <mark>편리함과 책임 사이의 균형을 다시 물어야 한다.</mark> 나는 이 질문이 교실에서부터 시작되어야 한다고</span><span class="caret"></span></p>
+<p class="tags"><span class="hot" data-t="tagPaste">외부 붙여넣기 1회</span><span data-t="tagAway">창 이탈 0회</span><span data-t="tagTime">집필 38분</span></p>
+<div class="play"><span class="btn"></span><span class="track"><span class="fill"></span><span class="tick"></span></span><span class="time">12:40 / 38:00</span></div>
+</div><figcaption data-t="shotCap">예시 화면</figcaption></figure>
+<ol class="feats">
+<li><b data-t="f1">붙여넣기·창 이탈 감지, 쓰는 과정은 영상처럼</b><span data-t="f1d">전체화면에서 쓰고, 붙여넣은 문장과 창을 벗어난 순간이 기록됩니다. 쓴 과정을 처음부터 재생해 볼 수 있습니다.</span></li>
+<li><b data-t="f2">드라이브가 알아서 정리됩니다</b><span data-t="f2d">학생 글은 자동으로 선생님의 구글 드라이브에 저장됩니다. 과제별 폴더, 학생별 문서, 점검 시트, 학생용 링크와 QR이 한 번에 생깁니다.</span></li>
+<li><b data-t="f3">AI가 피드백과 채점 초안을 씁니다</b><span data-t="f3d">선생님의 AI 구독으로, 선생님이 정한 기준에 따라 씁니다. 고쳐서 돌려주면 됩니다.</span></li>
+<li><b data-t="f4">학생 정보는 밖으로 나가지 않습니다</b><span data-t="f4d">글은 선생님 드라이브에만 저장되고, AI에는 이름과 학번을 가린 글만 보냅니다.</span></li>
+</ol>
+<p class="heromust" data-t="must"><b>중요: AI 피드백과 채점은 참고용입니다.</b> 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.</p>
+<p class="by" data-t="by">세명고 이동진 제작</p>
+</aside><main class="setup">
+<p class="langbar"><label for="lang" data-t="langLabel">언어</label><select id="lang"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="de">Deutsch</option><option value="zh">中文</option></select></p>
+<header><h1 data-t="h1">처음 설정, 세 단계</h1><p data-t="h1d">한 번만 하면 됩니다. 다음부터는 아이콘을 누르면 대시보드가 바로 열립니다.</p></header>
+<div id="steps">
+<section class="card"><h2 data-t="s1">1. 내 구글 드라이브에 사본 만들기</h2>
+<p data-t="s1d">버튼을 누르면 구글 창이 열립니다. 수업에 쓸 구글 계정인지 확인하고 <b>[사본 만들기]</b>를 누르세요. 학생 글은 이 계정의 드라이브에만 저장됩니다.</p>
+<button id="copy" class="pri" data-t="s1b">사본 만들기 창 열기</button></section>
+<section class="card"><h2 data-t="s2">2. 사본에서 배포하기</h2>
+<ol>
+<li data-t="s2a">방금 만든 사본의 위쪽 메뉴에서 <b>[확장 프로그램] &gt; [Apps Script]</b>를 누릅니다.</li>
+<li data-t="s2b">새로 열린 창의 오른쪽 위에서 <b>[배포] &gt; [새 배포]</b>를 누릅니다.</li>
+<li data-t="s2c">톱니바퀴를 눌러 <b>[웹 앱]</b>을 고릅니다.</li>
+<li data-t="s2d">다음 사용자로 실행은 <b>[나]</b>, 액세스 권한은 <b>[모든 사용자]</b>로 두고 <b>[배포]</b>를 누릅니다.</li>
+<li data-t="s2e">권한을 물으면 내 계정을 고릅니다. <b>“Google에서 확인하지 않은 앱”</b>(Google hasn’t verified this app) 화면이 나오면, 빨간 상자 안의 밑줄 친 <b>[글결 스튜디오 v2(으)로 이동(안전하지 않음)]</b>을 누릅니다. 영어 화면에서는 <b>Go to 글결 스튜디오 v2 (unsafe)</b>입니다.</li>
+<li data-t="s2f">이어지는 화면에서 <b>[허용]</b>(또는 [계속])을 누릅니다.</li>
+</ol>
+<p class="dim" data-t="s2n">이 화면은 내 드라이브에 만든 사본이 구글 심사를 받지 않아서 나옵니다. 화면에 보이는 개발자 주소는 사본을 만든 선생님 본인의 계정입니다. 파란 [안전한 곳으로 돌아가기](Back to safety)를 누르면 취소되니 누르지 마세요. 밑줄 친 링크가 보이지 않고 [고급]이 보이면 [고급]을 먼저 누릅니다. [모든 사용자]가 보이지 않으면 학교가 막아 둔 것이니 개인 구글 계정으로 해 보세요.</p></section>
+<section class="card"><h2 data-t="s3">3. 주소 붙여넣기</h2>
+<p data-t="s3d">배포가 끝난 창에서 <b>웹 앱 URL</b> 아래의 <b>[복사]</b>를 누르고, 그 주소를 여기에 붙여넣으세요.</p>
+<div class="row"><input type="text" id="url" aria-label="웹 앱 URL" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off" spellcheck="false"><button id="save" class="pri" data-t="s3b">확인하고 저장</button></div>
+<p id="msg" role="alert"></p></section>
+<p id="back" hidden><button id="keep" class="link" data-t="keep">그만두고 지금 대시보드 계속 쓰기</button></p>
+</div>
+<div id="done" hidden>
+<section class="card"><h2 data-t="d1">설정을 마쳤습니다</h2>
+<p id="first" data-t="d1d">대시보드를 처음 열면 웹 앱 URL과 새 비밀번호를 묻습니다. 주소를 복사해 붙여넣고, 비밀번호는 6자 이상으로 정하세요.</p>
+<div class="row"><button id="open" class="pri" data-t="d1b">대시보드 열기</button><button id="again" data-t="d1c">주소 복사</button><span id="copied" class="dim" role="status"></span></div></section>
+<section class="card"><h2 data-t="d2">다음부터 여는 방법</h2>
+<p id="next" data-t="d2mac">화면 아래 Dock에서 글결 스튜디오 아이콘을 오른쪽 클릭하고 <b>[옵션] &gt; [Dock에 유지]</b>를 누르세요. 그 아이콘을 누르면 언제든 대시보드가 열립니다.</p></section>
+<section class="card"><h2 data-t="d3">AI 피드백과 채점</h2>
+<p data-t="d3d">AI 구독이 있다면 여기서 로그인합니다. 나중에 대시보드의 [AI 로그인]에서 해도 됩니다.</p>
+<p class="must" data-t="d3m"><b>중요: AI 피드백과 채점은 참고용입니다.</b> 반드시 교사가 학생의 글을 직접 읽고 확인하고 고친 뒤 사용하세요.</p>
+<button id="ai" data-t="d3b">AI 로그인</button></section>
+<section class="card"><h2 data-t="d4">처음부터 다시 시작하기</h2>
+<p data-t="d4d">새 사본을 만들어 구글 설정을 처음부터 다시 합니다. 다른 구글 계정으로 옮길 때도 씁니다.</p>
+<p class="dim" data-t="d4n">지금 쓰는 대시보드의 과제와 학생 글은 구글 드라이브에 그대로 남습니다. 새 주소를 저장하기 전까지는 지금 연결도 그대로입니다.</p>
+<button id="redo" data-t="d4b">처음부터 다시 시작</button></section>
+</div>
+</main><script src="/i18n.js"></script><script src="/setup.js"></script></body></html>
