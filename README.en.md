@@ -27,19 +27,19 @@ A Korean language teacher built this to solve these four problems.
 
 Each student has a small graph, and one bar is one minute of writing. Text pasted from outside leaves a red bar, and leaving the window leaves a dashed box. Texts to check first are marked “Needs review” or “Suspected copy-paste”.
 
-<!--사진 dashboard-->
+![Dashboard table with eight students, their status, writing graphs, paste and window-exit counts, and scores](docs/img/screens/01-class-overview.png)
 
 ### 2. Play the writing process back
 
 Deleted sentences, rewritten passages and pauses replay at 2×, 8× or 30×. The graph is not a verdict. It is a reason to ask: “What were you thinking about here?”
 
-<!--사진 replay-->
+![Replay of the writing process, paused, with the pasted sentence marked in red](docs/img/screens/02-replay.png)
 
 ### 3. Students just open a link
 
 They install nothing and need no Google account. They follow a link or QR code, enter their number and name, and write. With the full-screen lock on, the text locks the moment they leave the window.
 
-<!--사진 student-->
+![Student writing page with the question, the text, character count and writing time](docs/img/screens/03-student.png)
 
 ### 4. Feedback follows the method you choose
 
@@ -55,13 +55,15 @@ Combine any of the ten methods below, at one of three depths. Upload your own ru
 
 The AI does not rewrite the text for the student. It is told to explain what to improve and why, and not to judge who wrote the text or guess at the student's character. Every instruction sent to the AI is public in [prompting.py](도우미/app/prompting.py) (in Korean).
 
-<!--사진 options-->
+| Methods and depth | Scoring elements and points |
+|:---:|:---:|
+| ![Choosing among ten feedback methods and three depths](docs/img/screens/04-feedback-options.png) | ![Setting points and level descriptions for each scoring element](docs/img/screens/05-rubric.png) |
 
 ### 5. Edit the draft, then return it
 
 What the AI writes is a draft. You change, delete and add anything, scores included. Students see nothing until you return it.
 
-<!--사진 review-->
+![Teacher editing the scores and comments in an AI draft](docs/img/screens/06-edit-draft.png)
 
 > **AI feedback and scores are for reference only. Teachers must read each student's writing themselves and check the result before using it.**
 
@@ -69,19 +71,19 @@ What the AI writes is a draft. You change, delete and add anything, scores inclu
 
 Removed words are red and new words are green. Students can see how their own writing improved in the same way.
 
-<!--사진 compare-->
+![First draft and revision side by side, with removed and new words in colour](docs/img/screens/07-compare.png)
 
 ## Student names do not go to the AI
 
 Writing is stored only in the teacher's own Google Drive. There is no server run by the author, so the author cannot see it either. Names and numbers on the class list are replaced with marks before sending, and if even one remains, nothing is sent. You see the exact text first.
 
-<!--사진 mask-->
+![Checking the text before sending, with the name and school replaced by placeholders](docs/img/screens/08-name-masking.png)
 
 ## Use the AI you already subscribe to
 
 Sign in with your own Claude, ChatGPT or Gemini (Google Antigravity) account. Keulgyeol charges nothing. Without an AI subscription, assignments, writing records, replay and feedback you write yourself all still work.
 
-<!--사진 ai-->
+![Choosing between Claude, GPT and Antigravity](docs/img/screens/09-choose-ai.png)
 
 ## Download
 
@@ -203,4 +205,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 ---
 
 Made by Lee Dongjin, Semyeong High School. Contact [gappaywam@hanmail.net](mailto:gappaywam@hanmail.net)<br>
-The students and texts shown are made up.
+The students, texts and scores shown are made-up examples.
