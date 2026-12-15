@@ -14,9 +14,15 @@ NOWIN = 0x08000000 if sys.platform == "win32" else 0
 
 
 def ps(script, *args):
-    """파워셸에 한 줄 명령을 준다. 값은 명령 글에 섞지 않고 따로 넘긴다."""
+    """파워셸에 한 줄 명령을 준다. 값은 명령 글에 섞지 않고 환경 변수($env:GG0, $env:GG1 ...)로 따로 넘긴다.
+
+    -Command 뒤에 값을 덧붙이면 파워셸이 모두 한 줄 명령으로 이어 붙여 버려서 $args 로는 받을 수 없다.
+    """
+    env = dict(os.environ)
+    for i, a in enumerate(args):
+        env["GG%d" % i] = a
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script] + list(args), capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=60)
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=60, env=env)
     except (OSError, subprocess.TimeoutExpired):
         return ""
     return r.stdout.strip() if r.returncode == 0 else ""
@@ -52,8 +58,8 @@ def install():
             except OSError:
                 pass
     made = 0
-    make = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($args[0]);$s.TargetPath=$args[1];$s.Arguments=$args[2];"
-            "$s.WorkingDirectory=$args[3];$s.IconLocation=$args[4];$s.Description=$args[5];$s.Save();'ok'")
+    make = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:GG0);$s.TargetPath=$env:GG1;$s.Arguments=$env:GG2;"
+            "$s.WorkingDirectory=$env:GG3;$s.IconLocation=$env:GG4;$s.Description=$env:GG5;$s.Save();'ok'")
     for d in folders():
         if ps(make, os.path.join(d, NAME + ".lnk"), os.path.join(DEST, "python", "pythonw.exe"), '"%s"' % os.path.join(DEST, "launcher.pyw"), DEST, os.path.join(DEST, "icon.ico"), NAME) == "ok":
             made += 1
