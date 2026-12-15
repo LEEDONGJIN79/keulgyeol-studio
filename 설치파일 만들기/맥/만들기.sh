@@ -2,7 +2,7 @@
 # 맥용 설치 파일(.pkg)을 만든다. 쓰는 법: 만들기.sh <작업 폴더>
 # 이 컴퓨터의 파이썬 3.12(python.org 판, 인텔·애플 칩 겸용)를 앱 안에 함께 넣으므로 받는 분은 따로 설치할 것이 없다.
 set -e
-H="${0:A:h}"; N="${H:h:h}"; W="${1:?작업 폴더를 적어 주세요}"; PY=/Library/Frameworks/Python.framework/Versions/3.12; NAME="글결 스튜디오 v2"; VER=2.1.0
+H="${0:A:h}"; N="${H:h:h}"; W="${1:?작업 폴더를 적어 주세요}"; PY=/Library/Frameworks/Python.framework/Versions/3.12; NAME="글결 스튜디오 v2"; VER=2.1.1
 # 설치 파일을 묶는 도구는 한글 이름을 자모를 풀어 쓴 꼴(NFD)로만 찾는다
 ND=$(python3 -c "import unicodedata,sys;print(unicodedata.normalize('NFD',sys.argv[1]))" "$NAME")
 rm -rf "$W"; mkdir -p "$W/root" "$W/res" "$W/scripts" "$N/설치파일"

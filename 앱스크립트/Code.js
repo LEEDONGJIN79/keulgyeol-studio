@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -496,7 +496,8 @@ function doGet(e) {
     (!mode && !requestedAid);
 
   if (isTeacherRoute) {
-    const resolvedBase = resolveWebAppBaseUrl_('');
+    // 설치 프로그램이 처음 설정 때 넘겨준 주소. 이 시트의 주소가 맞는지 검사한 뒤에만 저장된다.
+    const resolvedBase = resolveWebAppBaseUrl_(String(params.base || '').slice(0, 300));
     if (resolvedBase) {
       checkDriveFiles_(resolvedBase);
     }

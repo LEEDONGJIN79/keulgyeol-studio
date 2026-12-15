@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.1.0"
+VERSION = "2.1.1"
 # 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
 VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
 DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
@@ -360,7 +360,8 @@ def setup(b):
     if m.group(1) == "dev":
         raise Bad("이 주소는 시험용(/dev)입니다. [배포] 완료 창에 나온 /exec 로 끝나는 주소를 붙여넣어 주세요.")
     u = m.group(0) + "?mode=teacher"
-    body, last = fetch(u)
+    # 주소를 함께 넘겨, 구글 쪽 사본이 자기 주소를 알게 한다(비밀번호 화면에서 또 묻지 않도록). 사본은 이 주소가 자기 것인지 검사한 뒤에만 저장한다.
+    body, last = fetch(u + "&base=" + urllib.parse.quote(m.group(0), safe=""))
     if last.startswith("https://accounts.google.com/"):
         raise Bad("이 주소는 로그인한 사람만 열 수 있습니다. Apps Script의 [배포] > [배포 관리]에서 액세스 권한을 [모든 사용자]로 바꿔 주세요.")
     if "글결" not in body:

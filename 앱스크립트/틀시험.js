@@ -27,6 +27,7 @@ ggDoGet_ = function (e) {
       return tpl.evaluate();
     }
     else if (p.t === 'peer') o = ggTestPeer_();
+    else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
   } catch (err) { o = { error: String(err && err.stack || err).slice(0, 500) }; }
   o.ms = Date.now() - t0; o.boot = GG.ms; o.from = GG.from; o.version = GG.version;
