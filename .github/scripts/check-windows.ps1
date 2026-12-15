@@ -4,7 +4,10 @@ $ErrorActionPreference = 'Stop'
 $d = "$env:LOCALAPPDATA\KeulgyeolStudio"
 foreach ($f in 'launcher.pyw','icon.ico','python\pythonw.exe','helper\helper.py') { if (-not (Test-Path "$d\$f")) { throw "없음: $f" } }
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '글결 스튜디오 v2.lnk'
-if (-not (Test-Path $lnk)) { throw "바탕 화면 아이콘이 없습니다" }
+Write-Host "바탕 화면: $([Environment]::GetFolderPath('Desktop'))"
+Get-ChildItem ([Environment]::GetFolderPath('Desktop')) -Force | ForEach-Object { Write-Host "  바탕 화면에 있는 것: $($_.Name)" }
+Get-ChildItem ([Environment]::GetFolderPath('Programs')) -Filter *.lnk | ForEach-Object { Write-Host "  시작 메뉴에 있는 것: $($_.Name)" }
+if (-not (Test-Path -LiteralPath $lnk)) { throw "바탕 화면 아이콘이 없습니다" }
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
 $item = (New-Object -ComObject Shell.Application).Namespace((Split-Path $lnk)).ParseName((Split-Path $lnk -Leaf))
 $link = if ($item -and $item.IsLink) { $item.GetLink } else { $null }
