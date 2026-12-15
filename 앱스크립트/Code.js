@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.0.2';
+const APP_VERSION = '2.1.0';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -86,7 +86,7 @@ const ANSWERS_MAX = 44000;
 
 /** 시트 메뉴와 안내 탭의 다른 언어 문구. 시트는 앱에서 고른 언어를 알 수 없으므로 구글 계정의 언어를 따른다. */
 const SHEET_I18N = {
-  en: { tab: 'Guide (English)', menu: ['Keulgyeol Studio', '📊 Dashboard · assignments', '🔗 Show current assignment link', '✏️ Allow writing (current assignment)', '🔒 Lock writing (current assignment)', '🎁 Make a copy to share with other teachers', '🔑 Set or reset the teacher password', '🏠 Show my dashboard address'], lines: [
+  en: { tab: 'Guide (English)', menu: ['Keulgyeol Studio', '📊 Dashboard · assignments', '🔗 Show current assignment link', '✏️ Allow writing (current assignment)', '🔒 Lock writing (current assignment)', '🎁 Make a copy to share with other teachers', '🔑 Set or reset the teacher password', '🏠 Show my dashboard address', '⬆️ Check for updates'], lines: [
     'Keulgyeol Studio v2 — 1-minute first setup for teachers (made by Lee Dongjin, Semyeong High School)',
     'Once this file is copied to your own Drive, do the three steps below just once. After that you can create assignments without limit.',
     '',
@@ -104,7 +104,7 @@ const SHEET_I18N = {
     'In the teacher dashboard, [New assignment] creates the folder, student documents, review sheet, student link and QR code in your Drive.',
     '',
     '[Important] AI feedback and scoring are for reference only. The teacher must read and check each student\'s writing before using them.'] },
-  ja: { tab: 'ガイド (日本語)', menu: ['Keulgyeol Studio', '📊 ダッシュボード · 課題の管理', '🔗 現在の課題リンクを見る', '✏️ 現在の課題の作成を許可', '🔒 現在の課題の作成をロック', '🎁 他の先生に配る共有用コピーを作る', '🔑 教師用パスワードの設定・リセット', '🏠 自分のダッシュボードのアドレスを見る'], lines: [
+  ja: { tab: 'ガイド (日本語)', menu: ['Keulgyeol Studio', '📊 ダッシュボード · 課題の管理', '🔗 現在の課題リンクを見る', '✏️ 現在の課題の作成を許可', '🔒 現在の課題の作成をロック', '🎁 他の先生に配る共有用コピーを作る', '🔑 教師用パスワードの設定・リセット', '🏠 自分のダッシュボードのアドレスを見る', '⬆️ アップデートを確認'], lines: [
     'Keulgyeol Studio v2 — 先生用 はじめの1分設定ガイド (セミョン高校 イ・ドンジン制作)',
     'このファイルのコピーを自分のドライブに作ったら、下の3ステップを一度だけ行ってください。その後は課題をいくつでも作れます。',
     '',
@@ -122,7 +122,7 @@ const SHEET_I18N = {
     '教師用ダッシュボードで [新しい課題] を押すだけで、課題フォルダ・生徒の文書・点検シート・生徒用リンクと QR がドライブに自動で作られます。',
     '',
     '[重要] AI のフィードバックと採点は参考用です。必ず教師が生徒の文章を直接読んで確認してから使ってください。'] },
-  de: { tab: 'Anleitung (Deutsch)', menu: ['Keulgyeol Studio', '📊 Dashboard · Aufgaben verwalten', '🔗 Link der aktuellen Aufgabe anzeigen', '✏️ Schreiben freigeben (aktuelle Aufgabe)', '🔒 Schreiben sperren (aktuelle Aufgabe)', '🎁 Kopie zum Weitergeben an Kolleg:innen erstellen', '🔑 Passwort für Lehrkräfte setzen oder zurücksetzen', '🏠 Meine Dashboard-Adresse anzeigen'], lines: [
+  de: { tab: 'Anleitung (Deutsch)', menu: ['Keulgyeol Studio', '📊 Dashboard · Aufgaben verwalten', '🔗 Link der aktuellen Aufgabe anzeigen', '✏️ Schreiben freigeben (aktuelle Aufgabe)', '🔒 Schreiben sperren (aktuelle Aufgabe)', '🎁 Kopie zum Weitergeben an Kolleg:innen erstellen', '🔑 Passwort für Lehrkräfte setzen oder zurücksetzen', '🏠 Meine Dashboard-Adresse anzeigen', '⬆️ Nach Updates suchen'], lines: [
     'Keulgyeol Studio v2 — Ersteinrichtung in 1 Minute für Lehrkräfte (erstellt von Lee Dongjin, Semyeong High School)',
     'Wenn Sie diese Datei in Ihr eigenes Drive kopiert haben, führen Sie die drei Schritte unten nur einmal aus. Danach können Sie beliebig viele Aufgaben anlegen.',
     '',
@@ -140,7 +140,7 @@ const SHEET_I18N = {
     'Im Dashboard erzeugt [Neue Aufgabe] automatisch Ordner, Schülerdokumente, Kontrolltabelle sowie Link und QR-Code in Ihrem Drive.',
     '',
     '[Wichtig] KI-Feedback und Bewertung dienen nur als Orientierung. Die Lehrkraft muss jeden Text selbst lesen und prüfen, bevor sie verwendet werden.'] },
-  zh: { tab: '指南 (中文)', menu: ['Keulgyeol Studio', '📊 控制台 · 作业管理', '🔗 查看当前作业链接', '✏️ 允许写作(当前作业)', '🔒 锁定写作(当前作业)', '🎁 制作分享给其他教师的副本', '🔑 设置或重置教师密码', '🏠 查看我的控制台地址'], lines: [
+  zh: { tab: '指南 (中文)', menu: ['Keulgyeol Studio', '📊 控制台 · 作业管理', '🔗 查看当前作业链接', '✏️ 允许写作(当前作业)', '🔒 锁定写作(当前作业)', '🎁 制作分享给其他教师的副本', '🔑 设置或重置教师密码', '🏠 查看我的控制台地址', '⬆️ 检查更新'], lines: [
     'Keulgyeol Studio v2 — 教师初次设置指南(1分钟) (世明高中 李东镇 制作)',
     '把本文件的副本保存到自己的云端硬盘后，只需完成下面三步一次，之后即可无限创建作业。',
     '',
@@ -159,6 +159,18 @@ const SHEET_I18N = {
     '',
     '[重要] AI 反馈和评分仅供参考。教师必须亲自阅读并确认学生的文章后再使用。'] }
 };
+// 틀(Shell.js)이 시트 메뉴에서 띄우는 안내 창의 번역. 틀은 사본에 고정되므로 번역은 여기(묶음)에 둔다.
+const SHELL_I18N = {
+  en: {"새 버전을 확인하지 못했습니다": "Could not check for a new version", "가장 새 버전입니다": "You have the newest version", "지금 버전 {0}": "Current version {0}", "새 버전이 있습니다": "A new version is available", "지금 버전 {0} → 새 버전 {1}": "Current version {0} → new version {1}", "지금 업데이트할까요? 과제와 학생 글은 그대로 남습니다.": "Update now? Assignments and student writing stay as they are.", "수업 중이 아닐 때 하는 것이 좋습니다.": "It is best to update when no class is in session.", "업데이트했습니다": "Updated", "버전 {0}": "Version {0}", "열려 있는 대시보드는 새로 고쳐 주세요.": "Please refresh any open dashboard.", "업데이트하지 못했습니다": "Could not update", "프로그램은 전과 같이 쓸 수 있습니다.": "You can keep using the program as before.", "처음 프로그램으로 되돌릴까요?": "Go back to the original program?", "받아 둔 업데이트를 지우고, 이 사본을 만들 때 들어 있던 프로그램으로 돌아갑니다.": "This removes the downloaded update and returns to the program that came with this copy.", "과제와 학생 글은 그대로 남습니다.": "Assignments and student writing stay as they are.", "되돌렸습니다": "Restored", "새 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.": "Could not download the new program. Check the internet connection and try again in a moment.", "받은 프로그램이 온전하지 않습니다.": "The downloaded program is incomplete.", "받은 프로그램이 너무 커서 넣지 못했습니다.": "The downloaded program is too large to install.", "이 버전은 새 사본에서만 쓸 수 있습니다. 설치 프로그램의 [처음 설정]으로 새 사본을 만들어 주세요.": "This version only works in a new copy. Make a new copy with [First setup] in the installed program.", "다른 업데이트가 진행 중입니다. 잠시 뒤 다시 눌러 주세요.": "Another update is in progress. Please try again in a moment.", "되돌릴 이전 버전이 없습니다.": "There is no previous version to go back to."},
+  ja: {"새 버전을 확인하지 못했습니다": "新しいバージョンを確認できませんでした", "가장 새 버전입니다": "最新のバージョンです", "지금 버전 {0}": "現在のバージョン {0}", "새 버전이 있습니다": "新しいバージョンがあります", "지금 버전 {0} → 새 버전 {1}": "現在のバージョン {0} → 新しいバージョン {1}", "지금 업데이트할까요? 과제와 학생 글은 그대로 남습니다.": "今アップデートしますか？課題と生徒の文章はそのまま残ります。", "수업 중이 아닐 때 하는 것이 좋습니다.": "授業中でないときに行うことをおすすめします。", "업데이트했습니다": "アップデートしました", "버전 {0}": "バージョン {0}", "열려 있는 대시보드는 새로 고쳐 주세요.": "開いているダッシュボードは再読み込みしてください。", "업데이트하지 못했습니다": "アップデートできませんでした", "프로그램은 전과 같이 쓸 수 있습니다.": "プログラムはこれまでどおり使えます。", "처음 프로그램으로 되돌릴까요?": "最初のプログラムに戻しますか？", "받아 둔 업데이트를 지우고, 이 사본을 만들 때 들어 있던 프로그램으로 돌아갑니다.": "受け取ったアップデートを消し、このコピーを作ったときに入っていたプログラムに戻ります。", "과제와 학생 글은 그대로 남습니다.": "課題と生徒の文章はそのまま残ります。", "되돌렸습니다": "元に戻しました", "새 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.": "新しいプログラムを受け取れませんでした。インターネット接続を確認し、しばらくしてからもう一度押してください。", "받은 프로그램이 온전하지 않습니다.": "受け取ったプログラムが不完全です。", "받은 프로그램이 너무 커서 넣지 못했습니다.": "受け取ったプログラムが大きすぎて入れられませんでした。", "이 버전은 새 사본에서만 쓸 수 있습니다. 설치 프로그램의 [처음 설정]으로 새 사본을 만들어 주세요.": "このバージョンは新しいコピーでのみ使えます。インストールしたプログラムの［初期設定］で新しいコピーを作ってください。", "다른 업데이트가 진행 중입니다. 잠시 뒤 다시 눌러 주세요.": "別のアップデートが進行中です。しばらくしてからもう一度押してください。", "되돌릴 이전 버전이 없습니다.": "戻せる前のバージョンがありません。"},
+  de: {"새 버전을 확인하지 못했습니다": "Neue Version konnte nicht geprüft werden", "가장 새 버전입니다": "Sie haben die neueste Version", "지금 버전 {0}": "Aktuelle Version {0}", "새 버전이 있습니다": "Eine neue Version ist verfügbar", "지금 버전 {0} → 새 버전 {1}": "Aktuelle Version {0} → neue Version {1}", "지금 업데이트할까요? 과제와 학생 글은 그대로 남습니다.": "Jetzt aktualisieren? Aufgaben und Schülertexte bleiben erhalten.", "수업 중이 아닐 때 하는 것이 좋습니다.": "Am besten außerhalb des Unterrichts aktualisieren.", "업데이트했습니다": "Aktualisiert", "버전 {0}": "Version {0}", "열려 있는 대시보드는 새로 고쳐 주세요.": "Bitte laden Sie geöffnete Dashboards neu.", "업데이트하지 못했습니다": "Aktualisierung fehlgeschlagen", "프로그램은 전과 같이 쓸 수 있습니다.": "Sie können das Programm wie bisher verwenden.", "처음 프로그램으로 되돌릴까요?": "Zum ursprünglichen Programm zurückkehren?", "받아 둔 업데이트를 지우고, 이 사본을 만들 때 들어 있던 프로그램으로 돌아갑니다.": "Das heruntergeladene Update wird entfernt und das Programm dieser Kopie wiederhergestellt.", "과제와 학생 글은 그대로 남습니다.": "Aufgaben und Schülertexte bleiben erhalten.", "되돌렸습니다": "Wiederhergestellt", "새 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.": "Das neue Programm konnte nicht geladen werden. Prüfen Sie die Internetverbindung und versuchen Sie es gleich noch einmal.", "받은 프로그램이 온전하지 않습니다.": "Das heruntergeladene Programm ist unvollständig.", "받은 프로그램이 너무 커서 넣지 못했습니다.": "Das heruntergeladene Programm ist zu groß für die Installation.", "이 버전은 새 사본에서만 쓸 수 있습니다. 설치 프로그램의 [처음 설정]으로 새 사본을 만들어 주세요.": "Diese Version funktioniert nur in einer neuen Kopie. Erstellen Sie mit [Ersteinrichtung] im installierten Programm eine neue Kopie.", "다른 업데이트가 진행 중입니다. 잠시 뒤 다시 눌러 주세요.": "Ein anderes Update läuft gerade. Bitte versuchen Sie es gleich noch einmal.", "되돌릴 이전 버전이 없습니다.": "Es gibt keine vorherige Version."},
+  zh: {"새 버전을 확인하지 못했습니다": "无法检查新版本", "가장 새 버전입니다": "已是最新版本", "지금 버전 {0}": "当前版本 {0}", "새 버전이 있습니다": "有新版本", "지금 버전 {0} → 새 버전 {1}": "当前版本 {0} → 新版本 {1}", "지금 업데이트할까요? 과제와 학생 글은 그대로 남습니다.": "现在更新吗？作业和学生的文章会原样保留。", "수업 중이 아닐 때 하는 것이 좋습니다.": "建议在没有课的时候更新。", "업데이트했습니다": "已更新", "버전 {0}": "版本 {0}", "열려 있는 대시보드는 새로 고쳐 주세요.": "请刷新已打开的控制台。", "업데이트하지 못했습니다": "更新失败", "프로그램은 전과 같이 쓸 수 있습니다.": "程序仍可照常使用。", "처음 프로그램으로 되돌릴까요?": "要恢复到最初的程序吗？", "받아 둔 업데이트를 지우고, 이 사본을 만들 때 들어 있던 프로그램으로 돌아갑니다.": "将删除已下载的更新，并恢复到制作此副本时自带的程序。", "과제와 학생 글은 그대로 남습니다.": "作业和学生的文章会原样保留。", "되돌렸습니다": "已恢复", "새 프로그램을 받지 못했습니다. 인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요.": "无法下载新程序。请检查网络连接，稍后再试。", "받은 프로그램이 온전하지 않습니다.": "下载的程序不完整。", "받은 프로그램이 너무 커서 넣지 못했습니다.": "下载的程序过大，无法安装。", "이 버전은 새 사본에서만 쓸 수 있습니다. 설치 프로그램의 [처음 설정]으로 새 사본을 만들어 주세요.": "此版本只能在新副本中使用。请用安装程序的［初次设置］制作新副本。", "다른 업데이트가 진행 중입니다. 잠시 뒤 다시 눌러 주세요.": "另一项更新正在进行。请稍后再试。", "되돌릴 이전 버전이 없습니다.": "没有可恢复的上一个版本。"},
+};
+function ggShellText_(s) {
+  const l = sheetLang_();
+  return (l !== 'ko' && SHELL_I18N[l] && SHELL_I18N[l][s]) || s;
+}
+
 const GUIDE_TAB_KO = '처음 사용 안내 (1분 설정)';
 
 function sheetLang_() {
@@ -186,6 +198,8 @@ function onOpen(e) {
       .addSeparator()
       .addItem(m ? m[5] : '🎁 다른 선생님 공유용 배포판 만들기', 'createShareableCopyFromMenu')
       .addItem(m ? m[6] : '🔑 교사용 웹 비밀번호 설정·초기화', 'resetTeacherPinFromMenu')
+      .addSeparator()
+      .addItem(m && m[8] ? m[8] : '⬆️ 업데이트 확인', 'ggMenuUpdate')
       .addToUi();
     // 안내 탭이 있는 파일(공유용 사본과 그 사본)에는 다른 언어 안내 탭을 붙이고, 계정 언어의 탭을 먼저 보여 준다
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -424,7 +438,7 @@ function uiLang_(params) {
 function i18nTag_(lang) {
   if (lang === 'ko') return '';
   try {
-    return '<script>window.GG_LANG=' + JSON.stringify(lang) + ';<\/script>' + include_('lang_' + lang) + include_('i18n');
+    return '<script>window.GG_LANG=' + JSON.stringify(lang) + ';<\/script>' + include_('lang_keys') + include_('lang_' + lang) + include_('i18n');
   } catch (e) {
     console.log('언어 파일을 읽지 못함: ' + e);
     return '<!-- i18n: ' + String(e).replace(/-->/g, '') .substring(0, 200) + ' -->';
@@ -655,6 +669,7 @@ function createAssignmentFromTeacher(teacherToken, form) {
       writingAllowed: true,
       blockExternalPaste: blockExternalPaste,
       requireFullscreen: requireFullscreen,
+      peer: peerOpts_({ peer: form && form.peer }),
       createdAt: nowStr
     };
 
@@ -1261,7 +1276,8 @@ function assignmentForStudent_(assignment, questions) {
     questions: questions,
     writingAllowed: assignment.writingAllowed !== false,
     blockExternalPaste: !!assignment.blockExternalPaste,
-    requireFullscreen: assignment.requireFullscreen !== false
+    requireFullscreen: assignment.requireFullscreen !== false,
+    peer: peerOpts_(assignment)
   };
 }
 
@@ -1641,6 +1657,7 @@ function saveStudentWriting(payload) {
       locked: false,
       traceSeq: traceSeq,
       feedbackAt: assignment.feedbackAt || '',
+      peer: peerOpts_(assignment),
       blockExternalPaste: !!assignment.blockExternalPaste,
       requireFullscreen: assignment.requireFullscreen !== false,
       acceptedEventIds: newlyAcceptedEvents.map(function(ev) { return ev.id; }),

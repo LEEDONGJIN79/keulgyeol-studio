@@ -171,6 +171,7 @@ Mac: move Keulgyeol Studio v2 (글결 스튜디오 v2) from Applications to the 
 - The masked text goes to the AI company the teacher has signed in to (Anthropic, OpenAI, or Google). How it is handled there follows that company's terms and the settings of the teacher's account.
 - Automatic masking is not perfect. If a student writes identifying details inside the text itself (a nickname, a home address, family circumstances), those may remain. Please read sensitive writing yourself before sending it to an AI.
 - To tell you about new versions, the program reads one small file holding a version number from GitHub. Nothing is sent.
+- The copy in your Google Drive downloads a new program from GitHub only when you press [Update] on the dashboard, and keeps it inside the copy. Nothing changes unless you press it, and nothing is sent. You can go back with [Go back to the previous version].
 - Fonts are loaded from outside addresses (Google Fonts, jsDelivr). No student writing is sent to them, but connection records such as IP addresses may be kept by those services.
 
 </details>

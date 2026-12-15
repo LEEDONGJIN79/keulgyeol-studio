@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.0.2"
+VERSION = "2.1.0"
 # 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
 VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
 DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
@@ -137,17 +137,18 @@ def clean_task(a):
     crit = []
     for c in (a.get("criteria") or [])[:30]:
         if isinstance(c, dict) and txt(c.get("name"), 200):
-            crit.append({"name": txt(c["name"], 200), "max": points(c.get("max")), "q": whole(c.get("q"), 0, 30, 0), "desc": txt(c.get("desc"), 3000)})
+            crit.append({"name": txt(c["name"], 200), "max": points(c.get("max")), "q": whole(c.get("q"), 0, 30, 0), "desc": txt(c.get("desc"), 3000), "kind": "check" if c.get("kind") == "check" else "points"})
     if not modes:
         raise Bad("피드백 모드를 하나 이상 골라 주세요.")
     if "score" in modes and not crit:
         raise Bad("채점하려면 채점 요소와 배점을 넣어 주세요.")
     if "rubric" in modes and not txt(a.get("rubric"), 20000):
         raise Bad("채점 기준별 피드백을 하려면 채점 기준표를 넣어 주세요.")
+    anchors = [{"text": txt(x.get("text"), 6000), "score": txt(x.get("score"), 1500)} for x in (a.get("anchors") or [])[:3] if isinstance(x, dict) and txt(x.get("text"), 6000) and txt(x.get("score"), 1500)]
     qs = [{"title": txt(q.get("title"), 2000), "guide": txt(q.get("guide"), 2000)} for q in (a.get("questions") or [])[:30] if isinstance(q, dict)]
     return {"title": txt(a.get("title"), 300), "grade": txt(a.get("grade"), 40), "rubric": txt(a.get("rubric"), 20000), "answerKey": txt(a.get("answerKey"), 20000),
             "extra": txt(a.get("extra"), 3000), "modes": modes, "strength": whole(a.get("strength"), 1, 3, 2), "tone": a.get("tone") if a.get("tone") in prompting.TONES else "warm",
-            "criteria": crit, "questions": qs or [{"title": "", "guide": ""}]}
+            "criteria": crit, "questions": qs or [{"title": "", "guide": ""}], "lang": lang(), "anchors": anchors, "double": a.get("double") is True}
 
 
 def mask_task(a, m):
@@ -156,6 +157,7 @@ def mask_task(a, m):
         c[k] = m.mask(a[k])
     c["questions"] = [{k: m.mask(v) for k, v in q.items()} for q in a["questions"]]
     c["criteria"] = [dict(x, name=m.mask(x["name"]), desc=m.mask(x["desc"])) for x in a["criteria"]]
+    c["anchors"] = [{"text": m.mask(x["text"]), "score": m.mask(x["score"])} for x in a["anchors"]]
     return c
 
 
@@ -177,14 +179,15 @@ def preview(b):
         m = Masker(names, ids, hide, allow)
         masked = [m.mask(x) for x in ans]
         task = mask_task(a, m)
-        prompt = prompting.build(task, masked)
+        jobs = prompting.jobs(task, masked)
+        prompt = "\n\n".join(j["prompt"] for j in jobs)
         row = {"key": key, "answers": masked, "hidden": [{"mark": k, "word": v} for k, v in m.mapping.items()], "warnings": warnings("\n".join(masked), names)}
         try:
             assert_clean(prompt, names, ids, allow)
             digest = hashlib.sha256(prompt.encode()).hexdigest()
             row["ticket"] = digest[:32] + secrets.token_hex(4)
             with lock:
-                previews[row["ticket"]] = {"task": a, "masked": masked, "prompt": prompt, "map": dict(m.mapping), "names": names, "ids": ids, "allow": allow}
+                previews[row["ticket"]] = {"task": a, "masked": masked, "prompt": prompt, "jobs": jobs, "map": dict(m.mapping), "names": names, "ids": ids, "allow": allow}
                 while len(previews) > 400:
                     previews.pop(next(iter(previews)))
         except PrivacyError as e:
@@ -214,9 +217,11 @@ def generate(b):
     if not t:
         raise Bad("보낼 글을 다시 확인해 주세요.")
     assert_clean(t["prompt"], t["names"], t["ids"], t["allow"])
-    with ai_lock:
-        fb = providers.ask(p, txt(b.get("model"), 60), prompting.SYSTEM, t["prompt"], prompting.schema(t["task"]["modes"]))
-    fb = prompting.finish(fb, t["task"], t["masked"])
+    parts = {}
+    for j in t["jobs"]:                      # 피드백과 채점을 따로 묻는다
+        with ai_lock:
+            parts[j["kind"]] = providers.ask(p, txt(b.get("model"), 60), j["system"], j["prompt"], j["schema"])
+    fb = prompting.finish(prompting.merge(parts), t["task"], t["masked"])
     with lock:
         previews.pop(b.get("ticket"), None)
     return {"feedback": restore(fb, t["map"]), "modes": t["task"]["modes"], "strength": t["task"]["strength"]}

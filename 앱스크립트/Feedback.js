@@ -206,8 +206,10 @@ function cleanFeedbackSettings_(s) {
     tone: s.tone === 'plain' ? 'plain' : 'warm',
     grade: cut_(s.grade, 40), rubric: cut_(s.rubric, 12000), answerKey: cut_(s.answerKey, 12000), extra: cut_(s.extra, 2000),
     criteria: (Array.isArray(s.criteria) ? s.criteria : []).slice(0, 30).map(function(c) {
-      return { name: cut_(c && c.name, 200).trim(), max: Math.max(0.5, Math.min(1000, Math.round((Number(c && c.max) || 5) * 2) / 2)), q: Math.max(0, Math.round(Number(c && c.q) || 0)), desc: cut_(c && c.desc, 1500) };
+      return { name: cut_(c && c.name, 200).trim(), max: Math.max(0.5, Math.min(1000, Math.round((Number(c && c.max) || 5) * 2) / 2)), q: Math.max(0, Math.round(Number(c && c.q) || 0)), desc: cut_(c && c.desc, 1500), kind: c && c.kind === 'check' ? 'check' : 'points' };
     }).filter(function(c) { return c.name; }),
+    anchors: (Array.isArray(s.anchors) ? s.anchors : []).slice(0, 3).map(function(x) { return { text: cut_(x && x.text, 3000).trim(), score: cut_(x && x.score, 800).trim() }; }).filter(function(x) { return x.text && x.score; }),
+    double: s.double === true,
     showScore: s.showScore === true,
     revise: s.revise !== false
   };
@@ -228,7 +230,7 @@ function saveFeedbackSettings(teacherToken, aid, settings, hide) {
   return asTeacher_(teacherToken, aid, true, function(a, ss) {
     const clean = cleanFeedbackSettings_(settings);
     const json = JSON.stringify(clean);
-    if (json.length > CELL_MAX) return { error: '채점 기준표와 모범답안이 너무 깁니다. 조금 줄여 주세요.' };
+    if (json.length > CELL_MAX) return { error: '채점 기준표와 모범답안, 기준 글이 너무 깁니다. 조금 줄여 주세요.' };
     const sheet = feedbackTab_(ss);
     let at = 0;
     rowsOf_(sheet, 1).forEach(function(r, i) { if (String(r[0]) === FEEDBACK_SETTINGS_KEY) at = i + 2; });
@@ -611,5 +613,198 @@ function getWritingTrace(teacherToken, aid, studentKey) {
       chunks.push({ sid: String(r[1]), seq: Number(r[2]), t0: d.t0 || 0, base: d.base || null, ops: d.ops || [] });
     });
     return { success: true, chunks: chunks };
+  });
+}
+
+// ─────────────────────────────────────────────────────────
+// 서로 읽기: 쓰는 동안 함께 보기, 제출한 뒤 읽고 댓글 달기
+// 같은 반 학생끼리만 보인다. 이름을 가리면 학생 화면에는 별칭만 간다.
+// ─────────────────────────────────────────────────────────
+const PEER_TAB = '_댓글';
+const PEER_COMMENT_MAX = 300;
+const PEER_COMMENTS_EACH = 60;
+
+function peerOpts_(assignment) {
+  const p = (assignment && assignment.peer) || {};
+  return { live: p.live === true, after: p.after === true, anon: p.anon !== false };
+}
+function peerTab_(ss) { return hiddenTab_(ss, PEER_TAB, ['id', 'at', 'fromKey', 'toKey', 'text', 'quote', 'state']); }
+function peerId_(aid, key) { return computeHmacHex_('peer|' + aid + '|' + key).substring(0, 12); }
+function peerClass_(key) { const p = String(key).split('|')[0].split('-'); return p.length > 1 ? p.slice(0, -1).join('-') : ''; }
+
+/** 같은 반 학생 명단. 별칭은 학생이 새로 들어와도 바뀌지 않게 열쇠에서 만든 세 자리 수로 붙인다. */
+function peerRoster_(assignment, keys, myKey) {
+  const cls = peerClass_(myKey), anon = peerOpts_(assignment).anon, used = {};
+  const list = keys.filter(function(k) { return k && peerClass_(k) === cls; }).map(function(k) { return { key: k, id: peerId_(assignment.aid, k) }; });
+  list.slice().sort(function(a, b) { return a.id < b.id ? -1 : 1; }).forEach(function(p) {
+    let n = 100 + parseInt(p.id.substring(0, 6), 16) % 900;
+    while (used[n]) n = n >= 999 ? 100 : n + 1;
+    used[n] = true;
+    p.name = anon ? '글쓴이 ' + n : (p.key.split('|')[1] || '');
+    p.mine = p.key === myKey;
+  });
+  return list;
+}
+
+function cachePutBig_(name, text, seconds) {
+  const cache = CacheService.getScriptCache(), parts = {}, size = 30000;
+  const n = Math.ceil(text.length / size) || 1;
+  if (n > 30) return;
+  for (let i = 0; i < n; i++) parts[name + ':' + i] = text.substring(i * size, (i + 1) * size);
+  parts[name] = String(n);
+  try { cache.putAll(parts, seconds); } catch (e) { /* 담지 못하면 다음에도 시트에서 읽는다 */ }
+}
+function cacheGetBig_(name) {
+  const cache = CacheService.getScriptCache(), n = Number(cache.get(name));
+  if (!(n >= 1)) return null;
+  const keys = [];
+  for (let i = 0; i < n; i++) keys.push(name + ':' + i);
+  const got = cache.getAll(keys);
+  let out = '';
+  for (let i = 0; i < n; i++) { if (typeof got[keys[i]] !== 'string') return null; out += got[keys[i]]; }
+  return out;
+}
+
+function peerStudent_(sessionToken) {
+  const v = verifyStudentToken_(sessionToken);
+  const assignment = v && getAssignmentById_(v.aid);
+  return assignment ? { v: v, assignment: assignment, opts: peerOpts_(assignment) } : null;
+}
+
+/** 쓰는 동안 함께 보기. 여러 학생이 자주 물으므로 시트는 10초에 한 번만 읽는다. */
+function getPeerLive(sessionToken, peerId) {
+  const s = peerStudent_(sessionToken);
+  if (!s) return { error: '다시 로그인해 주세요.' };
+  if (!s.opts.live) return { success: true, off: true, opts: s.opts };
+  try {
+    const name = 'peerlive:' + s.assignment.aid;
+    let snap = parseJson_(cacheGetBig_(name), null);
+    if (!snap) {
+      const ss = SpreadsheetApp.openById(s.v.resultSheetId);
+      snap = { answers: currentAnswers_(ss, s.assignment), done: submissionsOf_(s.v.resultSheetId) };
+      cachePutBig_(name, JSON.stringify(snap), 10);
+    }
+    const peers = peerRoster_(s.assignment, Object.keys(snap.answers), s.v.studentKey).filter(function(p) { return !p.mine; }).map(function(p) {
+      const a = snap.answers[p.key] || [];
+      return { id: p.id, name: p.name, chars: a.join('').length, done: !!snap.done[p.key], answers: a };
+    }).filter(function(p) { return p.chars > 0; });
+    const sel = peers.filter(function(p) { return p.id === peerId; })[0] || peers[0] || null;
+    return { success: true, opts: s.opts, sel: sel ? sel.id : '', answers: sel ? sel.answers : [],
+      peers: peers.map(function(p) { return { id: p.id, name: p.name, chars: p.chars, done: p.done }; }) };
+  } catch (e) {
+    return { error: '친구 글을 불러오지 못했습니다.' };
+  }
+}
+
+function peerComments_(ss) {
+  return rowsOf_(ss.getSheetByName(PEER_TAB), 7).map(function(r, i) {
+    return { row: i + 2, id: String(r[0]), at: String(r[1]), from: String(r[2]), to: String(r[3]), text: String(r[4]), quote: String(r[5]), state: String(r[6]) };
+  }).filter(function(c) { return c.id; });
+}
+
+function peerReading_(s, ss) {
+  const subs = submittedTexts_(s.v.resultSheetId), me = s.v.studentKey;
+  if (!subs[me] || !Array.isArray(subs[me].answers)) return { success: true, opts: s.opts, needSubmit: true };
+  const all = Object.keys(currentAnswers_(ss, s.assignment));
+  const roster = peerRoster_(s.assignment, all, me), nameOf = {};
+  roster.forEach(function(p) { nameOf[p.key] = p.name; });
+  const by = {};
+  peerComments_(ss).forEach(function(c) {
+    if (c.state || nameOf[c.from] === undefined) return;
+    (by[c.to] = by[c.to] || []).push({ id: c.id, by: c.from === me ? '' : nameOf[c.from], mine: c.from === me, text: c.text, quote: c.quote, at: c.at.substring(5, 16) });
+  });
+  const peers = roster.filter(function(p) { return !p.mine && subs[p.key] && Array.isArray(subs[p.key].answers); }).map(function(p) {
+    return { id: p.id, name: p.name, answers: subs[p.key].answers.map(String), comments: by[p.key] || [] };
+  });
+  return { success: true, opts: s.opts, peers: peers, total: roster.length, done: peers.length + 1,
+    mine: { answers: subs[me].answers.map(String), comments: by[me] || [] } };
+}
+
+function getPeerReading(sessionToken) {
+  const s = peerStudent_(sessionToken);
+  if (!s) return { error: '다시 로그인해 주세요.' };
+  if (!s.opts.after) return { success: true, off: true, opts: s.opts };
+  try {
+    return peerReading_(s, SpreadsheetApp.openById(s.v.resultSheetId));
+  } catch (e) {
+    return { error: '친구 글을 불러오지 못했습니다. 잠시 뒤 다시 눌러 주세요.' };
+  }
+}
+
+function addPeerComment(sessionToken, peerId, text, quote) {
+  const s = peerStudent_(sessionToken);
+  if (!s) return { error: '다시 로그인해 주세요.' };
+  if (!s.opts.after) return { error: '지금은 댓글을 남길 수 없습니다.' };
+  const body = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!body) return { error: '댓글을 적어 주세요.' };
+  if (body.length > PEER_COMMENT_MAX) return { error: '댓글은 ' + PEER_COMMENT_MAX + '자까지 쓸 수 있습니다.' };
+  const lock = LockService.getScriptLock();
+  try {
+    const ss = SpreadsheetApp.openById(s.v.resultSheetId), me = s.v.studentKey;
+    const subs = submittedTexts_(s.v.resultSheetId);
+    if (!subs[me]) return { error: '내 글을 제출한 뒤에 댓글을 남길 수 있습니다.' };
+    const target = peerRoster_(s.assignment, Object.keys(subs), me).filter(function(p) { return !p.mine && p.id === peerId; })[0];
+    if (!target || !Array.isArray(subs[target.key].answers)) return { error: '그 글을 찾지 못했습니다.' };
+    let q = String(quote || '').trim().substring(0, 150);
+    if (q && !subs[target.key].answers.some(function(a) { return String(a).indexOf(q) !== -1; })) q = '';
+    lock.waitLock(30000);
+    const mineAll = peerComments_(ss).filter(function(c) { return c.from === me; });
+    if (mineAll.length >= PEER_COMMENTS_EACH) return { error: '댓글을 더 남길 수 없습니다.' };
+    if (mineAll.some(function(c) { return !c.state && c.to === target.key && c.text === body; })) return { error: '같은 댓글을 이미 남겼습니다.' };
+    appendText_(peerTab_(ss), [Utilities.getUuid().replace(/-/g, '').substring(0, 16), formatNowKst_(), me, target.key, body, q, '']);
+    SpreadsheetApp.flush();
+    return peerReading_(s, ss);
+  } catch (e) {
+    return { error: '댓글을 남기지 못했습니다. 잠시 뒤 다시 눌러 주세요.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 학생은 자기가 쓴 댓글만 지운다. 줄은 남고, 선생님 화면에는 '지움'으로 보인다. */
+function deletePeerComment(sessionToken, commentId) {
+  const s = peerStudent_(sessionToken);
+  if (!s) return { error: '다시 로그인해 주세요.' };
+  const lock = LockService.getScriptLock();
+  try {
+    const ss = SpreadsheetApp.openById(s.v.resultSheetId);
+    lock.waitLock(30000);
+    const c = peerComments_(ss).filter(function(x) { return x.id === String(commentId) && x.from === s.v.studentKey && !x.state; })[0];
+    if (!c) return { error: '그 댓글을 찾지 못했습니다.' };
+    ss.getSheetByName(PEER_TAB).getRange(c.row, 7).setValue('deleted');
+    SpreadsheetApp.flush();
+    return peerReading_(s, ss);
+  } catch (e) {
+    return { error: '지우지 못했습니다. 잠시 뒤 다시 눌러 주세요.' };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function savePeerSettings(teacherToken, aid, peer) {
+  return asTeacher_(teacherToken, aid, false, function(assignment) {
+    const p = peer || {};
+    assignment.peer = { live: p.live === true, after: p.after === true, anon: p.anon !== false };
+    saveAssignmentObj_(assignment);
+    return { success: true, peer: assignment.peer };
+  });
+}
+
+/** 선생님은 실제 이름으로, 지우거나 가린 댓글까지 모두 본다. */
+function getPeerComments(teacherToken, aid) {
+  return asTeacher_(teacherToken, aid, false, function(assignment, ss) {
+    return { success: true, peer: peerOpts_(assignment), comments: peerComments_(ss).map(function(c) {
+      return { id: c.id, at: c.at, from: c.from, to: c.to, text: c.text, quote: c.quote, state: c.state };
+    }) };
+  });
+}
+
+function setPeerCommentHidden(teacherToken, aid, commentId, hidden) {
+  return asTeacher_(teacherToken, aid, true, function(assignment, ss) {
+    const c = peerComments_(ss).filter(function(x) { return x.id === String(commentId); })[0];
+    if (!c) return { error: '그 댓글을 찾지 못했습니다.' };
+    if (c.state === 'deleted') return { error: '학생이 이미 지운 댓글입니다.' };
+    ss.getSheetByName(PEER_TAB).getRange(c.row, 7).setValue(hidden ? 'hidden' : '');
+    return { success: true };
   });
 }

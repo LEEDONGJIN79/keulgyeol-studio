@@ -46,7 +46,7 @@ module.exports = { world };
 if (require.main === module) {
   const w = world();
   const render = (f, boot) => fs.readFileSync(path.join(DIR, f + '.html'), 'utf8').replace(/<\?!= include_\('(\w+)'\) \?>/g, (_, n) => fs.readFileSync(path.join(DIR, n + '.html'), 'utf8')).replace('<?!= bootJson ?>', () => JSON.stringify(boot))
-    .replace('<?!= i18n ?>', () => { const L = process.env.GG_LANG; return L && L !== 'ko' ? '<script>window.GG_LANG=' + JSON.stringify(L) + ';window.GG_COLLECT=1;</script>' + fs.readFileSync(path.join(DIR, 'lang_' + L + '.html'), 'utf8') + fs.readFileSync(path.join(DIR, 'i18n.html'), 'utf8') : ''; })
+    .replace('<?!= i18n ?>', () => { const L = process.env.GG_LANG; return L && L !== 'ko' ? '<script>window.GG_LANG=' + JSON.stringify(L) + ';window.GG_COLLECT=1;</script>' + fs.readFileSync(path.join(DIR, 'lang_keys.html'), 'utf8') + fs.readFileSync(path.join(DIR, 'lang_' + L + '.html'), 'utf8') + fs.readFileSync(path.join(DIR, 'i18n.html'), 'utf8') : ''; })
     .replace('<head>', `<head><meta name="viewport" content="width=device-width, initial-scale=1"><script>window.google={script:{run:(function mk(ok,no){return new Proxy({},{get:(_,k)=>k==='withSuccessHandler'?f=>mk(f,no):k==='withFailureHandler'?f=>mk(ok,f):(...a)=>{fetch('/run',{method:'POST',body:JSON.stringify([k,a])}).then(r=>r.json()).then(r=>r.x?(no||console.error)(Error(r.x)):ok&&ok(r.r),e=>no&&no(e))}})})()}}</script>`);
   http.createServer((q, s) => {
     const u = new URL(q.url, 'http://localhost');

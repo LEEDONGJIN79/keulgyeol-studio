@@ -753,6 +753,7 @@
     }
   </style>
   <?!= include_('common') ?>
+  <?!= include_('peer') ?>
 </head>
 <body>
 
@@ -855,6 +856,7 @@
       </div>
 
       <div class="header-actions">
+        <button id="peer-btn" class="btn-line" style="display:none;" onclick="Peer.openRead()" title="제출한 친구들의 글을 읽고 댓글을 남깁니다">친구 글</button>
         <button id="copy-mine-btn" class="btn-line" onclick="copyMyWriting()" title="내가 쓴 글을 복사합니다">내 글 복사</button>
         <button id="manual-save-btn" class="btn-line" onclick="triggerImmediateSave(true)" disabled>저장</button>
         <button id="submit-btn" class="btn-ink" style="width:auto;margin:0;padding:7px 15px;font-size:13px;" onclick="submitWriting()" disabled>제출</button>
@@ -870,6 +872,7 @@
     </div>
 
     <section id="fb-sheet" class="fb-sheet" style="display:none;" aria-label="선생님 피드백"></section>
+    <section id="peer-sheet" class="peer-sheet" style="display:none;" aria-label="친구들 글 함께 보기"></section>
 
     <div id="start-gate" class="start-sheet">
       <div class="start-sheet-copy">
@@ -885,6 +888,10 @@
     <div id="q-nav-bar" class="q-index-bar"></div>
     <div id="questions-container"></div>
   </main>
+  <div id="peer-read" class="peer-read" style="display:none;">
+    <nav id="peer-list" class="peer-list" aria-label="글 목록"></nav>
+    <article id="peer-essay" class="peer-essay"></article>
+  </div>
 </div>
 
 <!-- ═══════════════════════════════════════════════════════
@@ -1102,6 +1109,7 @@
     feedbackBundle = res.feedback || null;
     feedbackSeenAt = res.feedbackAt || '';
     submittedAt = res.submittedAt || '';
+    Peer.reset(); Peer.setup(currentAssignment.peer);
     feedbackTab = 'fb';
     isLocked = (currentAssignment.writingAllowed === false) && !(feedbackBundle && feedbackBundle.revise);
     blockExternalPaste = !!currentAssignment.blockExternalPaste;
@@ -1790,7 +1798,7 @@
           if (!res || res.error) { fail(res ? res.error : '응답 오류'); return; }
           submittedAt = res.submittedAt;
           drawSubmitButton();
-          showToast('과제를 제출했습니다. 이제 [나가기]를 눌러도 됩니다.');
+          showToast(Peer.submitted() || '과제를 제출했습니다. 이제 [나가기]를 눌러도 됩니다.');
         })
         .withFailureHandler(function() { fail('연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); })
         .submitWork(sessionToken);
@@ -1929,6 +1937,7 @@
 
         if (typeof res.blockExternalPaste === 'boolean') blockExternalPaste = res.blockExternalPaste;
         if (typeof res.requireFullscreen === 'boolean') requireFullscreen = res.requireFullscreen;
+        if (res.peer) Peer.setup(res.peer);
 
         traceDone(traceSnapshot, res.traceSeq);
         if (res.feedbackAt && res.feedbackAt !== feedbackSeenAt) {
@@ -2109,6 +2118,7 @@
     isWritingStarted = false;
     isFocusLocked = false;
     sessionToken = '';
+    Peer.reset();
     trace = null;
     feedbackBundle = null;
     renderFeedbackSheet();

@@ -29,12 +29,13 @@ try:
     for pr, m in (("claude", "opus"), ("gpt", "gpt-6.2-sol"), ("gpt", "default")):
         ok("choose", {"provider": pr, "model": m, "agreed": True}); t = pv()["ticket"]
         g = ok("generate", {"provider": pr, "model": m, "ticket": t})["feedback"]
-        assert "남가상" in g["summary"] and [x["score"] for x in g["scores"]] == [5, 3] and g["scores"][1]["max"] == 10, g
+        assert "남가상" in g["summary"] and [x["score"] for x in g["scores"]] == [None, 3] and g["scores"][0]["comment"].startswith("[확인 필요]") and g["scores"][1]["max"] == 10, g   # 배점을 넘은 점수는 조용히 깎지 않고 비워 둔다
         assert g["strengths"][0]["ok"] and not g["strengths"][1]["ok"]
         assert call("generate", {"provider": pr, "model": m, "ticket": t})[0] == 400, "한 번 쓴 표는 다시 못 쓴다"
     L = [json.loads(x) for x in open(log)]; sent = json.dumps(L, ensure_ascii=False)
     for w in secret: assert w not in sent.replace(d, ""), "새어 나감: " + w
-    assert L[0]["argv"][L[0]["argv"].index("--tools") + 1] == "" and "features.shell_tool=false" in L[1]["argv"] and "--model" not in L[2]["argv"]
+    assert len(L) == 6 and L[0]["argv"][L[0]["argv"].index("--tools") + 1] == "" and "features.shell_tool=false" in L[2]["argv"] and "--model" not in L[4]["argv"]   # 피드백과 채점을 따로 묻는다
+    assert "<채점요소>" not in L[0]["prompt"] and "말투" not in L[1]["prompt"] and "<채점요소>" in L[1]["prompt"], "채점과 피드백이 섞임"
     assert all(x["prompt"].count("</학생글>") <= 2 and x["prompt"].rstrip().endswith("</학생글>") for x in L)
     assert "남가상" not in json.dumps(pv(allow=["남가상", "가상"])["answers"], ensure_ascii=False), "학생 이름은 풀 수 없다"
     for bad in ("../x", "a b", "--help"): assert call("choose", {"provider": "gpt", "model": bad})[0] == 400
@@ -61,6 +62,18 @@ try:
     assert "바다" in M("바다 같은 글", allow=["바다"])
     assert W("라누별이랑 갔다")[0]["words"] == ["라누별"] and W("별잎잉크고 학생인")[0]["words"] == ["별잎잉크고"] and not W("친구들이랑 공부하고 학생답게 그리고 도서관"), W("친구들이랑 공부하고 학생답게 그리고 도서관")
     z = finish({"scores": [{"no": 1, "score": 5, "quote": "글", "comment": "좋다"}]}, {"modes": ["score"], "criteria": [{"name": "논리", "max": 5, "q": 2}]}, ["글", " "])["scores"][0]; assert z["score"] == 0 and not z["quote"], z
+    from prompting import jobs, merge, allowed
+    T = {"title": "t", "grade": "", "rubric": "", "answerKey": "", "extra": "", "modes": ["score"], "strength": 2, "tone": "warm", "questions": [{"title": "q", "guide": ""}],
+         "criteria": [{"name": "가", "max": 4, "q": 1, "desc": "", "kind": "check"}, {"name": "나", "max": 2.5, "q": 0, "desc": "", "kind": "points"}], "anchors": [{"text": "본보기", "score": "가 4점"}], "double": True}
+    J = jobs(T, ["답"]); assert [j["kind"] for j in J] == ["score", "score2"] and "조건 확인형" in J[0]["prompt"] and "<기준 글>" in J[0]["prompt"] and allowed(T["criteria"][0]) == [0, 4] and allowed(T["criteria"][1]) == [0, 0.5, 1, 1.5, 2, 2.5]
+    sc = lambda *v: {"scores": [{"no": i + 1, "status": s, "score": x, "quote": "", "comment": "c"} for i, (s, x) in enumerate(v)], "teacher_note": ""}
+    z = finish(merge({"score": sc(("scored", 2), ("scored", 2)), "score2": sc(("scored", 4), ("scored", 1.5))}), T, ["답"])["scores"]
+    assert z[0]["score"] is None and z[1]["score"] is None and "두 번 채점" in z[1]["comment"] and "2점" in z[1]["comment"], z   # 조건 확인형에 2점은 없다. 갈린 점수는 비워 둔다
+    z = finish(merge({"score": {"scores": [{"no": 1, "status": "scored", "score": 4, "quote": "답안에 없는 말", "comment": "c"}, {"no": 2, "status": "unanswered", "score": 0, "quote": "", "comment": "c"}], "teacher_note": ""}}), dict(T, double=False), ["답"])["scores"]
+    assert z[0]["score"] is None and "구절이 학생 답안에 없습니다" in z[0]["comment"] and z[1]["score"] is None, z   # 없는 근거로 준 점수, 답이 있는데 무응답이라 한 것
+    z = finish(merge({"score": sc(("scored", 4), ("scored", 2))}), dict(T, double=False), [""])["scores"]; assert [x["score"] for x in z] == [0, 0], z   # 답을 쓰지 않았으면 프로그램이 0점으로 정한다
+    z = finish(merge({"score": sc(("review", 0), ("scored", 2)), "score2": sc(("scored", 4), ("scored", 2))}), T, ["답"])["scores"]; assert z[0]["score"] is None and z[1]["score"] == 2, z
+    assert "summary" in merge({"score": sc(("scored", 4), ("scored", 2))})
     before = len(open(log).readlines())
     ask = dict(provider="claude", model="sonnet", text="담당 남가상 010-1234-5678 가나고\n논리성 | 6", names=["남가상"], ids=["1-3-1"], hide="가나고", questions=["남가상의 글"])
     seen = ok("organize", ask)

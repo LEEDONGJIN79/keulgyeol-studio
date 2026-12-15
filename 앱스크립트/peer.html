@@ -1,0 +1,248 @@
+<style>
+  /* 서로 읽기: 쓰는 동안 함께 보기, 제출한 뒤 읽고 댓글 달기 */
+  .peer-sheet { background: var(--paper); border: 1px solid var(--line-strong); border-top: 4px solid var(--accent); border-radius: 10px; padding: 20px 22px; margin-bottom: 22px; }
+  .peer-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .peer-head h3, .peer-list h3 { font-family: var(--font-myeongjo); font-size: 19px; margin: 0; }
+  .peer-dim { color: var(--ink-soft); font-size: 13px; line-height: 1.6; margin: 0 0 12px; }
+  .peer-people { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; }
+  .peer-people button { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; font-family: inherit; }
+  .peer-people button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .peer-people small { font-weight: 400; opacity: .8; margin-left: 5px; }
+  .peer-box { border: 1px solid var(--line); border-radius: 10px; background: var(--paper-muted); padding: 14px 16px; }
+  .peer-box-head { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--ink-soft); margin-bottom: 8px; }
+  .peer-box-head b { color: var(--ink); }
+  .peer-text { font-family: var(--font-myeongjo); font-size: 15.5px; line-height: 2; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .peer-read { max-width: 1320px; width: 100%; margin: 26px auto 80px; padding: 0 18px; flex: 1; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .peer-list, .peer-essay { background: var(--paper); border: 1px solid var(--line-strong); border-radius: 10px; }
+  .peer-list { padding: 16px; position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+  .peer-tabs { display: flex; gap: 6px; margin: 10px 0 12px; }
+  .peer-tabs button { flex: 1; justify-content: center; }
+  .peer-tabs button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .peer-item { display: block; width: 100%; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; font-family: inherit; color: var(--ink); }
+  .peer-item[aria-pressed=true] { border-color: var(--accent); background: var(--seal-soft); }
+  .peer-item b { display: block; font-size: 14.5px; }
+  .peer-item span { display: block; font-size: 13px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .peer-item em { font-style: normal; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+  .peer-list-foot { display: flex; flex-wrap: wrap; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 4px; }
+  .peer-essay { padding: 26px 30px 30px; border-top: 4px solid var(--accent); min-height: 260px; }
+  .peer-essay-head { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 6px; }
+  .peer-essay-head h2 { font-family: var(--font-myeongjo); font-size: 22px; margin: 0; }
+  .peer-essay h4 { font-size: 13.5px; color: var(--accent); margin: 22px 0 6px; font-weight: 700; line-height: 1.6; }
+  .peer-essay .peer-text { font-size: 16.5px; line-height: 2.1; max-width: 44em; }
+  .peer-cm { margin-top: 30px; border-top: 2px solid var(--line-strong); padding-top: 18px; max-width: 44em; }
+  .peer-cm h3 { font-family: var(--font-myeongjo); font-size: 17px; margin: 0 0 4px; }
+  .peer-cm ul { list-style: none; margin: 14px 0; padding: 0; }
+  .peer-cm li { border: 1px solid var(--line); border-radius: 10px; padding: 11px 14px; margin-bottom: 8px; background: var(--paper-muted); }
+  .peer-cm li.mine { background: var(--ok-soft); border-color: #cfe5d8; }
+  .peer-cm li.none { background: none; border: 0; padding: 4px 2px; color: var(--ink-soft); font-size: 14px; }
+  .peer-by { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-soft); margin-bottom: 2px; }
+  .peer-by b { color: var(--ink); }
+  .peer-by button { background: none; border: 0; padding: 0 2px; color: var(--ink-soft); font-size: 12.5px; text-decoration: underline; cursor: pointer; font-family: inherit; }
+  .peer-quote { display: block; font-family: var(--font-myeongjo); color: var(--ink-muted); font-size: 14px; margin-bottom: 4px; }
+  .peer-cm li p { margin: 0; font-size: 14.5px; line-height: 1.7; overflow-wrap: anywhere; }
+  .peer-starter { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 8px; }
+  .peer-starter button { background: var(--paper); border: 1px dashed var(--line-strong); border-radius: 999px; padding: 3px 11px; font-size: 13px; color: var(--ink-soft); cursor: pointer; font-family: inherit; }
+  .peer-picked { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; margin-bottom: 8px; font-size: 13.5px; background: var(--paper-muted); }
+  .peer-picked .peer-quote { flex: 1; margin: 0; }
+  .peer-cm textarea { width: 100%; min-height: 84px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 10px 12px; background: var(--paper); resize: vertical; font: inherit; color: var(--ink); line-height: 1.6; }
+  .peer-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 8px; }
+  .peer-row .btn-ink { width: auto; margin: 0; padding: 9px 18px; }
+  @media (min-width: 1180px) {
+    .studio-stage.with-peer:not(.with-fb) { max-width: 1320px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 0 26px; align-items: start; }
+    .studio-stage.with-peer:not(.with-fb) > * { grid-column: 1; }
+    .studio-stage.with-peer:not(.with-fb) > .peer-sheet { grid-column: 2; grid-row: 1 / span 20; position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+  }
+  @media (max-width: 900px) { .peer-read { grid-template-columns: 1fr; } .peer-list { position: static; max-height: none; } .peer-essay { padding: 20px 18px 24px; } }
+</style>
+<script>
+const Peer = (function() {
+  let opts = { live: false, after: false, anon: true };
+  let live = null, liveSel = '', folded = false, qIdx = 0, lastLive = 0, liveBusy = false;
+  let read = null, readOpen = false, sel = '', mineTab = false, quote = '', lastRead = 0, readBusy = false, box = null;
+  const $ = function(id) { return document.getElementById(id); };
+  function el(tag, props) {
+    const e = document.createElement(tag);
+    Object.keys(props || {}).forEach(function(k) {
+      if (k === 'text') e.textContent = props[k];
+      else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), props[k]);
+      else if (k === 'className') e.className = props[k];
+      else e.setAttribute(k, props[k]);
+    });
+    Array.prototype.slice.call(arguments, 2).flat(4).forEach(function(c) { if (c !== null && c !== undefined && c !== false) e.append(c); });
+    return e;
+  }
+  function run(name, args, ok, fail, quiet) {
+    const r = google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || res.error) { if (!quiet) showToast(res ? res.error : '응답 오류', true); if (fail) fail(); return; }
+        if (res.opts) setup(res.opts);
+        ok(res);
+      })
+      .withFailureHandler(function() { if (!quiet) showToast('연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.', true); if (fail) fail(); });
+    r[name].apply(r, [sessionToken].concat(args));
+  }
+  const count = function(list) { return list.join('').replace(/\s/g, '').length; };
+  const multi = function() { return questions.length > 1; };
+
+  function setup(o) {
+    if (!o) return;
+    opts = { live: o.live === true, after: o.after === true, anon: o.anon !== false };
+    $('peer-btn').style.display = opts.after ? '' : 'none';
+    if (!opts.after && readOpen) closeRead();
+    syncLive();
+  }
+
+  // ── 쓰는 동안 함께 보기 ─────────────────────────────────
+  function liveOn() { return opts.live && isWritingStarted && !!sessionToken; }
+  function syncLive() {
+    const on = liveOn(), sheet = $('peer-sheet');
+    if ((sheet.style.display !== 'none') === on) return;
+    sheet.style.display = on ? '' : 'none';
+    document.querySelector('.studio-stage').classList.toggle('with-peer', on);
+    if (on) drawLive();
+  }
+  function fetchLive() {
+    if (liveBusy) return;
+    liveBusy = true; lastLive = Date.now();
+    run('getPeerLive', [liveSel], function(res) { liveBusy = false; if (res.off) return; live = res; liveSel = res.sel; drawLive(); }, function() { liveBusy = false; }, true);
+  }
+  function drawLive() {
+    const sheet = $('peer-sheet');
+    const head = el('div', { className: 'peer-head' }, el('h3', { text: '친구들 글 함께 보기' }),
+      el('button', { type: 'button', className: 'btn-line', text: folded ? '펴기' : '접기', onclick: function() { folded = !folded; drawLive(); if (!folded) fetchLive(); } }));
+    if (folded) { sheet.replaceChildren(head); return; }
+    const kids = [head, el('p', { className: 'peer-dim', text: '같은 반 친구들이 지금 쓰고 있는 글입니다. 읽기만 할 수 있고 복사할 수는 없습니다. 이 칸을 읽는 것은 화면 이탈로 기록되지 않습니다.' })];
+    if (!live) kids.push(el('p', { className: 'peer-dim', text: '불러오는 중입니다.' }));
+    else if (!live.peers.length) kids.push(el('p', { className: 'peer-dim', text: '아직 글을 쓰기 시작한 친구가 없습니다.' }));
+    else {
+      kids.push(el('ul', { className: 'peer-people' }, live.peers.map(function(p) {
+        return el('li', {}, el('button', { type: 'button', 'aria-pressed': String(p.id === live.sel), onclick: function() { liveSel = p.id; live.sel = p.id; live.answers = null; drawLive(); liveBusy = false; fetchLive(); } },
+          p.name, el('small', { text: p.done ? '제출함' : '쓰는 중' })));
+      })));
+      const p = live.peers.filter(function(x) { return x.id === live.sel; })[0];
+      const i = Math.min(qIdx, questions.length - 1), text = live.answers ? String(live.answers[i] || '') : null;
+      kids.push(el('div', { className: 'peer-box' },
+        el('div', { className: 'peer-box-head' }, el('span', {}, el('b', { text: p ? p.name : '' }), multi() ? el('span', { text: ' · 문항 ' + (i + 1) }) : null), el('span', { text: text === null ? '' : text.length + '자' })),
+        text === null ? el('p', { className: 'peer-dim', text: '불러오는 중입니다.' }) :
+        text ? el('p', { className: 'peer-text', 'data-raw': '', text: text }) : el('p', { className: 'peer-dim', text: '아직 이 문항을 쓰지 않았습니다.' })));
+    }
+    sheet.replaceChildren.apply(sheet, kids);
+  }
+
+  // ── 제출한 뒤 서로 읽고 댓글 ────────────────────────────
+  function openRead() {
+    if (!sessionToken || !opts.after) return;
+    readOpen = true;
+    document.querySelector('.studio-stage').style.display = 'none';
+    $('peer-read').style.display = '';
+    drawRead();
+    fetchRead(false);
+    scrollTo(0, 0);
+  }
+  function closeRead() {
+    readOpen = false;
+    $('peer-read').style.display = 'none';
+    document.querySelector('.studio-stage').style.display = '';
+  }
+  function fetchRead(quiet) {
+    if (readBusy) return;
+    readBusy = true; lastRead = Date.now();
+    run('getPeerReading', [], function(res) { readBusy = false; if (res.off) return; read = res; drawRead(); }, function() { readBusy = false; }, quiet);
+  }
+  function commentBox() {
+    if (box) return box;
+    const input = el('textarea', { id: 'peer-cm-in', maxlength: '300', placeholder: '친구의 글에서 눈에 띈 문장과 까닭을 적어 보세요.', 'aria-label': '댓글 쓰기' });
+    const len = el('span', { className: 'peer-dim', style: 'margin:0', text: '0 / 300자' });
+    const picked = el('div', { className: 'peer-picked', style: 'display:none' });
+    const go = el('button', { type: 'button', className: 'btn-ink', text: '댓글 남기기', onclick: function() {
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      go.disabled = true;
+      run('addPeerComment', [sel, text, quote], function(res) { go.disabled = false; read = res; input.value = ''; len.textContent = '0 / 300자'; setQuote(''); drawRead(); showToast('댓글을 남겼습니다.'); }, function() { go.disabled = false; });
+    } });
+    input.addEventListener('input', function() { len.textContent = input.value.length + ' / 300자'; });
+    box = { input: input, picked: picked, node: el('div', {},
+      el('div', { className: 'peer-starter' }, ['이 문장이 좋았어. 왜냐하면', '여기가 더 궁금해:', '나는 조금 다르게 생각해.'].map(function(t) {
+        return el('button', { type: 'button', text: t, onclick: function(e) { input.value = e.currentTarget.textContent + ' '; input.focus(); len.textContent = input.value.length + ' / 300자'; } });
+      })),
+      picked, input, el('div', { className: 'peer-row' }, len, go)) };
+    return box;
+  }
+  function setQuote(q) {
+    quote = q;
+    const p = commentBox().picked;
+    p.style.display = q ? '' : 'none';
+    p.replaceChildren(el('span', { className: 'peer-quote', 'data-raw': '', text: '“' + q + '”' }), el('button', { type: 'button', className: 'btn-line', text: '빼기', onclick: function() { setQuote(''); } }));
+  }
+  function pickQuote() {
+    if (mineTab) return;
+    const s = window.getSelection(), t = s ? String(s).trim() : '';
+    if (!t || t.length > 150 || /\n/.test(t) || !s.anchorNode || !s.focusNode || s.anchorNode !== s.focusNode) return;
+    const p = s.anchorNode.parentNode;
+    if (p && p.classList && p.classList.contains('peer-text') && $('peer-essay').contains(p)) setQuote(t);
+  }
+  function drawRead() {
+    const list = $('peer-list'), essay = $('peer-essay');
+    const back = el('button', { type: 'button', className: 'btn-line', text: '내 글로 돌아가기', onclick: closeRead });
+    if (!read) { list.replaceChildren(el('h3', { text: '친구 글 읽기' }), el('p', { className: 'peer-dim', text: '불러오는 중입니다.' }), el('div', { className: 'peer-list-foot' }, back)); essay.replaceChildren(); return; }
+    if (read.needSubmit) {
+      list.replaceChildren(el('h3', { text: '친구 글 읽기' }), el('p', { className: 'peer-dim', text: '내 글을 제출한 뒤에 친구들의 글을 읽을 수 있습니다.' }), el('div', { className: 'peer-list-foot' }, back));
+      essay.replaceChildren(); return;
+    }
+    if (!read.peers.some(function(p) { return p.id === sel; })) sel = read.peers.length ? read.peers[0].id : '';
+    const tabBtn = function(on, text, f) { return el('button', { type: 'button', className: 'btn-line', 'aria-pressed': String(on), text: text, onclick: f }); };
+    list.replaceChildren.apply(list, [el('h3', { text: '친구 글 읽기' }),
+      el('p', { className: 'peer-dim', style: 'margin:4px 0 0', text: '우리 반 ' + read.total + '명 가운데 ' + read.done + '명이 제출했습니다.' }),
+      el('div', { className: 'peer-tabs' }, tabBtn(!mineTab, '친구 글', function() { mineTab = false; drawRead(); }), tabBtn(mineTab, '내 글에 달린 댓글 ' + read.mine.comments.length, function() { mineTab = true; drawRead(); })),
+      mineTab ? el('p', { className: 'peer-dim', text: '내 글과 친구들이 남긴 댓글이 보입니다.' }) :
+      read.peers.length ? read.peers.map(function(p) {
+        return el('button', { type: 'button', className: 'peer-item', 'aria-pressed': String(p.id === sel), onclick: function() { if (sel !== p.id) setQuote(''); sel = p.id; drawRead(); scrollTo(0, 0); } },
+          el('b', { text: p.name }), el('span', { 'data-raw': '', text: p.answers.join(' ').substring(0, 60) }), el('em', { text: count(p.answers) + '자 · 댓글 ' + p.comments.length }));
+      }) : el('p', { className: 'peer-dim', text: '아직 글을 제출한 친구가 없습니다.' }),
+      el('div', { className: 'peer-list-foot' }, el('button', { type: 'button', className: 'btn-line', text: '새로 고침', onclick: function() { fetchRead(false); } }), back)].flat());
+    const p = mineTab ? { name: '', answers: read.mine.answers, comments: read.mine.comments } : read.peers.filter(function(x) { return x.id === sel; })[0];
+    if (!p) { essay.replaceChildren(el('p', { className: 'peer-dim', text: '친구가 글을 제출하면 여기에서 읽을 수 있습니다.' })); return; }
+    const kids = [el('div', { className: 'peer-essay-head' }, el('h2', { text: mineTab ? '내가 제출한 글' : p.name }), el('span', { className: 'peer-dim', style: 'margin:0', text: count(p.answers) + '자 (공백 제외)' }))];
+    questions.forEach(function(q, i) {
+      if (multi() || q.title) kids.push(el('h4', {}, multi() ? el('span', { text: '문항 ' + (i + 1) + '. ' }) : null, el('span', { 'data-raw': '', text: q.title || '' })));
+      kids.push(el('p', { className: 'peer-text', 'data-raw': '', text: String(p.answers[i] || '') }));
+    });
+    const b = commentBox();
+    kids.push(el('section', { className: 'peer-cm', 'aria-label': '댓글' },
+      el('h3', { text: '댓글 ' + p.comments.length }),
+      el('p', { className: 'peer-dim', style: 'margin:0', text: mineTab ? '친구들이 내 글에 남긴 댓글입니다.' : '댓글은 글쓴이와 선생님이 함께 봅니다. 지운 댓글도 선생님에게는 남습니다. 좋았던 문장을 끌어서 고르면 댓글에 함께 붙습니다.' }),
+      el('ul', {}, p.comments.length ? p.comments.map(function(c) {
+        return el('li', { className: c.mine ? 'mine' : '' },
+          el('div', { className: 'peer-by' }, el('b', { text: c.mine ? '나' : c.by }), el('span', {}, el('span', { text: c.at }), c.mine ? el('button', { type: 'button', text: '지우기', style: 'margin-left:10px', onclick: function() { if (confirm('이 댓글을 지울까요?')) run('deletePeerComment', [c.id], function(res) { read = res; drawRead(); }); } }) : null)),
+          c.quote ? el('span', { className: 'peer-quote', 'data-raw': '', text: '“' + c.quote + '”' }) : null, el('p', { 'data-raw': '', text: c.text }));
+      }) : el('li', { className: 'none', text: mineTab ? '아직 달린 댓글이 없습니다.' : '아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.' })),
+      mineTab ? null : b.node));
+    essay.replaceChildren.apply(essay, kids);
+  }
+
+  function start() {
+    ['peer-sheet', 'peer-read'].forEach(function(id) {
+      ['copy', 'cut', 'dragstart'].forEach(function(ev) { $(id).addEventListener(ev, function(e) { if (!(e.target && e.target.tagName === 'TEXTAREA')) e.preventDefault(); }); });
+    });
+    $('peer-essay').addEventListener('mouseup', pickQuote);
+    $('peer-essay').addEventListener('touchend', function() { setTimeout(pickQuote, 50); });
+    document.getElementById('questions-container').addEventListener('focusin', function(e) {
+      const i = Number(e.target && e.target.getAttribute && e.target.getAttribute('data-qidx'));
+      if (e.target.tagName === 'TEXTAREA' && i !== qIdx && i >= 0) { qIdx = i; if (liveOn()) drawLive(); }
+    });
+    setInterval(function() {
+      syncLive();
+      if (document.hidden || !sessionToken) return;
+      if (liveOn() && !folded && !readOpen && Date.now() - lastLive > 12000) fetchLive();
+      if (readOpen && Date.now() - lastRead > 30000) fetchRead(true);
+    }, 3000);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+  return {
+    setup: setup, openRead: openRead,
+    submitted: function() { return opts.after ? '과제를 제출했습니다. [친구 글]을 눌러 친구들의 글을 읽어 보세요.' : ''; },
+    reset: function() { if (readOpen) closeRead(); live = read = null; liveSel = sel = ''; mineTab = false; lastLive = lastRead = 0; if (box) { box.input.value = ''; setQuote(''); } setup({}); }
+  };
+})();
+</script>

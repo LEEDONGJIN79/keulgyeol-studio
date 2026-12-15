@@ -1,8 +1,9 @@
 <style>
   /* 학생 화면과 교사 화면이 함께 쓰는 피드백·비교·출력 모양 */
+  .gk-fb .gk-part { font-size: 16px; font-weight: 700; margin: 26px 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--line-strong, #cfc6b4); } .gk-fb .gk-part:first-child { margin-top: 0; }
   .gk-fb h4 { font-size: 14px; font-weight: 700; margin: 20px 0 8px; color: var(--accent); }
   .gk-fb p { margin: 0 0 6px; font-size: 14.5px; line-height: 1.75; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
-  .gk-fb > p:first-child { font-size: 15px; }
+  .gk-fb > p:first-child, .gk-fb > .gk-part + p { font-size: 15px; }
   .gk-note { padding: 11px 0; border-top: 1px solid var(--line); }
   .gk-note:first-of-type { border-top: 0; padding-top: 0; }
   .gk-quote { font-family: var(--gk-serif); color: var(--ink-secondary, #5e5448); font-size: 14px; line-height: 1.7; margin: 0 0 4px; }
@@ -50,7 +51,7 @@
 <script>
   var GK = (function() {
     function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
-    var LABEL = { strengths: '잘한 점', growth: '자랄 점', logic: '논리와 근거', structure: '글의 짜임', language: '문장과 맞춤법', reader: '독자의 반응', inline: '문장별 댓글' };
+    var LABEL = { strengths: '잘한 점', growth: '더 나아질 점', logic: '논리와 근거', structure: '글의 짜임', language: '문장과 맞춤법', reader: '독자의 반응', inline: '문장별 댓글' };
 
     function pairs(title, rows) {
       if (!rows || !rows.length) return '';
@@ -82,12 +83,15 @@
     function list(title, rows) {
       return rows && rows.length ? '<h4>' + title + '</h4>' + rows.map(function(x) { return '<div class="gk-note"><p>' + esc(x) + '</p></div>'; }).join('') : '';
     }
-    function feedbackHtml(fb, hideScore) {
-      var out = '<div class="gk-fb">' + (hideScore ? '' : scoreHtml(fb.scores)) + (fb.summary ? '<p>' + esc(fb.summary) + '</p>' : '');
+    // 채점과 피드백을 나누어 보여 준다. onlyFb이면 피드백만 낸다
+    function feedbackHtml(fb, hideScore, onlyFb) {
+      var sc = hideScore || onlyFb ? '' : scoreHtml(fb.scores), out = fb.summary ? '<p>' + esc(fb.summary) + '</p>' : '';
       ['strengths', 'growth'].forEach(function(k) { out += pairs(LABEL[k], fb[k]); });
       if (fb.rubric && fb.rubric.length) out += '<h4>채점 기준별 피드백</h4>' + fb.rubric.map(function(x) { return '<div class="gk-note"><p><b>' + esc(x.criterion) + (x.level && !hideScore ? ' (' + esc(x.level) + ')' : '') + '</b></p><p>' + esc(x.comment) + '</p></div>'; }).join('');
       ['logic', 'structure', 'language', 'reader', 'inline'].forEach(function(k) { out += pairs(LABEL[k], fb[k]); });
-      return out + list('생각해 볼 질문', fb.questions) + list('다음에 할 일', fb.next_steps) + '</div>';
+      out += list('생각해 볼 질문', fb.questions) + list('다음에 할 일', fb.next_steps);
+      if (!sc && !out) return '';
+      return '<div class="gk-fb">' + (sc && out ? '<h3 class="gk-part">채점</h3>' + sc + '<h3 class="gk-part">피드백</h3>' + out : sc + out) + '</div>';
     }
 
     // ── 전·후 비교 ──
@@ -207,7 +211,7 @@
     }
     /** 인터넷 없이도 열리는 파일. 워드용은 같은 내용을 워드가 여는 형식으로 담는다. */
     function saveFile(name, html, word) {
-      var css = document.getElementById('gk-paper').textContent + '.gk-fb h4{margin:14pt 0 5pt;color:var(--obsidian-2, #8f3f23)}.gk-fb p{margin:0 0 4pt;white-space:pre-wrap}.gk-note{padding:6pt 0;border-top:.5pt solid var(--line-strong, #cfc6b4)}.gk-quote{color:var(--ink-secondary, #5e5448)}.gk-score{width:100%;border-collapse:collapse}.gk-score td,.gk-score th{border:.5pt solid var(--line-strong, #cfc6b4);padding:5pt;text-align:left;vertical-align:top}.gk-total{font-size:20pt;font-weight:700;margin:0}.gk-two{display:grid;gap:10pt;margin-bottom:10pt}.gk-two>div{border:.5pt solid var(--line-strong, #cfc6b4)}.gk-two h5{margin:0 0 5pt}.gk-text{white-space:pre-wrap}.gk-text del{color:#9a3324;background:#fbe9e5}.gk-text ins{color:#1e5b3b;background:#e3f3e9}.gk-change span{margin-right:16pt}.gk-q{font-weight:700}';
+      var css = document.getElementById('gk-paper').textContent + '.gk-fb .gk-part{font-size:12pt;margin:16pt 0 6pt;padding-bottom:3pt;border-bottom:1pt solid #999}.gk-fb h4{margin:14pt 0 5pt;color:var(--obsidian-2, #8f3f23)}.gk-fb p{margin:0 0 4pt;white-space:pre-wrap}.gk-note{padding:6pt 0;border-top:.5pt solid var(--line-strong, #cfc6b4)}.gk-quote{color:var(--ink-secondary, #5e5448)}.gk-score{width:100%;border-collapse:collapse}.gk-score td,.gk-score th{border:.5pt solid var(--line-strong, #cfc6b4);padding:5pt;text-align:left;vertical-align:top}.gk-total{font-size:20pt;font-weight:700;margin:0}.gk-two{display:grid;gap:10pt;margin-bottom:10pt}.gk-two>div{border:.5pt solid var(--line-strong, #cfc6b4)}.gk-two h5{margin:0 0 5pt}.gk-text{white-space:pre-wrap}.gk-text del{color:#9a3324;background:#fbe9e5}.gk-text ins{color:#1e5b3b;background:#e3f3e9}.gk-change span{margin-right:16pt}.gk-q{font-weight:700}';
       var body = word ? html.replace(/<div class="hd"><div>/g, '<div class="hd2"><div>').replace(/<\/section>/g, '</section><br clear="all" style="page-break-before:always">') : html;
       var doc = '<!DOCTYPE html><html lang="ko"' + (word ? ' xmlns:w="urn:schemas-microsoft-com:office:word"' : '') + '><head><meta charset="utf-8"><title>' + esc(name) + '</title><style>' + css + (word ? '' : 'body{max-width:800px;margin:30px auto;padding:0 20px}.pg{margin-bottom:50px}') + '</style></head><body>' + body + '</body></html>';
       save(name + (word ? '.doc' : '.html'), doc, word ? 'application/msword' : 'text/html');

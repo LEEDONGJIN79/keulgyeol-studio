@@ -19,10 +19,13 @@
   .fx-must { background: #fbeae7; border-color: #d99a90; color: #8f2d20; }
   .fx-state { font-size: 12.5px; white-space: nowrap; font-weight: 600; color: var(--ink-secondary); } .fx-state.draft { color: var(--warn); } .fx-state.done { color: var(--ok); }
   .fx-modal .modal-card { max-width: 780px; width: 100%; max-height: 92vh; overflow-y: auto; }
+  .fx-part { font-size: 16px; font-weight: 700; margin: 22px 0 8px; padding-bottom: 6px; border-bottom: 2px solid var(--line-strong); }
+  .fx-anchor { display: grid; grid-template-columns: 1.4fr 1fr 32px; gap: 6px; margin-bottom: 6px; align-items: start; } @media (max-width: 720px) { .fx-anchor { grid-template-columns: 1fr 32px; } .fx-anchor > :nth-child(2) { grid-row: 2; } }
+  .fx-sec { border-top: 1px solid var(--line); margin: 22px 0 12px; padding-top: 18px; } .fx-sec h3 { font-size: 16px; margin: 0 0 3px; } .fx-sec p { margin: 0; }
   .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 8px; }
   .fx-opt { display: flex !important; gap: 9px; align-items: flex-start; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--surface, #fffefb); cursor: pointer; font-weight: 600 !important; font-size: 13.5px !important; margin: 0 !important; }
   .fx-opt:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); } .fx-opt input { margin-top: 4px; accent-color: var(--accent); } .fx-opt small { display: block; font-weight: 400; color: var(--ink-secondary); font-size: 12.5px; line-height: 1.5; }
-  .fx-crit { display: grid; grid-template-columns: 1.1fr 70px 88px 2fr 32px; gap: 6px; margin-bottom: 6px; align-items: start; }
+  .fx-crit { display: grid; grid-template-columns: 1.1fr 70px 88px 112px 2fr 32px; gap: 6px; margin-bottom: 6px; align-items: start; }
   .fx-send { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; background: var(--surface, #fffefb); } .fx-send summary { cursor: pointer; font-size: 13.5px; margin-top: 6px; }
   .fx-send .gk-text { font-size: 14px; max-height: 260px; overflow: auto; margin-top: 8px; border-top: 1px solid var(--line); padding-top: 8px; }
   .fx-chip { font: 600 12.5px var(--font-sans); border: 1px solid var(--line-strong); background: var(--surface-subtle, #f3ecdc); border-radius: 5px; padding: 3px 8px; cursor: pointer; margin: 4px 4px 0 0; } .fx-chip.off { background: #fff; text-decoration: line-through; }
@@ -34,7 +37,7 @@
   .rp-facts { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 13.5px; color: var(--ink-secondary); margin: 12px 0 0; } .rp-facts b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .fx-batch .btn:disabled { opacity: .5; cursor: default; } .roster-table input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
   .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  @media (max-width: 720px) { .fx-score { grid-template-columns: 1fr 108px; } .fx-score > :last-child { grid-column: 1 / -1; } .fx-crit { grid-template-columns: 1fr 64px 84px 32px; } .fx-crit > :nth-child(4) { grid-column: 1 / -1; grid-row: 2; } }
+  @media (max-width: 720px) { .fx-score { grid-template-columns: 1fr 108px; } .fx-score > :last-child { grid-column: 1 / -1; } .fx-crit { grid-template-columns: 1fr 60px 78px 104px 32px; } .fx-crit > :nth-child(5) { grid-column: 1 / -1; grid-row: 2; } }
 </style>
 
 <div id="fx-modal" class="modal-backdrop fx-modal"><div class="modal-card" id="fx-card" role="dialog" aria-modal="true"></div></div>
@@ -43,12 +46,12 @@
 (function() {
   const HELPER = 'http://127.0.0.1:8765';
   const MODE = {
-    glow: ['잘한 점 · 자랄 점', '글의 장점과 먼저 고칠 점'], rubric: ['채점 기준별 피드백', '기준표 항목마다 하나씩'], next: ['다음에 할 일', '고쳐 쓸 때 바로 할 일'], inline: ['문장별 댓글', '특정 구절에 다는 댓글'],
+    glow: ['잘한 점 · 더 나아질 점', '글의 장점과 먼저 고칠 점'], rubric: ['채점 기준별 피드백', '기준표 항목마다 하나씩'], next: ['다음에 할 일', '고쳐 쓸 때 바로 할 일'], inline: ['문장별 댓글', '특정 구절에 다는 댓글'],
     question: ['생각을 여는 질문', '답 대신 질문으로'], logic: ['논리와 근거 점검', '비약, 빠진 근거와 반론'], structure: ['글의 짜임 점검', '문단과 순서, 이어짐'], language: ['문장과 맞춤법', '호응, 띄어쓰기, 겹친 말'],
     reader: ['독자의 반응', '궁금한 곳, 와닿은 곳'], score: ['서·논술형 채점', '채점 요소별 점수와 까닭']
   };
-  const LEVEL = { 1: ['1단계 순하게', '칭찬을 충분히, 고칠 점은 하나만'], 2: ['2단계 보통', '잘한 점과 고칠 점을 고르게'], 3: ['3단계 꼼꼼하게', '중요한 문제를 빠짐없이 자세히'] };
-  const SECTION = { strengths: '잘한 점', growth: '자랄 점', logic: '논리와 근거', structure: '글의 짜임', language: '문장과 맞춤법', reader: '독자의 반응', inline: '문장별 댓글' };
+  const LEVEL = { 1: ['1단계 간단히', '가장 중요한 것만 짧게'], 2: ['2단계 보통', '까닭과 다음에 할 일까지'], 3: ['3단계 자세히', '까닭과 스스로 확인할 방법까지'] };
+  const SECTION = { strengths: '잘한 점', growth: '더 나아질 점', logic: '논리와 근거', structure: '글의 짜임', language: '문장과 맞춤법', reader: '독자의 반응', inline: '문장별 댓글' };
   const $ = function(id) { return document.getElementById(id); };
   const E = GK.esc;
 
@@ -164,7 +167,8 @@
   async function openSettings() {
     await loadSettings();
     const s = JSON.parse(JSON.stringify(settings)), qs = questionsNow();
-    const modes = h('div', { className: 'fx-grid' }, Object.keys(MODE).map(function(k) { return h('label', { className: 'fx-opt' }, h('input', { type: 'checkbox', name: 'fx-mode', value: k, checked: s.modes.indexOf(k) !== -1, onchange: sync }), h('span', {}, MODE[k][0], h('small', {}, MODE[k][1]))); }));
+    const opt = function(k) { return h('label', { className: 'fx-opt' }, h('input', { type: 'checkbox', name: 'fx-mode', value: k, checked: s.modes.indexOf(k) !== -1, onchange: sync }), h('span', {}, MODE[k][0], h('small', {}, MODE[k][1]))); };
+    const modes = h('div', { className: 'fx-grid' }, Object.keys(MODE).filter(function(k) { return k !== 'score'; }).map(opt)), scoreOpt = h('div', { className: 'fx-grid' }, opt('score'));
     const levels = h('div', { className: 'fx-grid' }, [1, 2, 3].map(function(k) { return h('label', { className: 'fx-opt' }, h('input', { type: 'radio', name: 'fx-level', value: String(k), checked: s.strength === k }), h('span', {}, LEVEL[k][0], h('small', {}, LEVEL[k][1]))); }));
     const tone = h('select', {}, h('option', { value: 'warm' }, '다정하게'), h('option', { value: 'plain' }, '담백하게')); tone.value = s.tone;
     const grade = h('input', { type: 'text', value: s.grade, placeholder: '예: 고등학교 1학년', maxLength: 40 });
@@ -175,11 +179,12 @@
     function addRow(c) {
       const q = h('select', { 'aria-label': '문항' }, h('option', { value: '0' }, '전체'), qs.map(function(_, i) { return h('option', { value: String(i + 1) }, '문항 ' + (i + 1)); })); q.value = String(c.q || 0);
       const d = grow(h('textarea', { rows: 1, value: c.desc || '', placeholder: '수준별 기준', 'aria-label': '기준' }));
-      const row = h('div', { className: 'fx-crit' }, h('input', { type: 'text', value: c.name || '', placeholder: '채점 요소', 'aria-label': '채점 요소' }), h('input', { type: 'number', min: 0.5, max: 1000, value: c.max || (c.name ? '' : 5), step: 0.5, 'aria-label': '배점' }), q, d, h('button', { type: 'button', className: 'mini-btn del', 'aria-label': '채점 요소 지우기', onclick: function() { row.remove(); sum(); } }, '×'));
+      const kind = h('select', { 'aria-label': '채점 방식', title: '조건 확인형은 조건을 모두 채우면 배점 전부, 아니면 0점입니다', onchange: function() { hint(); } }, h('option', { value: 'points' }, '점수형'), h('option', { value: 'check' }, '조건 확인형')), hint = function() { d.placeholder = kind.value === 'check' ? '꼭 채워야 할 조건을 한 줄에 하나씩' : '수준별 기준'; }; kind.value = c.kind === 'check' ? 'check' : 'points'; hint();
+      const row = h('div', { className: 'fx-crit' }, h('input', { type: 'text', value: c.name || '', placeholder: '채점 요소', 'aria-label': '채점 요소' }), h('input', { type: 'number', min: 0.5, max: 1000, value: c.max || (c.name ? '' : 5), step: 0.5, 'aria-label': '배점' }), q, kind, d, h('button', { type: 'button', className: 'mini-btn del', 'aria-label': '채점 요소 지우기', onclick: function() { row.remove(); sum(); } }, '×'));
       row.addEventListener('input', sum);
       rows.append(row);
     }
-    function readRows() { return Array.prototype.map.call(rows.children, function(r) { const f = r.querySelectorAll('input,select,textarea'); return { name: f[0].value, max: Number(f[1].value), q: Number(f[2].value), desc: f[3].value }; }).filter(function(c) { return c.name.trim(); }); }
+    function readRows() { return Array.prototype.map.call(rows.children, function(r) { const f = r.querySelectorAll('input,select,textarea'); return { name: f[0].value, max: Number(f[1].value), q: Number(f[2].value), kind: f[3].value, desc: f[4].value }; }).filter(function(c) { return c.name.trim(); }); }
     const sumText = h('span', { className: 'fx-dim' });
     function sum() { sumText.textContent = '만점 ' + readRows().reduce(function(a, c) { return a + (c.max || 0); }, 0) + '점'; }
     s.criteria.forEach(addRow); if (!s.criteria.length) addRow({}); sum();
@@ -237,25 +242,57 @@
       } finally { file.value = ''; upBtn.disabled = againBtn.disabled = false; }
     }));
     const scoreBox = h('div', { className: 'f-group' }, h('label', {}, '모범답안과 인정 답안 (학생에게 보이지 않음)'), key,
-      h('label', { style: 'margin-top:14px' }, '채점 요소 · 배점 · 해당 문항 · 기준'), rows, h('div', { className: 'fx-row' }, btn('채점 요소 더하기', function() { addRow({}); }), btn('기준표에서 가져오기', function() {
+      h('label', { style: 'margin-top:14px' }, '채점 요소 · 배점 · 해당 문항 · 방식 · 기준'), rows, h('div', { className: 'fx-row' }, btn('채점 요소 더하기', function() { addRow({}); }), btn('기준표에서 가져오기', function() {
         const c = parseCriteria(rubric.value); if (!c.length) throw new Error('기준표에서 배점을 찾지 못했습니다. "논리 | 5 | 설명"처럼 적어 주세요.');
         rows.replaceChildren(); c.forEach(addRow); sum(); showToast('채점 요소 ' + c.length + '개를 가져왔습니다.');
       }), sumText));
-    function chosen() { return Array.prototype.map.call(modes.querySelectorAll('input:checked'), function(i) { return i.value; }); }
-    function sync() { scoreBox.style.display = chosen().indexOf('score') !== -1 ? 'block' : 'none'; }
-    sync();
+    const anchors = h('div', {}), addAnchor = function(x) {
+      if (anchors.children.length >= 3) throw new Error('기준 글은 세 편까지 넣을 수 있습니다.');
+      const row = h('div', { className: 'fx-anchor' }, grow(h('textarea', { rows: 3, value: (x && x.text) || '', maxLength: 3000, placeholder: '선생님이 직접 채점한 답안 (이름은 저절로 가립니다)', 'aria-label': '기준 글' })),
+        grow(h('textarea', { rows: 3, value: (x && x.score) || '', maxLength: 800, placeholder: '요소별 점수와 까닭. 예: 인물 분석 3점 - 성격만 말하고 근거가 한 가지', 'aria-label': '기준 글의 점수와 까닭' })),
+        h('button', { type: 'button', className: 'mini-btn del', 'aria-label': '기준 글 지우기', onclick: function() { row.remove(); } }, '×'));
+      anchors.append(row);
+    };
+    (s.anchors || []).forEach(addAnchor);
+    function readAnchors() { return !useAnchor.checked ? [] : Array.prototype.map.call(anchors.children, function(r) { const f = r.querySelectorAll('textarea'); return { text: f[0].value.trim(), score: f[1].value.trim() }; }).filter(function(x) { return x.text || x.score; }); }
+    // 채점 방식 세 가지를 채점 칸 맨 위에서 고른다
+    const card = function(input, title, note) { return h('label', { className: 'fx-opt' }, input, h('span', {}, title, h('small', {}, note))); };
+    const kindsNow = function() { return Array.prototype.slice.call(rows.querySelectorAll('select[aria-label="채점 방식"]')); };
+    const cond = h('input', { type: 'checkbox', onchange: function() { kindsNow().forEach(function(k) { k.value = cond.checked ? 'check' : 'points'; k.dispatchEvent(new Event('change')); }); } });
+    const condSync = function() { const k = kindsNow(); cond.checked = k.length > 0 && k.every(function(x) { return x.value === 'check'; }); };
+    rows.addEventListener('change', condSync); condSync();
+    const anchorBox = h('div', { className: 'f-group' }, h('label', {}, '기준 글'), h('p', { className: 'fx-dim' }, '선생님이 직접 채점한 답안을 넣으면 AI가 그 눈높이에 맞추어 채점합니다. 점수가 갈리는 경계의 바로 위와 아래 답안 두 편이 가장 좋습니다. 답안과 함께 요소별 점수와 까닭을 적어 주세요.'), anchors, h('div', { className: 'fx-row' }, btn('기준 글 더하기', function() { addAnchor(); })));
+    const useAnchor = h('input', { type: 'checkbox', checked: anchors.children.length > 0, onchange: function() { if (useAnchor.checked && !anchors.children.length) addAnchor(); anchorBox.style.display = useAnchor.checked ? '' : 'none'; } });
+    anchorBox.style.display = useAnchor.checked ? '' : 'none';
+    const twice = h('input', { type: 'checkbox', checked: s.double === true });
+    const moreBox = h('div', {}, h('div', { className: 'f-group' }, h('label', {}, '채점 방식 (필요한 것만 고릅니다)'), h('div', { className: 'fx-grid' },
+      card(cond, '조건 확인형', '조건을 모두 채우면 만점, 아니면 0점. 아래 채점 요소마다 따로 바꿀 수도 있습니다'),
+      card(useAnchor, '기준 글 채점', '선생님이 채점한 답안의 눈높이에 맞춤'),
+      card(twice, '두 번 채점', '점수가 갈린 요소는 비워서 알려 줌. AI 사용량이 한 번만큼 더 듭니다'))), anchorBox);
+    function chosen() { return Array.prototype.map.call(modes.querySelectorAll('input:checked'), function(i) { return i.value; }).concat(scoreOpt.querySelector('input').checked ? ['score'] : []); }
+    const manyNote = h('p', { className: 'fx-dim' }, '두세 가지만 고르는 것이 좋습니다. 너무 많이 고르면 학생이 읽고 고칠 수 있는 양을 넘어 오히려 효과가 떨어집니다.');
+    function sync() { manyNote.className = modes.querySelectorAll('input:checked').length > 3 ? 'fx-warn' : 'fx-dim'; scoreBox.style.display = showRow.style.display = moreBox.style.display = chosen().indexOf('score') !== -1 ? '' : 'none'; }
     const G = function(label, el, note) { return h('div', { className: 'f-group' }, h('label', {}, label), el, note && h('p', { className: 'fx-dim' }, note)); };
-    openModal(h('h2', {}, '피드백과 채점 설정'), h('p', { className: 'desc' }, currentAssignment.name), G('피드백 모드 (여러 개 고를 수 있습니다)', modes), G('피드백 강도', levels),
+    const Sec = function(title, note) { return h('div', { className: 'fx-sec' }, h('h3', {}, title), h('p', { className: 'fx-dim' }, note)); };
+    const showRow = h('div', { className: 'fx-row' }, h('label', {}, show, '점수와 수준을 학생에게 보이기'));
+    sync();
+    openModal(h('h2', {}, '피드백과 채점 설정'), h('p', { className: 'desc' }, currentAssignment.name),
+      Sec('피드백', '학생에게 돌려줄 말을 고릅니다. 채점만 하려면 비워 두어도 됩니다.'),
+      h('div', { className: 'f-group' }, h('label', {}, '피드백 종류 (여러 개 고를 수 있습니다)'), modes, manyNote), G('설명의 깊이', levels, '단계를 올려도 지적이 더 엄격해지지는 않습니다. 설명이 자세해지고 개수가 조금 늘어납니다.'),
       h('div', { className: 'fx-grid', style: 'margin-bottom:16px' }, h('div', { className: 'f-group' }, h('label', {}, '말투'), tone), h('div', { className: 'f-group' }, h('label', {}, '학년'), grade)),
-      G('채점 기준표', h('div', {}, h('div', { className: 'fx-row', style: 'margin-bottom:8px' }, upBtn, againBtn, file), h('p', { className: 'fx-dim' }, '사진, PDF, 엑셀(XLSX), CSV, HWP, HWPX, DOCX를 올릴 수 있습니다. 사진과 PDF는 아직 맥에서만 읽습니다. 글자는 이 컴퓨터에서 읽고, 이름을 가린 글만 AI에 보냅니다.'), rubric, readNote, checkBox)), scoreBox,
-      G('AI에 더 부탁할 말', extra), G('함께 가릴 말', hideBox, '이 과제에 들어온 학생 이름과 학번, 전화번호, 학교 이름은 저절로 가립니다. 그 밖에 가릴 말을 쉼표로 나누어 적으세요.'),
-      h('div', { className: 'fx-row' }, h('label', {}, revise, '돌려줄 때 고쳐 쓰기 열기'), h('label', {}, show, '점수와 수준을 학생에게 보이기')),
+      h('div', { className: 'fx-row', style: 'margin-bottom:6px' }, h('label', {}, revise, '돌려줄 때 고쳐 쓰기 열기')),
+      Sec('채점', '채점 요소마다 점수와 까닭을 씁니다. 피드백 없이 채점만 해도 됩니다.'),
+      h('div', { className: 'f-group' }, scoreOpt), moreBox, scoreBox, showRow,
+      Sec('함께 쓰는 자료', '피드백과 채점에 모두 쓰입니다.'),
+      G('채점 기준표', h('div', {}, h('div', { className: 'fx-row', style: 'margin-bottom:8px' }, upBtn, againBtn, file), h('p', { className: 'fx-dim' }, '사진, PDF, 엑셀(XLSX), CSV, HWP, HWPX, DOCX를 올릴 수 있습니다. 사진과 PDF는 아직 맥에서만 읽습니다. 글자는 이 컴퓨터에서 읽고, 이름을 가린 글만 AI에 보냅니다.'), rubric, readNote, checkBox)),
+      G('AI에 더 부탁할 말', extra, '위에서 고른 피드백 종류나 깊이, 말투와 어긋나면 여기 적은 말을 먼저 따릅니다. 채점 요소와 배점은 바꾸지 못합니다.'), G('함께 가릴 말', hideBox, '이 과제에 들어온 학생 이름과 학번, 전화번호, 학교 이름은 저절로 가립니다. 그 밖에 가릴 말을 쉼표로 나누어 적으세요.'),
       h('div', { className: 'fx-foot' }, btn('취소', closeModal), btn('저장', async function() {
-        const m = chosen(); if (!m.length) throw new Error('피드백 모드를 하나 이상 골라 주세요.');
+        const m = chosen(); if (!m.length) throw new Error('피드백 종류나 채점 가운데 하나 이상 골라 주세요.');
         if (m.indexOf('score') !== -1 && !readRows().length) throw new Error('채점 요소와 배점을 넣어 주세요.');
         if (m.indexOf('score') !== -1 && readRows().some(function(c) { return !(c.max > 0); })) throw new Error('배점이 빈 채점 요소가 있습니다. 배점을 적어 주세요.');
         if (m.indexOf('rubric') !== -1 && !rubric.value.trim()) throw new Error('채점 기준별 피드백을 하려면 채점 기준표를 넣어 주세요.');
-        const r = await gas('saveFeedbackSettings', currentAssignment.aid, { modes: m, strength: Number(levels.querySelector('input:checked').value), tone: tone.value, grade: grade.value, rubric: rubric.value, answerKey: key.value, extra: extra.value, criteria: readRows(), showScore: show.checked, revise: revise.checked }, hideBox.value);
+        if (readAnchors().some(function(x) { return !x.text || !x.score; })) throw new Error('기준 글에는 답안과 점수·까닭을 모두 적어 주세요.');
+        const r = await gas('saveFeedbackSettings', currentAssignment.aid, { modes: m, strength: Number(levels.querySelector('input:checked').value), tone: tone.value, grade: grade.value, rubric: rubric.value, answerKey: key.value, extra: extra.value, criteria: readRows(), anchors: readAnchors(), double: twice.checked, showScore: show.checked, revise: revise.checked }, hideBox.value);
         settings = r.settings; hide = r.hide; closeModal(); showToast('피드백 설정을 저장했습니다.');
       }, 'solid')));
   }
@@ -428,12 +465,13 @@
       if (fb.scores && fb.scores.length) {
         const big = h('div', { className: 'fx-total' }), tot = function() { const t = GK.total(fb.scores); big.innerHTML = t.left ? '<small>채점하지 않은 요소 ' + t.left + '개 · 지금까지 ' + t.got + ' / ' + t.max + '점</small>' : t.got + '<small> / ' + t.max + '점</small>'; };
         tot();
-        out.push(big, fb.scores.map(function(r) {
-          return h('div', { className: 'fx-score' }, h('div', { style: 'font-size:14px;font-weight:600' }, r.name, r.q ? h('div', { className: 'fx-dim' }, '문항 ' + r.q) : null),
+        out.push(h('h3', { className: 'fx-part' }, '채점'), big, fb.scores.map(function(r) {
+          return h('div', { className: 'fx-score' }, h('div', { style: 'font-size:14px;font-weight:600' }, r.name, r.q ? h('div', { className: 'fx-dim' }, '문항 ' + r.q) : null, r.score === null && /^\[확인 필요\]/.test(r.comment || '') ? h('div', { className: 'fx-warn', style: 'margin-top:6px;font-weight:600' }, '확인 필요') : null),
             h('div', { className: 'pt' }, h('input', { type: 'number', min: 0, max: r.max, step: 0.5, value: r.score === null ? '' : r.score, 'aria-label': r.name + ' 점수', oninput: function(e) { const v = e.target.value === '' ? null : Math.max(0, Math.min(r.max, Number(e.target.value))); r.score = v; tot(); touch(); }, onblur: function(e) { e.target.value = r.score === null ? '' : r.score; } }), '/ ' + r.max),
             h('div', { className: 'fx-item', style: 'margin:0' }, quote(r), area(r, 'comment', r.name + ' 점수의 까닭')));
         }));
       }
+      if (fb.scores && fb.scores.length) out.push(h('h3', { className: 'fx-part' }, '피드백'));
       out.push(head('총평'), area(fb, 'summary', '총평'));
       Object.keys(SECTION).forEach(function(k) { if (fb[k]) out.push(head(SECTION[k], function() { fb[k].push({ quote: '', comment: '', ok: true }); }), fb[k].map(function(x) { return h('div', { className: 'fx-item' }, quote(x), area(x, 'comment', SECTION[k]), del(fb[k], x)); })); });
       if (fb.rubric) out.push(head('채점 기준별 피드백'), fb.rubric.map(function(x) { return h('div', { className: 'fx-item' }, h('div', { className: 'fx-row' }, h('b', { style: 'flex:1;font-size:14px' }, x.criterion), h('input', { type: 'text', value: x.level, 'aria-label': x.criterion + ' 수준', style: 'width:110px', oninput: function(e) { x.level = e.target.value; touch(); } })), area(x, 'comment', x.criterion)); }));
@@ -533,7 +571,7 @@
   }
 
   // ── 출력 ───────────────────────────────────────────────
-  const PRINT = { fb: ['피드백지', '학생에게 나눠 줄 피드백'], growth: ['성장 기록지', '수정 전과 후를 나란히'], score: ['채점 결과지', '요소별 점수와 까닭'], essay: ['글 모음', '학생 글만 문집처럼'], wongoji: ['원고지', '20×20 원고지에 옮긴 글'], process: ['과정 기록지', '쓴 시간과 붙여넣기 기록'], list: ['학급 점수표', '한 표에 모두'] };
+  const PRINT = { fb: ['피드백지', '점수 없이 피드백만'], growth: ['성장 기록지', '수정 전과 후를 나란히'], score: ['채점 결과지', '요소별 점수와 까닭'], essay: ['글 모음', '학생 글만 문집처럼'], wongoji: ['원고지', '20×20 원고지에 옮긴 글'], process: ['과정 기록지', '쓴 시간과 붙여넣기 기록'], list: ['학급 점수표', '한 표에 모두'] };
   async function openPrint(only) {
     const visible = only || students, one = student;
     const kinds = h('div', { className: 'fx-grid' }, Object.keys(PRINT).map(function(k, i) { return h('label', { className: 'fx-opt' }, h('input', { type: 'radio', name: 'fx-print', value: k, checked: !i }), h('span', {}, PRINT[k][0], h('small', {}, PRINT[k][1]))); }));
@@ -558,8 +596,8 @@
       list.forEach(function(s) {
         const it = data.items[s.studentKey], vs = data.versions[s.studentKey] || [], name = s.studentIdLabel + (noName.checked ? '' : ' ' + s.name), c = { item: it, versions: vs }, ans = ver.value === 'first' && vs.length ? vs[0].answers : s.answers;
         let p = '';
-        if (k === 'fb' && it && it.status) p = GK.page('피드백지', title, name, GK.feedbackHtml(it.feedback, noScore.checked) + (note.checked && it.feedback.teacher_note ? '<p>교사 메모: ' + E(it.feedback.teacher_note) + '</p>' : ''));
-        if (k === 'score' && it && it.feedback.scores && it.feedback.scores.length) p = GK.page('채점 결과지', title, name, '<div class="gk-fb">' + GK.scoreHtml(it.feedback.scores) + '<p>' + E(it.feedback.summary) + '</p></div>' + (note.checked && it.feedback.teacher_note ? '<p>교사 메모: ' + E(it.feedback.teacher_note) + '</p>' : ''));
+        if (k === 'fb' && it && it.status && GK.feedbackHtml(it.feedback, true, true)) p = GK.page('피드백지', title, name, GK.feedbackHtml(it.feedback, noScore.checked, true) + (note.checked && it.feedback.teacher_note ? '<p>교사 메모: ' + E(it.feedback.teacher_note) + '</p>' : ''));
+        if (k === 'score' && it && it.feedback.scores && it.feedback.scores.length) p = GK.page('채점 결과지', title, name, '<div class="gk-fb">' + GK.scoreHtml(it.feedback.scores) + '</div>' + (note.checked && it.feedback.teacher_note ? '<p>교사 메모: ' + E(it.feedback.teacher_note) + '</p>' : ''));
         if (k === 'growth') { const l = GK.withNow(vs, s.answers); if (l.length > 1) p = GK.page('성장 기록지', title, name, GK.compareHtml(l, 0, l.length - 1, qs, noScore.checked ? null : [versionScore(c, l[0]), versionScore(c, l[l.length - 1])]) + '<div class="sign">고쳐 쓰면서 달라진 점과 배운 점</div>'); }
         if (k === 'essay' && hasText(s)) p = GK.page('학생 글', title, name, GK.essayHtml(qs, ans));
         if (k === 'wongoji' && hasText(s)) p = GK.wongojiPages(title, name, qs, ans);
@@ -576,13 +614,50 @@
     function sync() { const l = kinds.querySelector('input:checked').value === 'list'; csvBtn.style.display = sheetBtn.style.display = l ? '' : 'none'; }
     kinds.addEventListener('change', sync); sync();
     openModal(h('h2', {}, '출력'), h('p', { className: 'desc' }, '인쇄 창에서 대상을 "PDF로 저장"으로 바꾸면 PDF가 됩니다.'), h('div', { className: 'f-group' }, kinds), h('div', { className: 'fx-grid' }, h('div', { className: 'f-group' }, h('label', {}, '학생'), who), h('div', { className: 'f-group' }, h('label', {}, '글 (글 모음, 원고지)'), ver)),
-      h('div', { className: 'fx-row' }, h('label', {}, noName, '이름 빼고 학번만'), h('label', {}, noScore, '점수 빼기 (피드백지, 성장 기록지)'), h('label', {}, note, '교사 메모 넣기')),
+      h('div', { className: 'fx-row' }, h('label', {}, noName, '이름 빼고 학번만'), h('label', {}, noScore, '점수와 수준 빼기 (피드백지, 성장 기록지)'), h('label', {}, note, '교사 메모 넣기')),
       h('div', { className: 'fx-foot' }, btn('닫기', closeModal), sheetBtn, csvBtn, btn('워드 파일', async function() { const r = await make(); GK.saveFile(fname(r), r.html, true); told(r); }), btn('HTML 파일', async function() { const r = await make(); GK.saveFile(fname(r), r.html, false); told(r); }), btn('인쇄 · PDF', async function() { const r = await make(); told(r); GK.print(r.html, r.wide); }, 'solid')));
   }
 
   // ── 화면에 붙이기 ──────────────────────────────────────
   const bar = document.querySelector('.toggle-group');
-  bar.prepend(h('button', { id: 'fx-ai', type: 'button', className: 'btn state-neutral', onclick: function() { connect(); } }, 'AI 로그인'), btn('피드백 설정', openSettings), btn('출력', function() { return openPrint(null); }));
+  // ── 서로 읽기: 켜고 끄기, 학생들이 남긴 댓글 보기 ──────────
+  const peerBtn = btn('서로 읽기', openPeer);
+  function peerLabel() { const p = (currentAssignment && currentAssignment.peer) || {}; peerBtn.textContent = '서로 읽기: ' + (p.live || p.after ? '켜짐' : '꺼짐'); }
+  async function openPeer() {
+    const aid = currentAssignment.aid, r = await gas('getPeerComments', aid);
+    const card = function(input, title, note) { return h('label', { className: 'fx-opt' }, input, h('span', {}, title, h('small', {}, note))); };
+    const box = function(on) { return h('input', { type: 'checkbox', checked: on }); };
+    const live = box(r.peer.live), after = box(r.peer.after), anon = box(r.peer.anon);
+    const who = function(k) { return String(k).replace('|', ' '); };
+    const list = h('div', {});
+    function draw() {
+      const rows = r.comments.slice().reverse();
+      list.replaceChildren.apply(list, rows.length ? rows.map(function(c) {
+        const off = c.state === 'hidden', gone = c.state === 'deleted';
+        return h('div', { className: 'fx-item', style: off || gone ? 'opacity:.6' : '' },
+          h('div', { className: 'fx-row', style: 'justify-content:space-between;margin:0 0 4px' },
+            h('span', { style: 'font-size:13px;font-weight:600' }, who(c.from) + ' → ' + who(c.to), h('span', { className: 'fx-dim', style: 'font-weight:400;margin-left:8px' }, c.at.slice(5, 16) + (gone ? ' · 학생이 지움' : off ? ' · 가림' : ''))),
+            gone ? null : btn(off ? '다시 보이기' : '가리기', async function() { await gas('setPeerCommentHidden', aid, c.id, !off); c.state = off ? '' : 'hidden'; draw(); })),
+          c.quote ? h('div', { className: 'fx-dim', 'data-raw': '', style: 'margin:0 0 2px' }, '“' + c.quote + '”') : null,
+          h('div', { 'data-raw': '', style: 'font-size:14px;line-height:1.6' }, c.text));
+      }) : [h('p', { className: 'fx-dim' }, '아직 학생들이 남긴 댓글이 없습니다.')]);
+    }
+    draw();
+    openModal(h('h2', {}, '서로 읽기'), h('p', { className: 'desc' }, '같은 반 학생끼리 서로의 글을 읽게 합니다. 켜고 끈 것은 학생이 글을 저장할 때 학생 화면에 반영됩니다. 바로 보이지 않으면 학생 화면을 새로 고치게 해 주세요.'),
+      h('div', { className: 'fx-grid' },
+        card(live, '쓰는 동안 함께 보기', '글쓰기 화면 옆에 친구들이 쓰고 있는 글이 보입니다. 읽기만 되고 복사는 막습니다'),
+        card(after, '제출한 뒤 읽고 댓글', '자기 글을 제출한 학생만 친구들이 제출한 글을 읽고 댓글을 남깁니다'),
+        card(anon, '이름 가리기', '학생 화면에는 ‘글쓴이 123’처럼 보입니다. 선생님에게는 실제 이름이 보입니다')),
+      h('p', { className: 'fx-dim' }, '제출한 뒤에도 학생은 글을 고쳐 다시 제출할 수 있습니다. 친구 글을 읽고 고쳐 쓰게 하려는 것이 아니라면, 다 읽기 전에 [작성 허용]을 꺼 주세요.'),
+      h('h3', { className: 'fx-part' }, '학생들이 남긴 댓글 ' + r.comments.length), list,
+      h('div', { className: 'fx-foot' }, btn('닫기', closeModal), btn('저장', async function() {
+        const s = await gas('savePeerSettings', aid, { live: live.checked, after: after.checked, anon: anon.checked });
+        if (currentAssignment.aid === aid) { currentAssignment.peer = s.peer; peerLabel(); }
+        closeModal(); showToast('서로 읽기 설정을 저장했습니다.');
+      }, 'solid')));
+  }
+  setInterval(peerLabel, 1500);
+  bar.prepend(h('button', { id: 'fx-ai', type: 'button', className: 'btn state-neutral', onclick: function() { connect(); } }, 'AI 로그인'), btn('피드백 설정', openSettings), btn('출력', function() { return openPrint(null); }), peerBtn);
   // 명단에서 고른 학생에게만 피드백을 만들고 돌려준다
   let chosen = {}, chosenAid = '', visible = [];
   const isNew = function(s) { const f = s.fb || {}, at = f.revisedAt && f.revisedAt > (s.submittedAt || '') ? f.revisedAt : s.submittedAt; return hasText(s) && !!at && !(f.madeAt && f.madeAt >= at); };

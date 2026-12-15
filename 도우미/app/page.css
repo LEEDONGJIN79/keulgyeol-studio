@@ -53,3 +53,4 @@ body.two main.setup{width:100%;max-width:700px;padding:48px 36px 48px}body.two h
 .upbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:46px;padding:7px 16px;background:#fdf2ec;border-bottom:1px solid #dfa78e;font-size:14px;grid-column:1/-1}
 .upbar span{color:var(--sub);flex:1;min-width:200px}.upbar a{background:var(--accent);color:#fff;font-weight:600;text-decoration:none;border-radius:7px;padding:6px 13px}.upbar a:hover{background:#8f3f23}.upbar button{padding:5px 11px}
 body.dash .upbar{position:fixed;top:0;left:0;right:0;height:46px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}body.dash .upbar span{overflow:hidden;text-overflow:ellipsis}body.dash.hasup iframe{top:46px;height:calc(100% - 46px)}
+html[lang="ja"] *,html[lang="zh"] *{word-break:normal!important}
