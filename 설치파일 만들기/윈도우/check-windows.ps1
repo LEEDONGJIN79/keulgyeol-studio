@@ -6,9 +6,13 @@ foreach ($f in 'launcher.pyw','icon.ico','python\pythonw.exe','helper\helper.py'
 $lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '글결 스튜디오 v2.lnk'
 if (-not (Test-Path $lnk)) { throw "바탕 화면 아이콘이 없습니다" }
 $s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
-Write-Host "아이콘이 여는 것: $($s.TargetPath) $($s.Arguments)"
-if (-not (Test-Path $s.TargetPath)) { throw "아이콘이 가리키는 파일이 없습니다" }
-if ($Launch) { Start-Process $s.TargetPath -ArgumentList $s.Arguments -WorkingDirectory $s.WorkingDirectory }
+$item = (New-Object -ComObject Shell.Application).Namespace((Split-Path $lnk)).ParseName((Split-Path $lnk -Leaf))
+$link = if ($item -and $item.IsLink) { $item.GetLink } else { $null }
+Write-Host "아이콘이 여는 것(1): [$($s.TargetPath)] [$($s.Arguments)]"
+Write-Host "아이콘이 여는 것(2): [$($link.Path)] [$($link.Arguments)]"
+Write-Host "아이콘 파일 크기: $((Get-Item $lnk).Length)"
+# 선생님이 아이콘을 두 번 누르는 것과 똑같이 연다
+if ($Launch) { Start-Process -FilePath $lnk }
 $ok = $false
 foreach ($i in 1..60) {
   try { $r = Invoke-WebRequest http://127.0.0.1:8765/setup -UseBasicParsing -TimeoutSec 3; if ($r.StatusCode -eq 200 -and "$($r.Headers.Server)" -like 'Geulgyeol*') { $ok = $true; break } } catch { }

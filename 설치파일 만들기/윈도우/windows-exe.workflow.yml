@@ -31,6 +31,7 @@ jobs:
           & payload\python\python.exe -X utf8 -B payload\install.py
           if ($LASTEXITCODE -ne 0) { throw "install.py 실패" }
           pwsh -File .github\scripts\check-windows.ps1
+          if ($LASTEXITCODE -ne 0) { throw "압축 파일 설치 확인 실패" }
           & "$env:LOCALAPPDATA\KeulgyeolStudio\python\python.exe" -X utf8 -B "$env:LOCALAPPDATA\KeulgyeolStudio\install.py" --uninstall
           Start-Sleep 8
           if (Test-Path "$env:LOCALAPPDATA\KeulgyeolStudio\helper") { throw "지운 뒤에도 폴더가 남았습니다" }
@@ -48,9 +49,11 @@ jobs:
         run: |
           Start-Process -Wait out\KeulgyeolStudio-v2-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install.log'
           pwsh -File .github\scripts\check-windows.ps1 -Launch
+          if ($LASTEXITCODE -ne 0) { Get-Content install.log -Tail 60; throw "exe 설치 확인 실패" }
           # 켜진 채로 한 번 더 설치(업데이트)해도 되는지
           Start-Process -Wait out\KeulgyeolStudio-v2-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install2.log'
           pwsh -File .github\scripts\check-windows.ps1 -Launch
+          if ($LASTEXITCODE -ne 0) { throw "다시 설치한 뒤 확인 실패" }
           $un = Get-ChildItem "$env:LOCALAPPDATA\KeulgyeolStudio\unins*.exe" | Select-Object -First 1
           Start-Process -Wait $un.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
           Start-Sleep 5
