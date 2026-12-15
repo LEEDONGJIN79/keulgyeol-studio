@@ -1,0 +1,23 @@
+﻿# 설치된 글결 스튜디오가 제대로 놓였고 켜지는지 본다.
+param([switch]$Launch)
+$ErrorActionPreference = 'Stop'
+$d = "$env:LOCALAPPDATA\KeulgyeolStudio"
+foreach ($f in 'launcher.pyw','icon.ico','python\pythonw.exe','helper\helper.py') { if (-not (Test-Path "$d\$f")) { throw "없음: $f" } }
+$lnk = Join-Path ([Environment]::GetFolderPath('Desktop')) '글결 스튜디오 v2.lnk'
+if (-not (Test-Path $lnk)) { throw "바탕 화면 아이콘이 없습니다" }
+$s = (New-Object -ComObject WScript.Shell).CreateShortcut($lnk)
+Write-Host "아이콘이 여는 것: $($s.TargetPath) $($s.Arguments)"
+if (-not (Test-Path $s.TargetPath)) { throw "아이콘이 가리키는 파일이 없습니다" }
+if ($Launch) { Start-Process $s.TargetPath -ArgumentList $s.Arguments -WorkingDirectory $s.WorkingDirectory }
+$ok = $false
+foreach ($i in 1..60) {
+  try { $r = Invoke-WebRequest http://127.0.0.1:8765/setup -UseBasicParsing -TimeoutSec 3; if ($r.StatusCode -eq 200 -and "$($r.Headers.Server)" -like 'Geulgyeol*') { $ok = $true; break } } catch { }
+  Start-Sleep -Milliseconds 500
+}
+if (-not $ok) { throw "도우미가 켜지지 않았습니다" }
+$info = Invoke-RestMethod http://127.0.0.1:8765/api/info -Method Post -Body '{}' -ContentType 'application/json' -Headers @{ 'X-Geulgyeol' = '1'; 'Origin' = 'http://127.0.0.1:8765' }
+Write-Host "켜짐. 버전 $($info.version), 윈도우로 인식: $($info.win)"
+if (-not $info.win) { throw "윈도우로 인식하지 못했습니다" }
+# /open 은 설정 전이면 처음 설정 화면으로 보낸다
+$o = Invoke-WebRequest http://127.0.0.1:8765/open -UseBasicParsing -MaximumRedirection 0 -SkipHttpErrorCheck
+Write-Host "아이콘을 누르면 가는 곳: $($o.Headers.Location)"

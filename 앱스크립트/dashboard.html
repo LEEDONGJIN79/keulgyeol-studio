@@ -1304,7 +1304,7 @@
 
     <footer style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--ink-muted);">
       <span>글결 스튜디오 v2 — 교실 글쓰기 · 집필 진실성 통합 관제 콘솔</span>
-      <span style="font-weight:600;color:var(--ink-secondary);">세명고 이동진 제작</span>
+      <span style="font-weight:600;color:var(--ink-secondary);">세명고 이동진 제작 <span id="app-version" data-raw style="font-weight:400;color:var(--ink-muted);margin-left:6px;"></span></span>
     </footer>
   </div>
 </div>
@@ -1483,6 +1483,7 @@
 
 <script>
   const BOOT = <?!= bootJson ?>;
+  document.addEventListener('DOMContentLoaded', function() { const v = document.getElementById('app-version'); if (v && BOOT.appVersion) v.textContent = BOOT.appVersion; });
 
   let teacherToken = '';
   // 화면 색: 고른 색은 설정으로 저장되어 다른 기기에서도 같게 보인다

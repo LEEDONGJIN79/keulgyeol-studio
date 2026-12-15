@@ -18,6 +18,8 @@
 // 상수 정의
 // ─────────────────────────────────────────────────────────
 
+// 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
+const APP_VERSION = '2.0.2';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -84,7 +86,7 @@ const ANSWERS_MAX = 44000;
 
 /** 시트 메뉴와 안내 탭의 다른 언어 문구. 시트는 앱에서 고른 언어를 알 수 없으므로 구글 계정의 언어를 따른다. */
 const SHEET_I18N = {
-  en: { tab: 'Guide (English)', menu: ['Keulgyeol Studio', '📊 Dashboard · assignments', '🔗 Show current assignment link', '✏️ Allow writing (current assignment)', '🔒 Lock writing (current assignment)', '🎁 Make a copy to share with other teachers', '🔑 Set or reset the teacher password'], lines: [
+  en: { tab: 'Guide (English)', menu: ['Keulgyeol Studio', '📊 Dashboard · assignments', '🔗 Show current assignment link', '✏️ Allow writing (current assignment)', '🔒 Lock writing (current assignment)', '🎁 Make a copy to share with other teachers', '🔑 Set or reset the teacher password', '🏠 Show my dashboard address'], lines: [
     'Keulgyeol Studio v2 — 1-minute first setup for teachers (made by Lee Dongjin, Semyeong High School)',
     'Once this file is copied to your own Drive, do the three steps below just once. After that you can create assignments without limit.',
     '',
@@ -102,7 +104,7 @@ const SHEET_I18N = {
     'In the teacher dashboard, [New assignment] creates the folder, student documents, review sheet, student link and QR code in your Drive.',
     '',
     '[Important] AI feedback and scoring are for reference only. The teacher must read and check each student\'s writing before using them.'] },
-  ja: { tab: 'ガイド (日本語)', menu: ['Keulgyeol Studio', '📊 ダッシュボード · 課題の管理', '🔗 現在の課題リンクを見る', '✏️ 現在の課題の作成を許可', '🔒 現在の課題の作成をロック', '🎁 他の先生に配る共有用コピーを作る', '🔑 教師用パスワードの設定・リセット'], lines: [
+  ja: { tab: 'ガイド (日本語)', menu: ['Keulgyeol Studio', '📊 ダッシュボード · 課題の管理', '🔗 現在の課題リンクを見る', '✏️ 現在の課題の作成を許可', '🔒 現在の課題の作成をロック', '🎁 他の先生に配る共有用コピーを作る', '🔑 教師用パスワードの設定・リセット', '🏠 自分のダッシュボードのアドレスを見る'], lines: [
     'Keulgyeol Studio v2 — 先生用 はじめの1分設定ガイド (セミョン高校 イ・ドンジン制作)',
     'このファイルのコピーを自分のドライブに作ったら、下の3ステップを一度だけ行ってください。その後は課題をいくつでも作れます。',
     '',
@@ -120,7 +122,7 @@ const SHEET_I18N = {
     '教師用ダッシュボードで [新しい課題] を押すだけで、課題フォルダ・生徒の文書・点検シート・生徒用リンクと QR がドライブに自動で作られます。',
     '',
     '[重要] AI のフィードバックと採点は参考用です。必ず教師が生徒の文章を直接読んで確認してから使ってください。'] },
-  de: { tab: 'Anleitung (Deutsch)', menu: ['Keulgyeol Studio', '📊 Dashboard · Aufgaben verwalten', '🔗 Link der aktuellen Aufgabe anzeigen', '✏️ Schreiben freigeben (aktuelle Aufgabe)', '🔒 Schreiben sperren (aktuelle Aufgabe)', '🎁 Kopie zum Weitergeben an Kolleg:innen erstellen', '🔑 Passwort für Lehrkräfte setzen oder zurücksetzen'], lines: [
+  de: { tab: 'Anleitung (Deutsch)', menu: ['Keulgyeol Studio', '📊 Dashboard · Aufgaben verwalten', '🔗 Link der aktuellen Aufgabe anzeigen', '✏️ Schreiben freigeben (aktuelle Aufgabe)', '🔒 Schreiben sperren (aktuelle Aufgabe)', '🎁 Kopie zum Weitergeben an Kolleg:innen erstellen', '🔑 Passwort für Lehrkräfte setzen oder zurücksetzen', '🏠 Meine Dashboard-Adresse anzeigen'], lines: [
     'Keulgyeol Studio v2 — Ersteinrichtung in 1 Minute für Lehrkräfte (erstellt von Lee Dongjin, Semyeong High School)',
     'Wenn Sie diese Datei in Ihr eigenes Drive kopiert haben, führen Sie die drei Schritte unten nur einmal aus. Danach können Sie beliebig viele Aufgaben anlegen.',
     '',
@@ -138,7 +140,7 @@ const SHEET_I18N = {
     'Im Dashboard erzeugt [Neue Aufgabe] automatisch Ordner, Schülerdokumente, Kontrolltabelle sowie Link und QR-Code in Ihrem Drive.',
     '',
     '[Wichtig] KI-Feedback und Bewertung dienen nur als Orientierung. Die Lehrkraft muss jeden Text selbst lesen und prüfen, bevor sie verwendet werden.'] },
-  zh: { tab: '指南 (中文)', menu: ['Keulgyeol Studio', '📊 控制台 · 作业管理', '🔗 查看当前作业链接', '✏️ 允许写作(当前作业)', '🔒 锁定写作(当前作业)', '🎁 制作分享给其他教师的副本', '🔑 设置或重置教师密码'], lines: [
+  zh: { tab: '指南 (中文)', menu: ['Keulgyeol Studio', '📊 控制台 · 作业管理', '🔗 查看当前作业链接', '✏️ 允许写作(当前作业)', '🔒 锁定写作(当前作业)', '🎁 制作分享给其他教师的副本', '🔑 设置或重置教师密码', '🏠 查看我的控制台地址'], lines: [
     'Keulgyeol Studio v2 — 教师初次设置指南(1分钟) (世明高中 李东镇 制作)',
     '把本文件的副本保存到自己的云端硬盘后，只需完成下面三步一次，之后即可无限创建作业。',
     '',
@@ -177,6 +179,7 @@ function onOpen(e) {
       .createMenu(m ? m[0] : '글쓰기 점검 관리')
       .addItem(m ? m[1] : '📊 점검 대시보드 · 과제/문제 관리', 'showDashboardModal')
       .addItem(m ? m[2] : '🔗 현재 과제 링크 보기', 'showActiveLinksDialog')
+      .addItem(m && m[7] ? m[7] : '🏠 내 대시보드 주소 보기', 'showMyDashboardAddress')
       .addSeparator()
       .addItem(m ? m[3] : '✏️ 현재 과제 작성 허용', 'allowWritingFromMenu')
       .addItem(m ? m[4] : '🔒 현재 과제 작성 잠금', 'lockWritingFromMenu')
@@ -270,6 +273,7 @@ function createShareableCopyFromMenu() {
 function showDashboardModal() {
   const boot = {
     fromSheetModal: true,
+    appVersion: APP_VERSION,
     hasPin: !!getTeacherPin_(),
     autoTeacherToken: createTeacherToken_(),
     initialAid: getActiveAid_() || '',
@@ -282,6 +286,28 @@ function showDashboardModal() {
     .setWidth(1180)
     .setHeight(800);
   SpreadsheetApp.getUi().showModalDialog(html, '글결 스튜디오 v2 — 교사용 점검 대시보드');
+}
+
+/** 컴퓨터를 바꾸었을 때 설치 프로그램에 붙여넣을 주소를 보여 준다. */
+function showMyDashboardAddress() {
+  const ui = SpreadsheetApp.getUi();
+  const base = resolveWebAppBaseUrl_('');
+  if (!base) {
+    ui.alert('아직 대시보드 주소가 없습니다', '이 사본을 아직 배포하지 않았거나 주소를 등록하지 않았습니다. 설치 프로그램의 [처음 설정] 안내에 따라 배포해 주세요.', ui.ButtonSet.OK);
+    return;
+  }
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:-apple-system,BlinkMacSystemFont,\'Noto Sans KR\',sans-serif;padding:22px;background:#faf6ec;color:#2b251f;line-height:1.6;border-top:3px solid #b85c38;">' +
+    '<p style="margin:0 0 12px;font-size:13.5px;">컴퓨터를 바꾸었거나 다시 설치했다면, 이 주소를 설치 프로그램의 [전에 쓰던 대시보드 다시 연결하기]에 붙여넣으세요.</p>' +
+    '<input id="u" readonly value="' + escapeHtml_(base) + '" onclick="this.select()" style="width:100%;padding:10px;background:#fffdf9;border:1.5px solid #b85c38;border-radius:6px;font-family:monospace;font-size:13px;color:#2b251f;box-sizing:border-box;">' +
+    '<div style="display:flex;gap:8px;align-items:center;margin-top:12px;">' +
+    '<button onclick="var e=document.getElementById(\'u\');e.select();document.execCommand(\'copy\');document.getElementById(\'m\').style.display=\'inline\';" style="background:#a84e2e;color:#fff;border:none;padding:9px 15px;border-radius:6px;cursor:pointer;font-weight:600;">주소 복사</button>' +
+    '<a href="' + escapeHtml_(base + '?mode=teacher') + '" target="_blank" style="background:#fffdf9;color:#2b251f;border:1px solid #c8baa2;text-decoration:none;padding:9px 14px;border-radius:6px;font-size:13px;font-weight:600;">대시보드 열기</a>' +
+    '<span id="m" style="display:none;color:#276749;font-size:13px;font-weight:600;">복사했습니다.</span>' +
+    '<button onclick="google.script.host.close()" style="margin-left:auto;background:#fffdf9;color:#2b251f;border:1px solid #c8baa2;padding:9px 14px;border-radius:6px;cursor:pointer;">닫기</button>' +
+    '</div><p style="margin:12px 0 0;font-size:12px;color:#6e6253;">버전 ' + APP_VERSION + '</p></div>'
+  ).setWidth(560).setHeight(250);
+  ui.showModalDialog(html, '내 대시보드 주소');
 }
 
 function showActiveLinksDialog() {
@@ -462,6 +488,7 @@ function doGet(e) {
     }
     const boot = {
       fromSheetModal: false,
+      appVersion: APP_VERSION,
       lang: uiLang_(params),
       theme: uiTheme_(),
       langAsked: UI_LANGS.indexOf(String(params.lang || '')) !== -1,

@@ -169,7 +169,8 @@ Mac: move Keulgyeol Studio v2 (글결 스튜디오 v2) from Applications to the 
 - Before text is sent to an AI, student names and numbers are replaced with placeholders such as `[이름1]`. The mapping between real names and placeholders exists only in this computer's memory. The teacher can add more words to hide (for example the school name).
 - The masked text goes to the AI company the teacher has signed in to (Anthropic, OpenAI, or Google). How it is handled there follows that company's terms and the settings of the teacher's account.
 - Automatic masking is not perfect. If a student writes identifying details inside the text itself (a nickname, a home address, family circumstances), those may remain. Please read sensitive writing yourself before sending it to an AI.
-- Fonts and the QR-code library are loaded from outside addresses (Google Fonts, jsDelivr). No student writing is sent to them, but connection records such as IP addresses may be kept by those services.
+- To tell you about new versions, the program reads one small file holding a version number from GitHub. Nothing is sent.
+- Fonts are loaded from outside addresses (Google Fonts, jsDelivr). No student writing is sent to them, but connection records such as IP addresses may be kept by those services.
 
 </details>
 

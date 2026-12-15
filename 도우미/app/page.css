@@ -13,8 +13,8 @@ button{cursor:pointer;font-weight:600}button:hover{background:#faf6ec}button.pri
 label.chk{display:flex;gap:9px;align-items:flex-start;margin:10px 0 2px}label.chk input{margin-top:6px}
 code{display:block;background:#f3ecdc;border-radius:6px;padding:8px 10px;font-size:12.5px;word-break:break-all;margin:8px 0}
 #link{background:#fdf2ec;border:1px solid #dfa78e;border-radius:10px;padding:16px 18px;margin-bottom:14px}#link p{margin:4px 0 10px}
-#msg{color:#b91c1c;font-weight:600;min-height:1.6em}
-.setup{max-width:660px}.setup .card{padding:20px 24px}.setup .card p{margin:8px 0 12px}.setup ol{margin:10px 0;padding-left:22px}.setup li{margin:7px 0}.setup #url{flex:1;min-width:260px}.setup .card p.dim{font-size:13.5px;margin:10px 0 0}.setup #msg{margin:10px 0 0}
+#msg,#msg2{color:#b91c1c;font-weight:600;min-height:1.6em}
+.setup{max-width:660px}.setup .card{padding:20px 24px}.setup .card p{margin:8px 0 12px}.setup ol{margin:10px 0;padding-left:22px}.setup li{margin:7px 0}.setup #url,.setup #url2{flex:1;min-width:260px}.setup #recon .row{margin-top:14px}.setup .card p.dim{font-size:13.5px;margin:10px 0 0}.setup #msg{margin:10px 0 0}
 .must{background:#fbeae7;border:1px solid #d99a90;border-radius:8px;padding:11px 14px;color:#8f2d20}
 button.link{border:0;background:none;padding:4px 0;color:var(--sub);text-decoration:underline;font-weight:400}
 body.dash{overflow:hidden}body.dash iframe{position:fixed;inset:0;width:100%;height:100%;border:0}
@@ -50,3 +50,6 @@ body.two main.setup{width:100%;max-width:700px;padding:48px 36px 48px}body.two h
 @media(max-width:980px){body.two{display:block}.hero{position:static;height:auto;padding:30px 22px 24px}.shot{display:none}.feats{grid-template-columns:1fr}body.two main.setup{padding:26px 18px 40px;margin:0 auto}}
 .hero.light .feats b{color:#b85c38}
 .langbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;color:var(--sub)}.langbar select{padding:5px 9px;font-size:13px}
+.upbar{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;min-height:46px;padding:7px 16px;background:#fdf2ec;border-bottom:1px solid #dfa78e;font-size:14px;grid-column:1/-1}
+.upbar span{color:var(--sub);flex:1;min-width:200px}.upbar a{background:var(--accent);color:#fff;font-weight:600;text-decoration:none;border-radius:7px;padding:6px 13px}.upbar a:hover{background:#8f3f23}.upbar button{padding:5px 11px}
+body.dash .upbar{position:fixed;top:0;left:0;right:0;height:46px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}body.dash .upbar span{overflow:hidden;text-overflow:ellipsis}body.dash.hasup iframe{top:46px;height:calc(100% - 46px)}

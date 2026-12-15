@@ -28,7 +28,10 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.0.1"
+VERSION = "2.0.2"
+# 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
+VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
+DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
 # 선생님들이 자기 드라이브로 가져갈 원본. 고칠 때는 이 파일 안의 코드를 새로 넣어 주소가 바뀌지 않게 한다
 TEMPLATE = "https://docs.google.com/spreadsheets/d/1wtuQNSLonRH3ZUTkycDnawCfVMfnOw2JBCAkeoGDlUw/copy"
 PORT = int(os.environ.get("GEULGYEOL_PORT", "8765"))
@@ -304,7 +307,7 @@ def frames(u):
 
 
 DASH = ('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>글결 스튜디오 v2</title>'
-        '<link rel="stylesheet" href="/page.css"></head><body class="dash"><iframe title="글결 스튜디오 대시보드" src="%s" allow="clipboard-read; clipboard-write; fullscreen"></iframe></body></html>')
+        '<link rel="stylesheet" href="/page.css"></head><body class="dash"><iframe title="글결 스튜디오 대시보드" src="%s" allow="clipboard-read; clipboard-write; fullscreen"></iframe><script src="/i18n.js"></script><script src="/update.js"></script></body></html>')
 
 
 LANGS = ("ko", "en", "ja", "de", "zh")
@@ -361,6 +364,35 @@ def setup(b):
     return {"ok": True, "dashboard": u}
 
 
+_latest = {"at": 0.0, "v": "", "busy": False}
+
+
+def vt(s):
+    return tuple(int(x) for x in re.findall(r"\d+", s or "")[:4])
+
+
+def check_update():
+    """새 버전이 나왔는지 본다. 인터넷이 안 되면 조용히 넘어간다."""
+    try:
+        body, _ = fetch(os.environ.get("GEULGYEOL_VERSION_URL") or VERSION_URL)
+        v = json.loads(body).get("version")
+        if isinstance(v, str) and re.fullmatch(r"\d+(?:\.\d+){1,3}", v):
+            _latest["v"] = v
+    except (Bad, ValueError, AttributeError):
+        pass
+    finally:
+        _latest["busy"] = False
+
+
+def update(b):
+    """새 버전 알림에 쓸 정보. 여섯 시간에 한 번만 다시 묻고, 묻는 동안 화면을 기다리게 하지 않는다."""
+    if time.time() - _latest["at"] > 6 * 3600 and not _latest["busy"]:
+        _latest["at"], _latest["busy"] = time.time(), True
+        threading.Thread(target=check_update, daemon=True).start()
+    kind = "windows.zip" if sys.platform == "win32" else "mac.pkg" if sys.platform == "darwin" else "linux.tar.gz"
+    return {"version": VERSION, "latest": _latest["v"], "newer": vt(_latest["v"]) > vt(VERSION), "url": DOWNLOAD + kind, "checking": _latest["busy"]}
+
+
 def login(b):
     providers.login(provider(b.get("provider")))
     return {"ok": True}
@@ -383,8 +415,8 @@ def quit_(b):
     return {"ok": True}
 
 
-OPS = {"state": state, "choose": choose, "preview": preview, "generate": generate, "file": read_file, "organize": organize, "dashboard": set_dashboard, "setup": setup, "info": info, "lang": set_lang, "login": login, "terminal": open_terminal, "quit": quit_}
-FILES = {"/": ("page.html", "text/html"), "/page.js": ("page.js", "text/javascript"), "/page.css": ("page.css", "text/css"), "/setup": ("setup.html", "text/html"), "/setup.js": ("setup.js", "text/javascript")}
+OPS = {"state": state, "choose": choose, "preview": preview, "generate": generate, "file": read_file, "organize": organize, "dashboard": set_dashboard, "setup": setup, "info": info, "lang": set_lang, "login": login, "update": update, "terminal": open_terminal, "quit": quit_}
+FILES = {"/": ("page.html", "text/html"), "/page.js": ("page.js", "text/javascript"), "/page.css": ("page.css", "text/css"), "/setup": ("setup.html", "text/html"), "/setup.js": ("setup.js", "text/javascript"), "/update.js": ("update.js", "text/javascript")}
 
 
 class H(BaseHTTPRequestHandler):
