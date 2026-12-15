@@ -11,6 +11,7 @@ NAME = "글결 스튜디오 v2"
 SRC = os.path.dirname(os.path.abspath(__file__))
 DEST = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "KeulgyeolStudio")
 NOWIN = 0x08000000 if sys.platform == "win32" else 0
+WHY = []      # 바로 가기를 만들지 못한 까닭
 
 
 def ps(script, *args):
@@ -22,9 +23,12 @@ def ps(script, *args):
     for i, a in enumerate(args):
         env["GG%d" % i] = a
     try:
-        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script], capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=60, env=env)
-    except (OSError, subprocess.TimeoutExpired):
+        r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", "$ErrorActionPreference='Stop';" + script], capture_output=True, text=True, errors="replace", creationflags=NOWIN, timeout=60, env=env)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        WHY.append(type(e).__name__)
         return ""
+    if r.returncode != 0:
+        WHY.append((r.stderr or r.stdout).strip()[:400])
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
@@ -58,8 +62,11 @@ def install():
             except OSError:
                 pass
     made = 0
-    make = ("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:GG0);$s.TargetPath=$env:GG1;$s.Arguments=$env:GG2;"
-            "$s.WorkingDirectory=$env:GG3;$s.IconLocation=$env:GG4;$s.Description=$env:GG5;$s.Save();'ok'")
+    # 바로 가기를 만드는 도구는 한글 윈도우가 아니면 한글 이름으로 저장하지 못한다. 영문 이름으로 만든 뒤 이름을 바꾼다
+    make = ("$t=Join-Path (Split-Path -LiteralPath $env:GG0) ('ks-'+[guid]::NewGuid().ToString('N')+'.lnk');"
+            "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($t);$s.TargetPath=$env:GG1;$s.Arguments=$env:GG2;"
+            "$s.WorkingDirectory=$env:GG3;$s.IconLocation=$env:GG4;$s.Save();"
+            "Move-Item -LiteralPath $t -Destination $env:GG0 -Force;'ok'")
     for d in folders():
         if ps(make, os.path.join(d, NAME + ".lnk"), os.path.join(DEST, "python", "pythonw.exe"), '"%s"' % os.path.join(DEST, "launcher.pyw"), DEST, os.path.join(DEST, "icon.ico"), NAME) == "ok":
             made += 1
@@ -92,6 +99,8 @@ def main():
         print("  설치하지 못했습니다: %s\n  글결 스튜디오 창이나 백신 프로그램을 확인한 뒤 다시 실행해 주세요.\n" % e)
         sys.exit(1)
     print("  설치를 마쳤습니다." + (" 바탕 화면의 [%s] 아이콘으로 엽니다." % NAME if made else "\n  바로 가기를 만들지 못했습니다. 다음 파일을 직접 열어 주세요:\n  %s" % os.path.join(DEST, "launcher.pyw")))
+    for w in WHY[:3]:
+        print("  (바로 가기 오류: %s)" % w)
     print("\n  중요: AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.\n")
     subprocess.Popen([os.path.join(DEST, "python", "pythonw.exe"), os.path.join(DEST, "launcher.pyw")], cwd=DEST, creationflags=0x00000008 | 0x00000200 if sys.platform == "win32" else 0, close_fds=True)
 
