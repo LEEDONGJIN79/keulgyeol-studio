@@ -1,22 +1,22 @@
 ﻿; 글결 스튜디오 v2 윈도우용 설치 파일(.exe). Inno Setup 6으로 만든다.
-; 쓰는 법: ISCC /DVer=2.0.2 /DPayload=<app 폴더> /DOut=<결과 폴더> setup.iss
+; 쓰는 법: ISCC /DAppVer=2.0.2 /DSrc=<app 폴더> /DOutTo=<결과 폴더> setup.iss
 ; 관리자 권한 없이 내 계정에만 설치하고, 압축 파일(.zip)로 설치한 것과 같은 자리에 같은 이름으로 놓는다.
-#ifndef Ver
-  #define Ver "2.0.0"
+#ifndef AppVer
+  #define AppVer "2.0.0"
 #endif
-#ifndef Payload
-  #define Payload "payload"
+#ifndef Src
+  #define Src "payload"
 #endif
-#ifndef Out
-  #define Out "out"
+#ifndef OutTo
+  #define OutTo "out"
 #endif
 #define Name "글결 스튜디오 v2"
 
 [Setup]
 AppId={{6B0A2F7E-4C1D-4E53-9B7A-2D6F1C8E5A41}
 AppName={#Name}
-AppVersion={#Ver}
-AppVerName={#Name} {#Ver}
+AppVersion={#AppVer}
+AppVerName={#Name} {#AppVer}
 AppPublisher=세명고 이동진
 AppPublisherURL=https://github.com/LEEDONGJIN79/keulgyeol-studio
 DefaultDirName={localappdata}\KeulgyeolStudio
@@ -24,9 +24,9 @@ DisableDirPage=yes
 DisableProgramGroupPage=yes
 DisableReadyPage=yes
 PrivilegesRequired=lowest
-OutputDir={#Out}
+OutputDir={#OutTo}
 OutputBaseFilename=KeulgyeolStudio-v2-windows-setup
-SetupIconFile={#Payload}\icon.ico
+SetupIconFile={#Src}\icon.ico
 UninstallDisplayIcon={app}\icon.ico
 UninstallDisplayName={#Name}
 Compression=lzma2
@@ -43,7 +43,7 @@ Name: "ko"; MessagesFile: "compiler:Languages\Korean.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-Source: "{#Payload}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
+Source: "{#Src}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [InstallDelete]
 ; 예전 판의 파일이 남아 섞이지 않게 한다

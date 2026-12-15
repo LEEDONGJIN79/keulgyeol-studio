@@ -40,7 +40,7 @@ jobs:
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress; }
           $iss = Get-ChildItem -Recurse -Filter setup.iss | Select-Object -First 1
-          & $iscc "/DVer=$env:VER" "/DPayload=$PWD\payload" "/DOut=$PWD\out" $iss.FullName
+          & $iscc "/DAppVer=$env:VER" "/DSrc=$PWD\payload" "/DOutTo=$PWD\out" $iss.FullName
           if ($LASTEXITCODE -ne 0) { throw "ISCC 실패" }
           Get-Item out\KeulgyeolStudio-v2-windows-setup.exe | Format-List Name, Length
       - name: exe로 설치해 보기
@@ -84,6 +84,8 @@ jobs:
           D="$HOME/.local/share/keulgyeol-studio"
           test -f "$D/launcher.py"
           test -f "$HOME/.local/share/applications/keulgyeol-studio.desktop"
+          # 화면이 없는 컴퓨터라 설치 프로그램이 앱을 열지 못한다. 아이콘이 하는 일을 직접 한다
+          BROWSER=true python3 "$D/launcher.py" || true
           for i in $(seq 1 40); do curl -sf -o /dev/null http://127.0.0.1:8765/setup && break; sleep 0.5; done
           curl -sf -D - -o /dev/null http://127.0.0.1:8765/setup | grep -i "^server: Geulgyeol"
           curl -sf -X POST -H 'Content-Type: application/json' -H 'X-Geulgyeol: 1' -H 'Origin: http://127.0.0.1:8765' -d '{}' http://127.0.0.1:8765/api/info | grep -o '"version": *"[0-9.]*"'
