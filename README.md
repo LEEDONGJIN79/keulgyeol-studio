@@ -89,7 +89,7 @@ Claude, ChatGPT, Gemini(구글 안티그래비티) 가운데 쓰던 계정으로
 
 | 맥 | 윈도우 | 리눅스 |
 |:---:|:---:|:---:|
-| [**맥용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-mac.pkg) | [**윈도우용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-windows.zip) | [**리눅스용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-linux.tar.gz) |
+| [**맥용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**윈도우용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows.zip) | [**리눅스용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
 | macOS 12 이상 | 윈도우 10, 11 (시험판) | 파이썬 3.8 이상 (시험판) |
 
 1. **설치합니다.** 맥은 `.pkg`를 엽니다. 윈도우는 압축을 풀고 [설치하기]를 두 번 누릅니다. 리눅스는 압축을 풀고 `bash install.sh`를 실행합니다.

@@ -174,7 +174,7 @@
     const rows = h('div', {});
     function addRow(c) {
       const q = h('select', { 'aria-label': '문항' }, h('option', { value: '0' }, '전체'), qs.map(function(_, i) { return h('option', { value: String(i + 1) }, '문항 ' + (i + 1)); })); q.value = String(c.q || 0);
-      const d = h('textarea', { rows: 1, value: c.desc || '', placeholder: '수준별 기준', 'aria-label': '기준' });
+      const d = grow(h('textarea', { rows: 1, value: c.desc || '', placeholder: '수준별 기준', 'aria-label': '기준' }));
       const row = h('div', { className: 'fx-crit' }, h('input', { type: 'text', value: c.name || '', placeholder: '채점 요소', 'aria-label': '채점 요소' }), h('input', { type: 'number', min: 0.5, max: 1000, value: c.max || (c.name ? '' : 5), step: 0.5, 'aria-label': '배점' }), q, d, h('button', { type: 'button', className: 'mini-btn del', 'aria-label': '채점 요소 지우기', onclick: function() { row.remove(); sum(); } }, '×'));
       row.addEventListener('input', sum);
       rows.append(row);

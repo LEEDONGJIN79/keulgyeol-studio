@@ -89,7 +89,7 @@ Sign in with your own Claude, ChatGPT or Gemini (Google Antigravity) account. Ke
 
 | Mac | Windows | Linux |
 |:---:|:---:|:---:|
-| [**Get for Mac**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-mac.pkg) | [**Get for Windows**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-windows.zip) | [**Get for Linux**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/download/v2.0.0/KeulgyeolStudio-v2-linux.tar.gz) |
+| [**Get for Mac**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**Get for Windows**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows.zip) | [**Get for Linux**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
 | macOS 12 or later | Windows 10, 11 (preview) | Python 3.8 or later (preview) |
 
 1. **Install.** Mac: open the `.pkg`. Windows: extract the zip and double-click [설치하기] (Install). Linux: extract it and run `bash install.sh`.

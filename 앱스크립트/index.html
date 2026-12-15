@@ -855,6 +855,7 @@
       </div>
 
       <div class="header-actions">
+        <button id="copy-mine-btn" class="btn-line" onclick="copyMyWriting()" title="내가 쓴 글을 복사합니다">내 글 복사</button>
         <button id="manual-save-btn" class="btn-line" onclick="triggerImmediateSave(true)" disabled>저장</button>
         <button id="submit-btn" class="btn-ink" style="width:auto;margin:0;padding:7px 15px;font-size:13px;" onclick="submitWriting()" disabled>제출</button>
         <button class="btn-line exit" onclick="openExitConfirmModal()">나가기</button>
@@ -1261,6 +1262,35 @@
 
   function getEditorElements() {
     return Array.prototype.slice.call(document.querySelectorAll('textarea.q-editor'));
+  }
+
+  // 학생이 자기 글을 가져갈 수 있게 한다. 다시 붙여넣어도 '외부 붙여넣기'로 세지 않는다.
+  function copyMyWriting() {
+    const answers = getCurrentAnswers();
+    if (!answers.join('').trim()) { showToast('아직 쓴 글이 없습니다.', true); return; }
+    const text = answers.length > 1
+      ? answers.map(function(a, i) { return '[문항 ' + (i + 1) + ']\n' + a; }).join('\n\n')
+      : answers[0];
+    const done = function() {
+      internalClipboard = normalizeText(text);
+      showToast('내 글을 복사했습니다.');
+      const saveBtn = document.getElementById('manual-save-btn');
+      if (saveBtn && !saveBtn.disabled) triggerImmediateSave(false);
+    };
+    const oldWay = function() {
+      const box = document.createElement('textarea');
+      box.value = text; box.setAttribute('readonly', ''); box.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(box);
+      const active = document.activeElement;
+      box.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      box.remove();
+      if (active && active.focus) active.focus();
+      if (ok) done(); else showToast('복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.', true);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, oldWay);
+    else oldWay();
   }
 
   function getCurrentAnswers() {

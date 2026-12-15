@@ -1236,5 +1236,12 @@
 "앱 목록에서 [글결 스튜디오 v2]를 찾아 누르면 언제든 대시보드가 열립니다. 즐겨찾기에 추가해 두면 편합니다.": "Suchen Sie [Keulgyeol Studio v2] in der Anwendungsliste und klicken Sie darauf, um das Dashboard jederzeit zu öffnen. Am besten zu den Favoriten hinzufügen.",
 "명령 창 프로그램을 찾지 못했습니다. 터미널을 열고 이 명령을 직접 실행해 주세요:": "Kein Terminalprogramm gefunden. Öffnen Sie ein Terminal und führen Sie diesen Befehl selbst aus:",
 "문항#": "F#",
-"문항 # · #자": "Frage # · # Zeichen"
+"문항 # · #자": "Frage # · # Zeichen",
+"내 글 복사": "Meinen Text kopieren",
+"내가 쓴 글을 복사합니다": "Kopiert Ihren eigenen Text",
+"내 글을 복사했습니다.": "Ihr Text wurde kopiert.",
+"아직 쓴 글이 없습니다.": "Sie haben noch nichts geschrieben.",
+"복사하지 못했습니다. 글을 직접 선택해 복사해 주세요.": "Kopieren fehlgeschlagen. Bitte markieren und kopieren Sie den Text selbst.",
+"학생 링크가 아직 없습니다. 웹 앱 주소(/exec)를 먼저 등록해 주세요.": "Es gibt noch keinen Link für die Lernenden. Bitte registrieren Sie zuerst die Web-App-Adresse (/exec).",
+"이름 글자가 든 낱말": "Wörter, die einen Namen enthalten"
 }

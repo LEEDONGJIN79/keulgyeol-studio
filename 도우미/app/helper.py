@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.0"
+VERSION = "2.0.1"
 # 선생님들이 자기 드라이브로 가져갈 원본. 고칠 때는 이 파일 안의 코드를 새로 넣어 주소가 바뀌지 않게 한다
 TEMPLATE = "https://docs.google.com/spreadsheets/d/1wtuQNSLonRH3ZUTkycDnawCfVMfnOw2JBCAkeoGDlUw/copy"
 PORT = int(os.environ.get("GEULGYEOL_PORT", "8765"))
@@ -175,7 +175,7 @@ def preview(b):
         masked = [m.mask(x) for x in ans]
         task = mask_task(a, m)
         prompt = prompting.build(task, masked)
-        row = {"key": key, "answers": masked, "hidden": [{"mark": k, "word": v} for k, v in m.mapping.items()], "warnings": warnings("\n".join(masked))}
+        row = {"key": key, "answers": masked, "hidden": [{"mark": k, "word": v} for k, v in m.mapping.items()], "warnings": warnings("\n".join(masked), names)}
         try:
             assert_clean(prompt, names, ids, allow)
             digest = hashlib.sha256(prompt.encode()).hexdigest()

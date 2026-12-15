@@ -71,6 +71,16 @@ def name_terms(names):
     return full, given - full
 
 
+def _given_rx(word):
+    """성을 뺀 이름은 낱말 첫머리에 있을 때만 찾는다. '이상이다' 속의 '상이'는 이름이 아니다."""
+    return re.compile(r"(?<![가-힣])" + re.escape(word))
+
+
+def _given_inside(word):
+    """다른 글자 뒤에 붙어 있는 이름 글자. 가리지 않고 선생님께 살펴보라고 알린다."""
+    return re.compile(r"(?<=[가-힣])" + re.escape(word))
+
+
 class Masker:
     """과제 하나의 학생 명단과 선생님이 더한 낱말로 글을 가린다."""
 
@@ -121,7 +131,7 @@ class Masker:
         for kind, rx in PATTERNS[5:]:
             t = self._sub(rx, kind, t, 0, is_school if kind == "학교" else None)
         for w in sorted(self.given, key=len, reverse=True):
-            t = self._sub(re.compile(re.escape(w)), "이름", t)
+            t = self._sub(_given_rx(w), "이름", t)
 
         def looks_like_name(v):
             return v not in NOT_NAMES and v[0] in SURNAMES
@@ -138,9 +148,18 @@ def unmask(text, mapping):
     return re.sub(r"\[[가-힣]+\d+\]", lambda m: mapping.get(m.group(0), m.group(0)), text or "")
 
 
-def warnings(masked):
+def warnings(masked, names=()):
     """가리지 않았지만 선생님이 봐야 할 대목."""
     out = []
+    # 띄어 쓰지 않아 낱말 안에 든 이름 글자: '친구상이가'. 평범한 낱말('이상이다')일 수도 있어 가리지 않고 알린다
+    inside = set()
+    for w in name_terms(names)[1]:
+        for m in _given_inside(w).finditer(masked):
+            s = masked.rfind(" ", 0, m.start()) + 1
+            e = masked.find(" ", m.end())
+            inside.add(re.sub(r"[^가-힣\[\]0-9]", "", masked[s:e if e >= 0 else len(masked)])[:12])
+    if inside:
+        out.append({"kind": "이름 글자가 든 낱말", "words": sorted(inside)[:20]})
     for kind, words in SENSITIVE.items():
         found = [w for w in words if w in masked]
         if found:
@@ -172,7 +191,7 @@ def assert_clean(prompt, names=(), ids=(), allow=()):
     allow = {nfc(a).strip() for a in allow}
     full, given = name_terms(names)
     allow -= full | {nfc(str(i)).strip() for i in ids}
-    left = [w for w in (full | given) - allow if re.search(_spaced(w) if w in full else re.escape(w), p)]
+    left = [w for w in (full | given) - allow if (re.search(_spaced(w), p) if w in full else _given_rx(w).search(p))]
     left += [i for i in map(lambda x: nfc(str(x)).strip(), ids)
              if len(i) >= 4 and i not in allow and re.search(r"(?<!\d)%s(?!\d)" % re.escape(i), p)]
     for kind, rx in PATTERNS[:4]:

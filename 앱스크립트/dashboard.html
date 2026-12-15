@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <?!= include_('qrlib') ?>
   <script>try { document.documentElement.setAttribute('data-theme', localStorage.getItem('ggTheme') || ''); } catch (e) {}</script>
   <style>
     :root {
@@ -597,7 +597,7 @@
     /* 2단 분할 */
     .split-grid {
       display: grid;
-      grid-template-columns: 580px 1fr;
+      grid-template-columns: minmax(668px, 50%) 1fr;
       gap: 16px;
       align-items: start;
     }
@@ -667,11 +667,12 @@
       font-weight: 700;
       font-size: 11.5px;
       text-align: left;
-      padding: 10px 12px;
+      padding: 10px 8px;
+      white-space: nowrap;
       border-bottom: 1.5px solid var(--line-strong);
     }
     table.roster-table td {
-      padding: 11px 12px;
+      padding: 11px 8px;
       border-bottom: 1px solid var(--surface-deep, #eee6d6);
       cursor: pointer;
     }
@@ -950,6 +951,7 @@
     }
     .toast.show { opacity: 1; }
 
+    @media (max-width: 1180px) { .split-grid { grid-template-columns: 1fr; } }
     @media (max-width: 1024px) {
       .landing-split { grid-template-columns: 1fr; }
       .landing-showcase { padding: 36px 26px; }
@@ -1955,7 +1957,7 @@
           '<strong style="color:var(--ink);">' + escapeHtml(qTag) + label + charInfo + '</strong>' +
           '<span>' + awayTag + escapeHtml(ev.time || '') + '</span>' +
         '</div>' +
-        '<div class="event-snippet">' + escapeHtml(ev.text || '') + '</div>' +
+        (String(ev.text || '').trim() ? '<div class="event-snippet">' + escapeHtml(ev.text) + '</div>' : '') +
       '</div>';
     }).join('');
   }
@@ -2405,6 +2407,12 @@
       .replace(/"/g, '&quot;');
   }
 
+  // 캔버스는 CSS 변수를 모른다. 'var(--ink)'를 그대로 주면 색이 바뀌지 않아 QR이 흰 바탕에 흰색으로 그려진다.
+  function cv(name, fallback) {
+    const v = getComputedStyle(document.body).getPropertyValue(name).trim();
+    return /^#[0-9a-fA-F]{3,8}$|^rgba?\(/.test(v) ? v : fallback;
+  }
+
   function renderQrMatrixToCanvas(canvas, text, sizePx, marginModules) {
     if (typeof qrcode !== 'function') {
       throw new Error('QR 라이브러리를 불러오지 못했습니다. 페이지를 새로고침 해주세요.');
@@ -2426,7 +2434,7 @@
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, actualSize, actualSize);
 
-    ctx.fillStyle = 'var(--ink, #241e18)';
+    ctx.fillStyle = '#1a1612';      // QR은 어느 색 테마에서도 가장 진한 색으로
     for (let r = 0; r < count; r++) {
       for (let c = 0; c < count; c++) {
         if (qr.isDark(r, c)) {
@@ -2439,7 +2447,8 @@
 
   function openQrModal() {
     if (!currentAssignment || !currentAssignment.studentLink) {
-      showToast('먼저 웹 앱 배포 주소를 확인해 주세요.');
+      showToast('학생 링크가 아직 없습니다. 웹 앱 주소(/exec)를 먼저 등록해 주세요.');
+      if (!manualWebAppBannerOpen) toggleManualWebAppBanner();
       return;
     }
     try {
@@ -2468,7 +2477,7 @@
     const ctx = poster.getContext('2d');
 
     // 미색 원고지 배경
-    ctx.fillStyle = 'var(--surface-subtle, #f8f3e6)';
+    ctx.fillStyle = cv('--surface-subtle', '#f8f3e6');
     ctx.fillRect(0, 0, W, H);
 
     // 은은한 원고지 칸 무늬
@@ -2495,7 +2504,7 @@
     ctx.lineWidth = 1.5;
     ctx.strokeRect(38, 38, W - 76, H - 76);
 
-    ctx.fillStyle = 'var(--obsidian, #a84e2e)';
+    ctx.fillStyle = cv('--obsidian', '#a84e2e');
     ctx.fillRect(28, 28, W - 56, 12);
 
     // 상단 라벨
@@ -2506,7 +2515,7 @@
 
     // 과제명 (최대 2줄 줄바꿈)
     const title = String(currentAssignment.name || '글쓰기 과제');
-    ctx.fillStyle = 'var(--ink, #241e18)';
+    ctx.fillStyle = cv('--ink', '#241e18');
     ctx.font = '700 40px "Noto Serif KR", Pretendard, sans-serif';
     const maxLineW = W - 160;
     let line1 = title;
@@ -2536,7 +2545,7 @@
     const qrY = 290;
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(qrX - 18, qrY - 18, qrDrawSize + 36, qrDrawSize + 36);
-    ctx.strokeStyle = 'var(--line-strong, #d5c7af)';
+    ctx.strokeStyle = cv('--line-strong', '#d5c7af');
     ctx.lineWidth = 2;
     ctx.strokeRect(qrX - 18, qrY - 18, qrDrawSize + 36, qrDrawSize + 36);
 
