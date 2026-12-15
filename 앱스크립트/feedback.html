@@ -482,7 +482,7 @@
     paint();
     const m = it.meta, revise = h('input', { type: 'checkbox', checked: m.returnedAt ? m.revise === true : settings.revise }), show = h('input', { type: 'checkbox', checked: m.returnedAt ? m.showScore === true : settings.showScore });
     const stale = m.basis && m.basis !== hash(workOf(s));
-    pane.replaceChildren.apply(pane, [h('div', { className: 'fx-row' }, h('span', { className: 'fx-state ' + (it.status === 'returned' ? 'done' : 'draft') }, it.status === 'returned' ? '돌려줌 ' + (m.returnedAt || '').slice(5, 16) : '초안, 학생에게 보이지 않음'), m.revisedAt && h('span', { className: 'fx-state done' }, '고쳐 쓴 글 제출 ' + m.revisedAt.slice(5, 16)), h('span', { className: 'fx-dim', style: 'flex:1' }, [m.ai, m.strength && LEVEL[m.strength][0]].filter(Boolean).join(' / ')), saved, it.status === 'returned' && btn('다음 피드백 직접 쓰기', async function() {
+    pane.replaceChildren.apply(pane, [h('div', { className: 'fx-row' }, h('span', { className: 'fx-state ' + (it.status === 'returned' ? 'done' : 'draft') }, it.status === 'returned' ? '돌려줌 ' + (m.returnedAt || '').slice(5, 16) : '초안, 학생에게 보이지 않음'), m.revisedAt && h('span', { className: 'fx-state done' }, '고쳐 쓴 글 제출 ' + m.revisedAt.slice(5, 16)), h('span', { className: 'fx-dim', style: 'flex:1' }, [m.ai, m.strength && LEVEL[m.strength][0]].filter(Boolean).join(' / ')), m.by && h('span', { className: 'fx-dim' }, h('b', { 'data-raw': '' }, m.by + ' '), '선생님이 고침'), m.returnedBy && h('span', { className: 'fx-dim' }, h('b', { 'data-raw': '' }, m.returnedBy + ' '), '선생님이 돌려줌'), saved, it.status === 'returned' && btn('다음 피드백 직접 쓰기', async function() {
         if (!await ask('다음 피드백을 새로 쓸까요?', '돌려준 피드백은 지난 피드백으로 남고, 학생은 새 피드백을 돌려줄 때까지 지난 것을 봅니다.', '새로 쓰기')) return;
         await flush(); const text = workOf(s), r = await gas('saveFeedbackItem', currentAssignment.aid, s.studentKey, blankFeedback(), { ai: '직접 씀', modes: settings.modes, strength: settings.strength, basis: hash(text), answers: text });
         cache[s.studentKey].item = r.item; drawEditor(pane, s, cache[s.studentKey]); refreshDashboard(false);
@@ -611,7 +611,7 @@
     const told = function(r) { if (r.skipped) showToast(r.count + '명분을 만들었습니다. 내용이 없는 ' + r.skipped + '명은 뺐습니다.'); }, fname = function(r) { return currentAssignment.name + ' ' + PRINT[r.k][0]; };
     const csvBtn = btn('CSV 저장', async function() { const r = await make(); if (!r.csv) throw new Error('CSV는 학급 점수표를 고르면 저장할 수 있습니다.'); GK.save(fname(r) + '.csv', r.csv.map(function(row) { return row.map(function(x) { x = String(x); if (/^[=+\-@]/.test(x) && isNaN(x)) x = "'" + x; return '"' + x.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'), 'text/csv'); });
     const sheetBtn = btn('점검 시트에 쓰기', async function() { const r = await gas('writeScoreSheet', currentAssignment.aid); window.open(r.url, '_blank', 'noopener'); showToast('점검 스프레드시트의 [채점결과] 탭에 썼습니다.'); });
-    function sync() { const l = kinds.querySelector('input:checked').value === 'list'; csvBtn.style.display = sheetBtn.style.display = l ? '' : 'none'; }
+    function sync() { const l = kinds.querySelector('input:checked').value === 'list'; csvBtn.style.display = l ? '' : 'none'; sheetBtn.style.display = l && !document.body.classList.contains('is-co') ? '' : 'none'; }
     kinds.addEventListener('change', sync); sync();
     openModal(h('h2', {}, '출력'), h('p', { className: 'desc' }, '인쇄 창에서 대상을 "PDF로 저장"으로 바꾸면 PDF가 됩니다.'), h('div', { className: 'f-group' }, kinds), h('div', { className: 'fx-grid' }, h('div', { className: 'f-group' }, h('label', {}, '학생'), who), h('div', { className: 'f-group' }, h('label', {}, '글 (글 모음, 원고지)'), ver)),
       h('div', { className: 'fx-row' }, h('label', {}, noName, '이름 빼고 학번만'), h('label', {}, noScore, '점수와 수준 빼기 (피드백지, 성장 기록지)'), h('label', {}, note, '교사 메모 넣기')),
@@ -656,8 +656,34 @@
         closeModal(); showToast('서로 읽기 설정을 저장했습니다.');
       }, 'solid')));
   }
-  setInterval(peerLabel, 1500);
-  bar.prepend(h('button', { id: 'fx-ai', type: 'button', className: 'btn state-neutral', onclick: function() { connect(); } }, 'AI 로그인'), btn('피드백 설정', openSettings), btn('출력', function() { return openPrint(null); }), peerBtn);
+  // 함께 보기: 동료 교사를 이 과제 하나에 초대한다
+  const coBtn = btn('함께 보기', openCo); coBtn.setAttribute('data-owner', '');
+  function coLabel() { coBtn.textContent = '함께 보기: ' + (currentAssignment && currentAssignment.coOn ? '켜짐' : '꺼짐'); }
+  async function openCo() {
+    const aid = currentAssignment.aid; let co = (await gas('getCoInvite', aid)).co;
+    const on = h('input', { type: 'checkbox', checked: co.on }), pw = h('input', { type: 'text', autocomplete: 'off', maxLength: 40, placeholder: co.hasPassword ? '바꿀 때만 적으세요' : '6자 이상' });
+    const link = h('input', { type: 'text', readOnly: true, className: 'link-input', style: 'flex:1;min-width:0', onclick: function() { link.select(); } }), linkRow = h('div', {}), people = h('div', {});
+    function draw() {
+      link.value = co.link;
+      linkRow.replaceChildren.apply(linkRow, co.on ? [h('h3', { className: 'fx-part' }, '동료 선생님에게 보낼 링크'), co.link ? h('div', { className: 'fx-row' }, link, btn('링크 복사', async function() { link.select(); try { await navigator.clipboard.writeText(co.link); } catch (e) { document.execCommand('copy'); } showToast('링크를 복사했습니다. 비밀번호는 따로 알려 주세요.'); })) : h('p', { className: 'fx-dim' }, '배포 주소가 등록되어 있지 않아 링크를 만들지 못했습니다.'), h('p', { className: 'fx-dim' }, '링크와 비밀번호는 서로 다른 길로 전해 주세요. 링크만으로는 들어올 수 없습니다.')] : []);
+      people.replaceChildren.apply(people, co.on ? [h('h3', { className: 'fx-part' }, '들어온 선생님 ' + co.people.length)].concat(co.people.length ? co.people.slice().reverse().map(function(p) { return h('div', { className: 'fx-item', 'data-raw': '', style: 'display:flex;justify-content:space-between;font-size:14px' }, h('span', { style: 'font-weight:600' }, p.name), h('span', { className: 'fx-dim' }, String(p.at).slice(5, 16))); }) : [h('p', { className: 'fx-dim' }, '아직 들어온 선생님이 없습니다.')]) : []);
+    }
+    draw();
+    openModal(h('h2', {}, '함께 보기'), h('p', { className: 'desc' }, '동료 선생님이 링크와 비밀번호로 이 과제 하나에 들어와, 학생 글을 함께 보고 피드백과 채점을 함께 합니다. 학생 글은 지금처럼 내 구글 드라이브에만 있고, 드라이브를 공유하지 않습니다.'),
+      h('label', { className: 'fx-opt' }, on, h('span', {}, '이 과제를 동료 선생님과 함께 보기', h('small', {}, '끄면 들어와 있던 선생님도 바로 끊깁니다'))),
+      h('div', { className: 'f-group', style: 'margin-top:14px' }, h('label', {}, '함께 보기 비밀번호'), pw, h('p', { className: 'fx-dim', style: 'margin:6px 0 0' }, '내 교사용 비밀번호와 다른 것으로 정하세요. 비밀번호를 바꾸면 링크도 새로 만들어지고, 전에 들어온 선생님은 다시 들어와야 합니다.')),
+      linkRow, people,
+      h('h3', { className: 'fx-part' }, '함께 보는 선생님이 할 수 있는 일'),
+      h('p', { className: 'fx-dim' }, '할 수 있는 일: 학생 글과 쓰기 기록 보기, 피드백 설정, AI 피드백과 채점 만들기, 고치기, 돌려주기, 출력. AI는 그 선생님 컴퓨터에 설치한 글결 스튜디오와 그 선생님의 AI 구독을 씁니다.'),
+      h('p', { className: 'fx-dim' }, '할 수 없는 일: 새 과제 만들기, 문항과 작성 허용 바꾸기, 다른 과제 보기, 내 드라이브 폴더와 시트 열기, 업데이트, 이 초대 바꾸기.'),
+      h('div', { className: 'fx-foot' }, btn('닫기', closeModal), btn('저장', async function() {
+        co = (await gas('saveCoInvite', aid, on.checked, pw.value)).co; pw.value = ''; pw.placeholder = '바꿀 때만 적으세요';
+        if (currentAssignment.aid === aid) { currentAssignment.coOn = co.on; coLabel(); }
+        draw(); showToast(co.on ? '함께 보기를 켰습니다. 링크와 비밀번호를 동료 선생님에게 전해 주세요.' : '함께 보기를 껐습니다.');
+      }, 'solid')));
+  }
+  setInterval(function() { peerLabel(); coLabel(); }, 1500);
+  bar.prepend(h('button', { id: 'fx-ai', type: 'button', className: 'btn state-neutral', onclick: function() { connect(); } }, 'AI 로그인'), btn('피드백 설정', openSettings), btn('출력', function() { return openPrint(null); }), peerBtn, coBtn);
   // 명단에서 고른 학생에게만 피드백을 만들고 돌려준다
   let chosen = {}, chosenAid = '', visible = [];
   const isNew = function(s) { const f = s.fb || {}, at = f.revisedAt && f.revisedAt > (s.submittedAt || '') ? f.revisedAt : s.submittedAt; return hasText(s) && !!at && !(f.madeAt && f.madeAt >= at); };

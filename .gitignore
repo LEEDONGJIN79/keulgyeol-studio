@@ -43,3 +43,6 @@ python-*-embed-*.zip
 .env.*
 *.pem
 *.key
+
+# 설명서 PDF 는 올린다 (지어낸 학생으로 찍은 화면만 들어 있다)
+!docs/manual.pdf

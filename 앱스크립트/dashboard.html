@@ -962,6 +962,7 @@
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .detail-metrics { grid-template-columns: repeat(2, 1fr); }
     }
+      .is-co [data-owner] { display: none !important; }
   </style>
   <?!= include_('common') ?>
 </head>
@@ -1062,7 +1063,12 @@
         <input type="text" id="pin-webapp-url-input" class="pin-input" style="padding:11px 12px;font-size:12.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;" placeholder="https://script.google.com/macros/s/.../exec">
       </div>
 
-      <label class="auth-field-label" for="pin-input">관리자 비밀번호</label>
+      <div id="co-name-group" style="display:none;margin-bottom:14px;">
+        <label class="auth-field-label" for="co-name-input">이름</label>
+        <input type="text" id="co-name-input" class="pin-input" maxlength="20" autocomplete="off" placeholder="예: 김글결" onkeydown="if(event.key==='Enter') document.getElementById('pin-input').focus()">
+      </div>
+
+      <label class="auth-field-label" for="pin-input" id="pin-label">관리자 비밀번호</label>
       <div class="pw-wrap">
         <input type="password" id="pin-input" class="pin-input" placeholder="비밀번호 입력"
                onkeydown="if(event.key==='Enter') submitTeacherPin()">
@@ -1078,7 +1084,7 @@
 
       <div id="pin-error" style="color:#b91c1c;font-size:13px;margin-top:12px;white-space:pre-line;line-height:1.5;"></div>
 
-      <div class="auth-help">
+      <div class="auth-help" id="pin-help">
         비밀번호 분실 시 연결된 마스터 스프레드시트 상단 [글쓰기 점검 관리] 메뉴에서 언제든 초기화할 수 있습니다.
       </div>
     </div>
@@ -1097,6 +1103,7 @@
       </span>
       <span style="font-size:11.5px;color:var(--ink-muted);font-weight:600;border-left:1px solid var(--line-strong);padding-left:10px;">세명고 이동진 제작</span>
       <select id="assignment-selector" class="assignment-select" onchange="onSelectAssignment(this.value)" style="display:none;"></select>
+      <span id="co-badge" style="display:none;font-size:12px;font-weight:600;color:var(--ink-secondary);border:1px solid var(--line-strong);border-radius:999px;padding:4px 11px;"></span>
     </div>
     <div class="top-actions">
       <span class="theme-pick" role="group" aria-label="화면 색 고르기"><button type="button" data-theme-pick="" title="지금 원고지 갈색" aria-label="지금 원고지 갈색" aria-pressed="false" style="background:#a84e2e" onclick="pickTheme('')"></button><button type="button" data-theme-pick="ink" title="먹과 한지" aria-label="먹과 한지" aria-pressed="false" style="background:#1f1f1f" onclick="pickTheme('ink')"></button><button type="button" data-theme-pick="indigo" title="쪽빛" aria-label="쪽빛" aria-pressed="false" style="background:#2f4a7a" onclick="pickTheme('indigo')"></button><button type="button" data-theme-pick="pine" title="솔잎" aria-label="솔잎" aria-pressed="false" style="background:#2f5d46" onclick="pickTheme('pine')"></button><button type="button" data-theme-pick="plum" title="자두" aria-label="자두" aria-pressed="false" style="background:#7a3550" onclick="pickTheme('plum')"></button><button type="button" data-theme-pick="teal" title="먹색 청록" aria-label="먹색 청록" aria-pressed="false" style="background:#0f6b6b" onclick="pickTheme('teal')"></button></span>
@@ -1104,7 +1111,7 @@
         <input type="checkbox" id="auto-refresh-chk" checked onchange="toggleAutoRefresh()">
         실시간 갱신
       </label>
-      <button class="btn top-ghost" onclick="openShareModal()">
+      <button class="btn top-ghost" data-owner onclick="openShareModal()">
         <svg class="ico" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
         동료 교사 공유
       </button>
@@ -1112,7 +1119,7 @@
         <svg class="ico" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
         새로고침
       </button>
-      <button class="btn top-cta" onclick="openCreateModal()">
+      <button class="btn top-cta" data-owner onclick="openCreateModal()">
         <svg class="ico" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         새 과제 개설
       </button>
@@ -1121,7 +1128,7 @@
 
   <div class="container">
     <!-- 새 버전 알림: 선생님이 [업데이트]를 누를 때만 새 프로그램을 받는다 -->
-    <div id="gas-update" style="display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--accent-soft, #fdead6);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;">
+    <div id="gas-update" data-owner style="display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--accent-soft, #fdead6);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;">
       <div style="flex:1;min-width:240px;">
         <div id="gas-update-title" style="font-weight:700;font-size:14px;color:var(--ink);"></div>
         <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">수업이 없을 때 눌러 주세요. 과제와 학생 글은 그대로 남습니다.</div>
@@ -1129,7 +1136,7 @@
       <button type="button" id="gas-update-btn" class="btn solid" onclick="runGasUpdate()">업데이트</button>
     </div>
     <!-- 사본을 처음 받은 동료 교사용: 최초 1회 본인 웹앱 주소 연결 안내 -->
-    <div id="webapp-setup-banner" style="display:none;background:linear-gradient(135deg,var(--accent-soft, #fff8f0) 0%,var(--accent-soft, #fdead6) 100%);border:2px solid var(--accent, #c85a32);border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 24px rgba(184,92,56,0.12);">
+    <div id="webapp-setup-banner" data-owner style="display:none;background:linear-gradient(135deg,var(--accent-soft, #fff8f0) 0%,var(--accent-soft, #fdead6) 100%);border:2px solid var(--accent, #c85a32);border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 24px rgba(184,92,56,0.12);">
       <div style="font-family:var(--font-serif);font-size:16px;font-weight:700;color:#69230e;margin-bottom:6px;">
         최초 1회 필수 설정 — 배포하신 본인 웹 앱 주소(/exec)를 등록해 주세요
       </div>
@@ -1147,7 +1154,7 @@
       <div id="setup-webapp-url-msg" style="font-size:13px;font-weight:600;margin-top:8px;white-space:pre-line;"></div>
     </div>
 
-    <div id="empty-assignment-box" class="empty-state" style="display:none;">
+    <div id="empty-assignment-box" class="empty-state" data-owner style="display:none;">
       <h2>첫 글쓰기 과제를 개설해 보세요</h2>
       <p>
         과제명과 서술형 문항을 입력하면 내 Google 드라이브에 <b>과제 폴더 · 학생 문서 폴더 · 점검 시트</b>가<br>
@@ -1172,12 +1179,12 @@
             학생 화면 미리보기
             <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
           </a>
-          <button id="edit-questions-btn" class="btn" onclick="openEditQuestionsModal()">문항 설정</button>
-          <button type="button" class="btn" style="color:var(--ink-secondary);" onclick="toggleManualWebAppBanner()" title="새 배포 후 웹 앱 주소가 바뀐 경우 재등록">배포주소 변경</button>
+          <button id="edit-questions-btn" class="btn" data-owner onclick="openEditQuestionsModal()">문항 설정</button>
+          <button type="button" class="btn" data-owner style="color:var(--ink-secondary);" onclick="toggleManualWebAppBanner()" title="새 배포 후 웹 앱 주소가 바뀐 경우 재등록">배포주소 변경</button>
         </div>
 
         <div class="folder-toggles-row">
-          <div class="quick-links">
+          <div class="quick-links" data-owner>
             <a id="link-parent-folder" href="#" target="_blank" class="btn">
               <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
               과제 폴더
@@ -1193,9 +1200,9 @@
           </div>
 
           <div class="toggle-group">
-            <button id="toggle-writing-btn" class="btn" onclick="toggleWritingAllowed()"></button>
-            <button id="toggle-fs-btn" class="btn" onclick="toggleRequireFullscreen()"></button>
-            <button id="toggle-paste-btn" class="btn" onclick="toggleBlockPaste()"></button>
+            <button id="toggle-writing-btn" class="btn" data-owner onclick="toggleWritingAllowed()"></button>
+            <button id="toggle-fs-btn" class="btn" data-owner onclick="toggleRequireFullscreen()"></button>
+            <button id="toggle-paste-btn" class="btn" data-owner onclick="toggleBlockPaste()"></button>
           </div>
         </div>
       </div>
@@ -1267,7 +1274,7 @@
                 <span id="d-verdict-badge" class="v-badge"></span>
                 <span id="d-saved-time" style="font-size:12px;color:var(--ink-muted);"></span>
               </div>
-              <a id="d-doc-link" href="#" target="_blank" class="btn">
+              <a id="d-doc-link" href="#" target="_blank" class="btn" data-owner>
                 Google 문서 원문 열기
                 <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
               </a>
@@ -1520,6 +1527,9 @@
   document.addEventListener('DOMContentLoaded', function() { const v = document.getElementById('app-version'); if (v && BOOT.appVersion) v.textContent = BOOT.appVersion; });
 
   let teacherToken = '';
+  // 함께 보는 선생님은 과제마다 따로 기억한다
+  const TOKEN_KEY = BOOT.co ? 'gdoc_ai_co_token_' + BOOT.initialAid : 'gdoc_ai_teacher_token';
+  let coName = '';
   // 화면 색: 고른 색은 설정으로 저장되어 다른 기기에서도 같게 보인다
   function showTheme(t) {
     document.documentElement.setAttribute('data-theme', t || '');
@@ -1549,14 +1559,14 @@
     if (knownWebAppBaseUrl) {
     }
 
-    if (BOOT.autoTeacherToken) {
+    if (BOOT.autoTeacherToken && !BOOT.co) {
       teacherToken = BOOT.autoTeacherToken;
       enterMainDashboard();
       return;
     }
 
     try {
-      const saved = sessionStorage.getItem('gdoc_ai_teacher_token');
+      const saved = sessionStorage.getItem(TOKEN_KEY);
       if (saved) {
         teacherToken = saved;
         enterMainDashboard();
@@ -1564,7 +1574,7 @@
       }
     } catch (e) {}
 
-    showPinGate(!BOOT.hasPin);
+    showPinGate(!BOOT.hasPin && !BOOT.co);
   })();
 
   function togglePinVisibility() {
@@ -1587,8 +1597,17 @@
   function showPinGate(isFirstSetup) {
     document.getElementById('main-view').style.display = 'none';
     document.getElementById('pin-view').style.display = 'grid';
-    const needUrl = isFirstSetup && !knownWebAppBaseUrl;
+    const needUrl = isFirstSetup && !knownWebAppBaseUrl && !BOOT.co;
     document.getElementById('first-setup-url-group').style.display = needUrl ? 'block' : 'none';
+    document.getElementById('co-name-group').style.display = BOOT.co ? 'block' : 'none';
+    if (BOOT.co) {
+      document.getElementById('pin-title').textContent = '함께 보는 선생님으로 들어가기';
+      document.getElementById('pin-desc').textContent = '과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요. 이름은 누가 피드백을 고쳤는지 표시하는 데 씁니다.';
+      document.getElementById('pin-label').textContent = '함께 보기 비밀번호';
+      document.getElementById('pin-btn-text').textContent = '들어가기';
+      document.getElementById('pin-help').style.display = 'none';
+      return;
+    }
 
     if (isFirstSetup) {
       document.getElementById('pin-title').textContent = '초기 관리자 설정 (1회)';
@@ -1617,13 +1636,31 @@
       errEl.textContent = '배포 완료 창에서 복사한 웹 앱 URL(.../exec)을 붙여넣어 주세요.';
       return;
     }
-    if (pin.length < (BOOT.hasPin ? 1 : 6)) {
+    if (BOOT.co && !document.getElementById('co-name-input').value.trim()) {
+      errEl.textContent = '이름을 적어 주세요.';
+      return;
+    }
+    if (pin.length < (BOOT.hasPin || BOOT.co ? 1 : 6)) {
       errEl.textContent = BOOT.hasPin ? '비밀번호를 입력해 주세요.' : '비밀번호는 6자 이상으로 정해 주세요.';
       return;
     }
 
     const btn = document.getElementById('pin-btn');
     btn.disabled = true;
+
+    if (BOOT.co) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (!res || res.error) { errEl.textContent = res ? res.error : '인증 오류'; return; }
+          teacherToken = res.teacherToken;
+          try { sessionStorage.setItem(TOKEN_KEY, teacherToken); } catch (e) {}
+          enterMainDashboard();
+        })
+        .withFailureHandler(function(err) { btn.disabled = false; errEl.textContent = '서버 오류: ' + (err.message || String(err)); })
+        .coTeacherLogin(BOOT.initialAid, BOOT.co, document.getElementById('co-name-input').value.trim(), pin);
+      return;
+    }
 
     google.script.run
       .withSuccessHandler(function(res) {
@@ -1636,7 +1673,7 @@
         if (res.webAppBaseUrl) {
           knownWebAppBaseUrl = res.webAppBaseUrl;
         }
-        try { sessionStorage.setItem('gdoc_ai_teacher_token', teacherToken); } catch (e) {}
+        try { sessionStorage.setItem(TOKEN_KEY, teacherToken); } catch (e) {}
         enterMainDashboard();
       })
       .withFailureHandler(function(err) {
@@ -1651,6 +1688,7 @@
     document.getElementById('main-view').style.display = 'block';
     refreshDashboard(false, BOOT.initialAid || '');
     toggleAutoRefresh();
+    if (BOOT.co) return;   // 함께 보는 선생님은 설정을 바꾸지 않는다
     if (BOOT.langAsked) google.script.run.setUiLang(teacherToken, BOOT.lang);   // 설치 앱에서 고른 언어를 학생 화면에도 쓴다
     checkGasUpdate();
   }
@@ -1722,7 +1760,7 @@
     google.script.run
       .withSuccessHandler(function(res) {
         if (!res || res.authExpired) {
-          try { sessionStorage.removeItem('gdoc_ai_teacher_token'); } catch (e) {}
+          try { sessionStorage.removeItem(TOKEN_KEY); } catch (e) {}
           showPinGate(false);
           return;
         }
@@ -1736,6 +1774,12 @@
         assignments = res.assignments || [];
         currentAssignment = res.currentAssignment || null;
         students = res.students || [];
+        coName = res.co ? res.co.name : '';
+        document.body.classList.toggle('is-co', !!res.co);
+        const badge = document.getElementById('co-badge');
+        badge.style.display = res.co ? '' : 'none';
+        badge.replaceChildren();
+        if (res.co) { const who = document.createElement('b'); who.setAttribute('data-raw', ''); who.textContent = res.co.name; who.style.marginLeft = '6px'; badge.append('함께 보는 선생님', who); }
 
         renderDashboardAll();
         if (showConfirm) showToast('최신 현황으로 갱신되었습니다.');

@@ -27,6 +27,7 @@ ggDoGet_ = function (e) {
       return tpl.evaluate();
     }
     else if (p.t === 'peer') o = ggTestPeer_();
+    else if (p.t === 'co') o = ggTestCo_();
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
   } catch (err) { o = { error: String(err && err.stack || err).slice(0, 500) }; }
@@ -74,6 +75,66 @@ function ggTestPeer_() {
     ok('자기 댓글 지우기', deletePeerComment(sa, cid).peers[0].comments.length === 0);
     ok('이름 보이기로 바꿈', !savePeerSettings(T, aid, { live: true, after: true, anon: false }).error && getPeerReading(sa).peers[0].name === '가상이');
     ok('설정 끄기', !savePeerSettings(T, aid, { live: false, after: false, anon: true }).error && getPeerLive(sa, '').off === true);
+  } catch (e) {
+    log.push('ERROR ' + String(e && e.stack || e).slice(0, 400));
+  } finally {
+    if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev);
+  }
+  return { aid: aid, fail: log.filter(function (x) { return x.indexOf('OK') !== 0; }).length, log: log };
+}
+
+/** 함께 보기(동료 교사)를 실제 구글에서 가상 학생으로 돌려 본다. 시험용 과제를 하나 만들고, 끝나면 '지금 과제'를 원래대로 돌려놓는다. */
+function ggTestCo_() {
+  var log = [], t0 = Date.now(), prev = getActiveAid_(), T = createTeacherToken_(), aid = '';
+  function ok(name, cond, extra) { log.push((cond ? 'OK   ' : 'FAIL ') + name + ' (' + (Date.now() - t0) + 'ms)' + (cond ? '' : ' ' + JSON.stringify(extra === undefined ? null : extra).slice(0, 240))); }
+  try {
+    var others = listAllAssignments_().map(function (x) { return x.aid; });
+    var made = createAssignmentFromTeacher(T, { name: '함께 보기 시험 (지워도 됩니다) ' + Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmmss'), questions: [{ title: '문항 1', guide: '' }], clientBaseUrl: '' });
+    ok('과제 만들기', made && made.assignment && made.assignment.aid, made);
+    aid = made.assignment.aid;
+    var st = studentLoginOrRegister({ aid: aid, grade: '1', classNum: '3', number: '1', name: '가상일', password: '1234' });
+    ok('가상 학생 들어와 글 저장', st.sessionToken && !saveStudentWriting({ sessionToken: st.sessionToken, started: true, answers: ['가상일이 쓴 글이다.'], newEvents: [], updateDoc: false }).error, st.error);
+    var key = '1-3-1|가상일', pw1 = 'co-' + Utilities.getUuid().substring(0, 8), pw2 = 'co-' + Utilities.getUuid().substring(0, 8);
+    var v = getCoInvite(T, aid).co;
+    ok('처음에는 꺼져 있음', v && v.on === false && v.link === '', v);
+    ok('비밀번호 없이는 켜지 못함', !!saveCoInvite(T, aid, true, '').error);
+    ok('짧은 비밀번호는 막음', !!saveCoInvite(T, aid, true, '123').error);
+    v = saveCoInvite(T, aid, true, pw1).co;
+    ok('켜짐', v && v.on && v.hasPassword, v);
+    ok('링크가 이 웹앱 주소로 만들어짐', /^https:\/\/script\.google\.com\/.+\/exec\?mode=teacher&aid=.+&co=[a-z0-9]{20}$/.test(v.link), v.link.replace(/\/s\/[^/]+/, '/s/…'));
+    var id = (v.link.match(/[?&]co=([a-z0-9]+)/) || [])[1] || '';
+    var dash = getTeacherDashboardData(T, aid, '');
+    ok('만든 선생님 화면에 비밀번호 흔적이 없음', dash.currentAssignment.coOn === true && !('co' in dash.currentAssignment) && JSON.stringify(dash).indexOf('hash') === -1);
+    ok('틀린 비밀번호는 막음', !!coTeacherLogin(aid, id, '김가상', 'wrong-pw').error);
+    ok('이름이 없으면 막음', !!coTeacherLogin(aid, id, '', pw1).error);
+    ok('틀린 초대 번호는 막음', !!coTeacherLogin(aid, 'zzz', '김가상', pw1).error);
+    var C = coTeacherLogin(aid, id, ' 김가상|<b> ', pw1);
+    ok('동료 선생님 들어옴, 이름 다듬음', C.teacherToken && C.name === '김가상 b', C.error || C.name);
+    var ct = C.teacherToken;
+    ok('들어온 사람 목록', JSON.stringify(getCoInvite(T, aid).co.people.map(function (p) { return p.name; })) === '["김가상 b"]');
+    var d = getTeacherDashboardData(ct, others[0] || 'none', '');
+    ok('초대받은 과제 하나만 보임', d.assignments && d.assignments.length === 1 && d.currentAssignment.aid === aid && d.students.length === 1 && JSON.stringify(d).indexOf('hash') === -1, { n: d.assignments && d.assignments.length, e: d.error });
+    ok('동료 화면에 드라이브 폴더·교사 링크가 없음', !d.currentAssignment.teacherDashboardLink && d.co && d.co.name === '김가상 b', d.co);
+    ok('동료가 학생 글과 피드백을 봄', !getFeedbackDetail(ct, aid, key).error && !getFeedbackSettings(ct, aid).error && !getClassReport(ct, aid).error);
+    var it = saveFeedbackItem(ct, aid, key, { summary: '잘 썼습니다.' });
+    ok('동료가 고치면 이름이 남음', it.item && it.item.meta.by === '김가상 b', it);
+    ok('동료가 돌려줌', !returnFeedback(ct, aid, [key], {}).error);
+    it = getFeedbackDetail(T, aid, key).item;
+    ok('돌려준 사람 이름이 남음', it && it.status === 'returned' && it.meta.returnedBy === '김가상 b', it && it.meta);
+    it = saveFeedbackItem(T, aid, key, { summary: '만든 선생님이 고침.' });
+    ok('만든 선생님이 고치면 이름이 빔', it.item && it.item.meta.by === '', it);
+    ok('동료는 과제를 만들지 못함', !!createAssignmentFromTeacher(ct, { name: 'x', questions: [{ title: 'q' }] }).error);
+    ok('동료는 과제 설정을 바꾸지 못함', !!updateAssignmentSettings(ct, aid, { writingAllowed: false }, '').error);
+    ok('동료는 초대를 바꾸거나 보지 못함', !!saveCoInvite(ct, aid, false, '').error && !!getCoInvite(ct, aid).error);
+    ok('동료는 다른 과제를 열지 못함', !others[0] || (!!getFeedbackDetail(ct, others[0], key).error && !!getClassReport(ct, others[0]).error));
+    ok('동료의 표는 만든 선생님 표로 통하지 않음', verifyTeacherToken_(ct) === false);
+    ok('끄면 바로 끊김', !saveCoInvite(T, aid, false, '').error && !!getTeacherDashboardData(ct, aid, '').error && !!getFeedbackDetail(ct, aid, key).error && !!coTeacherLogin(aid, id, '김가상', pw1).error);
+    ok('다시 켜면 이어짐', !saveCoInvite(T, aid, true, '').error && !getFeedbackDetail(ct, aid, key).error);
+    var v2 = saveCoInvite(T, aid, true, pw2).co;
+    ok('비밀번호를 바꾸면 링크가 바뀌고 끊김', v2 && v2.link !== v.link && v2.people.length === 0 && !!getFeedbackDetail(ct, aid, key).error && !!coTeacherLogin(aid, id, '김가상', pw2).error, v2 && v2.people);
+    var again = studentLoginOrRegister({ aid: aid, grade: '1', classNum: '3', number: '1', name: '가상일', password: '1234' });
+    ok('학생 화면에는 초대 정보가 가지 않음', !!again.sessionToken && !/"co"|hash/.test(JSON.stringify(again)));
+    ok('끝나고 초대 끔', !saveCoInvite(T, aid, false, '').error && getCoInvite(T, aid).co.on === false);
   } catch (e) {
     log.push('ERROR ' + String(e && e.stack || e).slice(0, 400));
   } finally {

@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.1.1';
+const APP_VERSION = '2.2.0';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -510,6 +510,7 @@ function doGet(e) {
       hasPin: !!getTeacherPin_(),
       autoTeacherToken: '',
       initialAid: requestedAid || getActiveAid_() || '',
+      co: requestedAid ? String(params.co || '').replace(/[^a-z0-9]/gi, '').slice(0, 40) : '',
       webAppBaseUrl: resolvedBase
     };
     const tpl = HtmlService.createTemplateFromFile('dashboard');
@@ -711,18 +712,25 @@ function createAssignmentFromTeacher(teacherToken, form) {
 }
 
 function getTeacherDashboardData(teacherToken, requestedAid, clientBaseUrl) {
-  if (!verifyTeacherToken_(teacherToken)) {
+  // 함께 보는 선생님은 초대받은 과제 하나만 본다
+  const co = verifyTeacherToken_(teacherToken) ? null : coToken_(teacherToken);
+  if (!verifyTeacherToken_(teacherToken) && !co) {
     return { error: '교사 인증이 필요합니다.', authExpired: true };
   }
 
-  const baseUrl = resolveWebAppBaseUrl_(clientBaseUrl || '');
-  if (baseUrl) {
+  const baseUrl = resolveWebAppBaseUrl_(co ? '' : (clientBaseUrl || ''));
+  if (baseUrl && !co) {
     checkDriveFiles_(baseUrl);
   }
 
-  const allAssignments = listAllAssignments_().map(function(a) {
-    return enrichAssignmentWithLinks_(a, baseUrl);
+  const allAssignments = listAllAssignments_().filter(function(a) {
+    return !co || a.aid === co.aid;
+  }).map(function(a) {
+    const one = enrichAssignmentWithLinks_(a, baseUrl);
+    if (co) { one.teacherDashboardLink = ''; one.isDefault = false; }
+    return one;
   });
+  if (co) requestedAid = co.aid;
 
   if (allAssignments.length === 0) {
     return {
@@ -758,7 +766,8 @@ function getTeacherDashboardData(teacherToken, requestedAid, clientBaseUrl) {
     webAppBaseUrl: baseUrl,
     assignments: allAssignments,
     currentAssignment: current,
-    students: students
+    students: students,
+    co: co ? { name: co.name } : null
   };
 }
 
@@ -2479,6 +2488,8 @@ function enrichAssignmentWithLinks_(assignment, baseUrl) {
   copy.studentLink = links.studentLink;
   copy.teacherDashboardLink = links.teacherDashboardLink;
   copy.isDefault = (assignment.aid === getActiveAid_());
+  copy.coOn = !!coInfo_(assignment);
+  delete copy.co;   // 함께 보기 초대 정보는 화면으로 보내지 않는다
   return copy;
 }
 

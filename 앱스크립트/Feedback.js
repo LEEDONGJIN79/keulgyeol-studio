@@ -70,8 +70,12 @@ function appendText_(sheet, row) {
 }
 
 /** 교사 요청의 공통 앞부분. 인증과 과제를 확인하고 잠근 채로 일을 한다. */
+/** 과제를 만든 선생님이거나, 이 과제에 초대받은 선생님이어야 한다. 누가 했는지는 WHO_에 남는다. */
+let WHO_ = '';
 function asTeacher_(token, aid, useLock, work) {
-  if (!verifyTeacherToken_(token)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  const co = verifyTeacherToken_(token) ? null : coToken_(token);
+  if (!verifyTeacherToken_(token) && !(co && co.aid === aid)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  WHO_ = co ? co.name : '';
   const assignment = getAssignmentById_(aid);
   if (!assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
   const lock = useLock ? LockService.getScriptLock() : null;
@@ -300,6 +304,7 @@ function saveFeedbackItem(teacherToken, aid, studentKey, feedback, made) {
       item.meta.madeAt = formatNowKst_();
     }
     item.feedback = cleanFeedback_(feedback);
+    item.meta.by = WHO_;   // 마지막으로 고친 선생님. 과제를 만든 선생님이면 빈칸
     item.meta.total = scoreTotal_(item.feedback);
     writeItem_(ss, studentKey, item);
     return { success: true, item: { status: item.status, meta: item.meta, feedback: item.feedback, history: item.history } };
@@ -324,6 +329,7 @@ function returnFeedback(teacherToken, aid, studentKeys, options) {
       }
       item.status = 'returned';
       item.meta.returnedAt = now;
+      item.meta.returnedBy = WHO_;
       item.meta.showScore = opt.showScore === true;
       item.meta.revise = opt.revise === true;
       if (fresh) item.meta.revisedAt = '';   // 설정만 바꿔 다시 돌려줄 때는 고쳐 낸 표시를 남긴다
@@ -807,4 +813,100 @@ function setPeerCommentHidden(teacherToken, aid, commentId, hidden) {
     ss.getSheetByName(PEER_TAB).getRange(c.row, 7).setValue(hidden ? 'hidden' : '');
     return { success: true };
   });
+}
+
+
+// ─────────────────────────────────────────────────────────
+// 함께 보기: 동료 교사가 링크와 비밀번호로 이 과제 하나에 들어와 함께 보고 피드백·채점한다
+//  · 학생 글은 과제를 만든 선생님의 드라이브에 그대로 있고, 드라이브를 공유하지 않는다
+//  · 초대를 끄거나 비밀번호를 바꾸면 그 전에 들어온 사람은 모두 끊긴다
+// ─────────────────────────────────────────────────────────
+const CO_HOURS = 12;
+
+function coInfo_(a) { return a && a.co && a.co.on === true && a.co.id ? a.co : null; }
+function coHash_(aid, id, pw) { return computeHmacHex_('co|' + aid + '|' + id + '|' + pw); }
+function coName_(v) { return String(v || '').replace(/[|<>\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').trim().substring(0, 20); }
+
+function createCoToken_(aid, id, name) {
+  const payload = 'CO|' + (Date.now() + CO_HOURS * 3600000) + '|' + aid + '|' + id + '|' + name;
+  return Utilities.base64EncodeWebSafe(payload, Utilities.Charset.UTF_8) + '.' + computeHmacHex_(payload);
+}
+
+/** 함께 보는 선생님의 표. 초대가 살아 있을 때만 { aid, id, name }을 돌려준다. */
+function coToken_(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  try {
+    const payload = Utilities.newBlob(Utilities.base64DecodeWebSafe(parts[0])).getDataAsString('UTF-8');
+    if (computeHmacHex_(payload) !== parts[1]) return null;
+    const segs = payload.split('|');
+    if (segs.length !== 5 || segs[0] !== 'CO' || !(Number(segs[1]) > Date.now())) return null;
+    const co = coInfo_(getAssignmentById_(segs[2]));
+    return co && co.id === segs[3] ? { aid: segs[2], id: segs[3], name: segs[4] } : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function coView_(a, baseUrl) {
+  const co = (a && a.co) || {}, on = !!coInfo_(a), base = baseUrl || resolveWebAppBaseUrl_('');
+  return { on: on, hasPassword: !!co.hash, link: on && base ? base + '?mode=teacher&aid=' + encodeURIComponent(a.aid) + '&co=' + co.id : '', people: Array.isArray(co.people) ? co.people : [] };
+}
+
+/** 과제를 만든 선생님만 본다. */
+function getCoInvite(teacherToken, aid) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '과제를 만든 선생님만 할 수 있습니다.' };
+  const a = getAssignmentById_(aid);
+  return a ? { success: true, co: coView_(a) } : { error: '해당 과제를 찾을 수 없습니다.' };
+}
+
+/** 초대를 켜고 끈다. 비밀번호를 적으면 새 링크가 만들어지고 전에 들어온 사람은 끊긴다. */
+function saveCoInvite(teacherToken, aid, on, password) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '과제를 만든 선생님만 할 수 있습니다.' };
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const a = getAssignmentById_(aid);
+    if (!a) return { error: '해당 과제를 찾을 수 없습니다.' };
+    const pw = String(password || '').trim(), co = a.co || {};
+    if (pw && pw.length < 6) return { error: '함께 보기 비밀번호는 6자 이상으로 정해 주세요.' };
+    if (pw && pw === getTeacherPin_()) return { error: '내 교사용 비밀번호와 다른 것으로 정해 주세요. 이 비밀번호는 동료 선생님에게 알려 주는 것입니다.' };
+    if (on === true && !pw && !co.hash) return { error: '동료 선생님에게 알려 줄 비밀번호를 정해 주세요.' };
+    if (pw) {
+      co.id = Utilities.getUuid().replace(/-/g, '').substring(0, 20);
+      co.hash = coHash_(aid, co.id, pw);
+      co.people = [];
+    }
+    co.on = on === true;
+    a.co = co;
+    saveAssignmentObj_(a);
+    return { success: true, co: coView_(a) };
+  } catch (e) {
+    return { error: '처리하지 못했습니다: ' + String(e).substring(0, 160) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 동료 선생님이 링크로 들어와 이름과 비밀번호를 넣는다. */
+function coTeacherLogin(aid, id, name, password) {
+  const a = getAssignmentById_(String(aid || '')), co = coInfo_(a), who = coName_(name), pw = String(password || '').trim();
+  if (!co || co.id !== String(id || '')) return { error: '이 링크는 더 이상 쓸 수 없습니다. 과제를 만든 선생님에게 새 링크를 받아 주세요.' };
+  if (!who) return { error: '이름을 적어 주세요. 누가 피드백을 고쳤는지 표시하는 데 씁니다.' };
+  const key = 'CO_' + a.aid, wait = tooManyTries_(key);
+  if (wait) return { error: wait };
+  if (!pw || coHash_(a.aid, co.id, pw) !== co.hash) { countWrong_(key); return { error: '비밀번호가 맞지 않습니다. 과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요.' }; }
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const fresh = getAssignmentById_(a.aid), list = Array.isArray(fresh.co.people) ? fresh.co.people.filter(function(p) { return p.name !== who; }) : [];
+    list.push({ name: who, at: formatNowKst_() });
+    fresh.co.people = list.slice(-12);
+    saveAssignmentObj_(fresh);
+  } catch (e) {
+  } finally {
+    lock.releaseLock();
+  }
+  return { success: true, teacherToken: createCoToken_(a.aid, co.id, who), name: who };
 }
