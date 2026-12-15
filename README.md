@@ -89,10 +89,10 @@ Claude, ChatGPT, Gemini(구글 안티그래비티) 가운데 쓰던 계정으로
 
 | 맥 | 윈도우 | 리눅스 |
 |:---:|:---:|:---:|
-| [**맥용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**윈도우용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows.zip) | [**리눅스용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
+| [**맥용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**윈도우용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe) | [**리눅스용 받기**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
 | macOS 12 이상 | 윈도우 10, 11 (시험판) | 파이썬 3.8 이상 (시험판) |
 
-1. **설치합니다.** 맥은 `.pkg`를 엽니다. 윈도우는 압축을 풀고 [설치하기]를 두 번 누릅니다. 리눅스는 압축을 풀고 `bash install.sh`를 실행합니다.
+1. **설치합니다.** 맥은 `.pkg`를 엽니다. 윈도우는 받은 `.exe`를 엽니다. 바탕 화면에 아이콘이 생깁니다. 리눅스는 압축을 풀고 `bash install.sh`를 실행합니다.
 2. **‘처음 설정’ 화면을 따라 합니다.** 내 구글 드라이브에 사본을 만들고 배포합니다. 처음 한 번만 합니다.
 3. **대시보드를 엽니다.** 다음부터는 아이콘만 누르면 됩니다.
 
@@ -102,6 +102,7 @@ Claude, ChatGPT, Gemini(구글 안티그래비티) 가운데 쓰던 계정으로
 
 - **윈도우용과 리눅스용은 실제 컴퓨터에서 한 번도 돌려 보지 못했습니다.** 맥에서 만들기만 했습니다. 설치나 실행이 안 될 수 있습니다. 써 보신 결과를 알려 주시면 큰 도움이 됩니다.
 - **맥용 설치 파일은 애플의 공증(notarization)을 받지 않았습니다.** 그래서 macOS가 "확인되지 않은 개발자" 경고를 보여 줍니다.
+- **윈도우용 설치 파일에는 서명이 없습니다.** 그래서 처음 열 때 "Windows의 PC 보호" 창이 나올 수 있습니다. [추가 정보]를 누른 뒤 [실행]을 누르면 됩니다. 설치되고 아이콘으로 켜지는 것은 깃허브의 윈도우 컴퓨터에서 자동으로 시험합니다.
 - **영어·일본어·독일어·중국어 번역은 기계가 만든 것입니다.** 사람이 다 검토하지 못했으니 어색하거나 틀린 표현이 있을 수 있습니다.
 - 리눅스에서는 사진(OCR)과 PDF에서 글 읽기를 지원하지 않습니다.
 - 한 사람이 만들고 있습니다. 답이 늦을 수 있습니다.

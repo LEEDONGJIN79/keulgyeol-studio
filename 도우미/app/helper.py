@@ -389,7 +389,7 @@ def update(b):
     if time.time() - _latest["at"] > 6 * 3600 and not _latest["busy"]:
         _latest["at"], _latest["busy"] = time.time(), True
         threading.Thread(target=check_update, daemon=True).start()
-    kind = "windows.zip" if sys.platform == "win32" else "mac.pkg" if sys.platform == "darwin" else "linux.tar.gz"
+    kind = "windows-setup.exe" if sys.platform == "win32" else "mac.pkg" if sys.platform == "darwin" else "linux.tar.gz"
     return {"version": VERSION, "latest": _latest["v"], "newer": vt(_latest["v"]) > vt(VERSION), "url": DOWNLOAD + kind, "checking": _latest["busy"]}
 
 

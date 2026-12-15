@@ -89,10 +89,10 @@ Sign in with your own Claude, ChatGPT or Gemini (Google Antigravity) account. Ke
 
 | Mac | Windows | Linux |
 |:---:|:---:|:---:|
-| [**Get for Mac**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**Get for Windows**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows.zip) | [**Get for Linux**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
+| [**Get for Mac**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg) | [**Get for Windows**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe) | [**Get for Linux**](https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz) |
 | macOS 12 or later | Windows 10, 11 (preview) | Python 3.8 or later (preview) |
 
-1. **Install.** Mac: open the `.pkg`. Windows: extract the zip and double-click [설치하기] (Install). Linux: extract it and run `bash install.sh`.
+1. **Install.** Mac: open the `.pkg`. Windows: open the `.exe`; an icon appears on the desktop. Linux: extract it and run `bash install.sh`.
 2. **Follow the first-setup page.** You make a copy in your own Google Drive and deploy it, once. Choose your language at the top right.
 3. **Open the dashboard.** From then on, just click the icon.
 
@@ -102,6 +102,7 @@ You do not need IT staff or administrator rights. The screens are available in K
 
 - **The Windows and Linux builds have never been run on a real machine.** They were only built on a Mac. Installation or launch may fail. Reports from people who try them are very welcome.
 - **The Mac installer is not notarized by Apple.** macOS therefore shows an "unidentified developer" warning.
+- **The Windows installer is not signed.** Windows may show "Windows protected your PC" the first time; click [More info], then [Run anyway]. Installing and starting from the icon are tested automatically on a GitHub Windows machine.
 - **The English, Japanese, German, and Chinese translations are machine-made.** They have not been fully reviewed by people and may contain awkward or wrong wording. Korean is the original.
 - On Linux, reading text from photos (OCR) and PDFs is not supported.
 - This is a one-person project. Replies may be slow.
