@@ -102,7 +102,7 @@ def main():
     for w in WHY[:3]:
         print("  (바로 가기 오류: %s)" % w)
     print("\n  중요: AI 피드백과 채점은 참고용입니다. 반드시 교사가 학생의 글을 직접 읽고 확인한 뒤 사용하세요.\n")
-    subprocess.Popen([os.path.join(DEST, "python", "pythonw.exe"), os.path.join(DEST, "launcher.pyw")], cwd=DEST, creationflags=0x00000008 | 0x00000200 if sys.platform == "win32" else 0, close_fds=True)
+    subprocess.Popen([os.path.join(DEST, "python", "pythonw.exe"), os.path.join(DEST, "launcher.pyw"), "setup"], cwd=DEST, creationflags=0x00000008 | 0x00000200 if sys.platform == "win32" else 0, close_fds=True)
 
 
 if __name__ == "__main__":

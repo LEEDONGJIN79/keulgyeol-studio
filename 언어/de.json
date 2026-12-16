@@ -1424,5 +1424,12 @@
 "동료 선생님에게 알려 줄 비밀번호를 정해 주세요.": "Legen Sie ein Passwort fest, das Sie weitergeben.",
 "이 링크는 더 이상 쓸 수 없습니다. 과제를 만든 선생님에게 새 링크를 받아 주세요.": "Dieser Link ist nicht mehr gültig. Bitten Sie die Lehrkraft, die die Aufgabe erstellt hat, um einen neuen.",
 "이름을 적어 주세요. 누가 피드백을 고쳤는지 표시하는 데 씁니다.": "Bitte geben Sie Ihren Namen ein. Er zeigt an, wer das Feedback bearbeitet hat.",
-"비밀번호가 맞지 않습니다. 과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요.": "Das Passwort stimmt nicht. Geben Sie das Passwort ein, das Sie von der Lehrkraft erhalten haben, die die Aufgabe erstellt hat."
+"비밀번호가 맞지 않습니다. 과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요.": "Das Passwort stimmt nicht. Geben Sie das Passwort ein, das Sie von der Lehrkraft erhalten haben, die die Aufgabe erstellt hat.",
+"초기화하기": "Zurücksetzen",
+"위에 비밀번호를 넣고 누르면 처음 설정 화면으로 갑니다. 초기화해도 구글 드라이브에 있는 학생 글은 사라지지 않습니다.": "Geben Sie oben das Passwort ein und klicken Sie hier, um zur Ersteinrichtung zu gelangen. Beim Zurücksetzen gehen die Schülertexte in Ihrem Google Drive nicht verloren.",
+"비밀번호를 확인했습니다": "Passwort bestätigt",
+"아래 단추를 누르면 처음 설정 화면이 열립니다. 새 주소를 저장하기 전까지는 지금 대시보드가 그대로 유지됩니다.": "Mit der Schaltfläche unten öffnen Sie die Ersteinrichtung. Ihr jetziges Dashboard bleibt bestehen, bis Sie eine neue Adresse speichern.",
+"처음 설정 화면 열기": "Ersteinrichtung öffnen",
+"화면이 열리지 않으면 이 컴퓨터에서 [글결 스튜디오 v2] 앱을 켠 뒤 다시 누르세요. 앱이 없으면 먼저 설치해 주세요.": "Wenn sich die Seite nicht öffnet, starten Sie auf diesem Computer die App [Keulgyeol Studio v2] und klicken Sie erneut. Falls die App fehlt, installieren Sie sie zuerst.",
+"초기화하려면 관리자 비밀번호를 먼저 입력해 주세요.": "Geben Sie zum Zurücksetzen zuerst das Admin-Passwort ein."
 }

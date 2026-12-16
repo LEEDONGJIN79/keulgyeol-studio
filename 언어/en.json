@@ -1424,5 +1424,12 @@
 "동료 선생님에게 알려 줄 비밀번호를 정해 주세요.": "Set a password to give to your colleague.",
 "이 링크는 더 이상 쓸 수 없습니다. 과제를 만든 선생님에게 새 링크를 받아 주세요.": "This link no longer works. Ask the teacher who created the assignment for a new one.",
 "이름을 적어 주세요. 누가 피드백을 고쳤는지 표시하는 데 씁니다.": "Please enter your name. It is used to show who edited the feedback.",
-"비밀번호가 맞지 않습니다. 과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요.": "The password is incorrect. Enter the co-teaching password you received from the teacher who created the assignment."
+"비밀번호가 맞지 않습니다. 과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요.": "The password is incorrect. Enter the co-teaching password you received from the teacher who created the assignment.",
+"초기화하기": "Reset",
+"위에 비밀번호를 넣고 누르면 처음 설정 화면으로 갑니다. 초기화해도 구글 드라이브에 있는 학생 글은 사라지지 않습니다.": "Enter the password above and press this to go to the first setup screen. Resetting does not delete the student writing in your Google Drive.",
+"비밀번호를 확인했습니다": "Password confirmed",
+"아래 단추를 누르면 처음 설정 화면이 열립니다. 새 주소를 저장하기 전까지는 지금 대시보드가 그대로 유지됩니다.": "Press the button below to open the first setup screen. Your current dashboard stays in place until you save a new address.",
+"처음 설정 화면 열기": "Open the first setup screen",
+"화면이 열리지 않으면 이 컴퓨터에서 [글결 스튜디오 v2] 앱을 켠 뒤 다시 누르세요. 앱이 없으면 먼저 설치해 주세요.": "If the screen does not open, start the [Keulgyeol Studio v2] app on this computer and press again. If you do not have the app, install it first.",
+"초기화하려면 관리자 비밀번호를 먼저 입력해 주세요.": "To reset, enter the admin password first."
 }
