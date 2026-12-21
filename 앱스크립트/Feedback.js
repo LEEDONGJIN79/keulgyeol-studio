@@ -254,7 +254,13 @@ function cleanFeedback_(b) {
   const out = { summary: cut_(b.summary, 4000), teacher_note: cut_(b.teacher_note, 3000) };
   FEEDBACK_PAIRS.forEach(function(k) {
     if (!Array.isArray(b[k])) return;
-    out[k] = b[k].slice(0, 20).map(function(x) { return { quote: cut_(x && x.quote, 800), comment: cut_(x && x.comment, 2500), ok: !(x && x.ok === false) }; })
+    // 문장별 댓글은 빨간펜 첨삭이라 수가 많고, 잘 쓴 곳(good)인지 손볼 곳(fix)인지가 붙는다
+    out[k] = b[k].slice(0, k === 'inline' ? 40 : 20).map(function(x) {
+      const row = { quote: cut_(x && x.quote, 800), comment: cut_(x && x.comment, 2500), ok: !(x && x.ok === false) };
+      if (k === 'inline' && x && (x.kind === 'good' || x.kind === 'fix')) row.kind = x.kind;
+      if (k === 'inline' && x && cut_(x.criterion, 200).trim()) row.criterion = cut_(x.criterion, 200).trim();   // 채점 기준표의 어느 항목 이야기인지
+      return row;
+    })
       .filter(function(x) { return x.comment.trim(); });
   });
   if (Array.isArray(b.rubric)) {
@@ -267,7 +273,11 @@ function cleanFeedback_(b) {
     out.scores = b.scores.slice(0, 30).map(function(x) {
       const max = Math.max(0.5, Number(x && x.max) || 1);
       const v = x && x.score !== null && x.score !== '' && isFinite(Number(x.score)) ? Math.max(0, Math.min(max, Math.round(Number(x.score) * 10) / 10)) : null;
-      return { name: cut_(x && x.name, 200), max: max, q: Number(x && x.q) || 0, score: v, quote: cut_(x && x.quote, 800), comment: cut_(x && x.comment, 2500), ok: !(x && x.ok === false) };
+      // evidence: 판정에 쓴 답안의 구절들, met·unmet: 채운 조건과 채우지 못한 조건. 예전 피드백에는 없다
+      const lines = function(k, n, len) { return (Array.isArray(x && x[k]) ? x[k] : []).slice(0, n).map(function(t) { return cut_(t, len).trim(); }).filter(Boolean); };
+      const row = { name: cut_(x && x.name, 200), max: max, q: Number(x && x.q) || 0, score: v, quote: cut_(x && x.quote, 800), comment: cut_(x && x.comment, 2500), ok: !(x && x.ok === false) };
+      ['evidence', 'met', 'unmet'].forEach(function(k) { const got = lines(k, k === 'evidence' ? 4 : 8, k === 'evidence' ? 800 : 400); if (got.length) row[k] = got; });
+      return row;
     });
   }
   return out;
@@ -435,11 +445,17 @@ function isRevisionOpen_(resultSheetId, studentKey) {
 /** 교사 메모와 AI 관련 기록은 빼고, 점수는 선생님이 공개한 경우에만 넣는다. */
 function forStudent_(fb, showScore) {
   const out = { summary: fb.summary || '' };
-  FEEDBACK_PAIRS.forEach(function(k) { if (fb[k] && fb[k].length) out[k] = fb[k].map(function(x) { return { quote: x.ok === false ? '' : x.quote, comment: x.comment }; }); });
+  FEEDBACK_PAIRS.forEach(function(k) { if (fb[k] && fb[k].length) out[k] = fb[k].map(function(x) { const row = { quote: x.ok === false ? '' : x.quote, comment: x.comment }; if (x.kind) row.kind = x.kind; if (x.criterion) row.criterion = x.criterion; return row; }); });
   if (fb.rubric && fb.rubric.length) out.rubric = fb.rubric.map(function(x) { return { criterion: x.criterion, level: showScore ? x.level : '', comment: x.comment }; });
   ['questions', 'next_steps'].forEach(function(k) { if (fb[k] && fb[k].length) out[k] = fb[k]; });
   if (showScore && fb.scores && fb.scores.length) {
-    out.scores = fb.scores.map(function(x) { return { name: x.name, max: x.max, score: x.score, quote: x.ok === false ? '' : x.quote, comment: x.comment }; });
+    out.scores = fb.scores.map(function(x) {
+      const row = { name: x.name, max: x.max, score: x.score, quote: x.ok === false ? '' : x.quote, comment: x.comment };
+      if (x.ok !== false && x.evidence && x.evidence.length) row.evidence = x.evidence;
+      if (x.met && x.met.length) row.met = x.met;
+      if (x.unmet && x.unmet.length) row.unmet = x.unmet;
+      return row;
+    });
     out.total = scoreTotal_(fb);
   }
   return out;

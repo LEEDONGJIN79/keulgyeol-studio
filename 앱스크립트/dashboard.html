@@ -1773,11 +1773,11 @@
           document.getElementById('gas-update-sub').style.display = 'block';
           btn.textContent = '업데이트'; btn.onclick = runGasUpdate;
           box.style.display = 'flex';
-          showGasNotes(info.latest, '이번에 바뀌는 것');
+          showGasNotes(info.version, info.latest, '이번에 바뀌는 것');
         } else if (info.version && seen !== info.version) {
           // 업데이트한 뒤 처음 열었을 때, 무엇이 바뀌었는지 한 번 알려 준다
           box.style.display = 'none';
-          showGasNotes(info.version, '이번에 바뀐 것', function() {
+          showGasNotes(seen || info.prev || '', info.version, '이번에 바뀐 것', function() {
             document.getElementById('gas-update-title').textContent = info.version + ' 버전으로 업데이트되었습니다.';
             document.getElementById('gas-update-sub').style.display = 'none';
             btn.textContent = '확인';
@@ -1791,14 +1791,20 @@
       .withFailureHandler(function() {})
       .ggUpdateInfo(teacherToken);
   }
-  function showGasNotes(version, headText, onHave) {
+  // from보다 새롭고 to까지인 버전의 내역을 모두 보여 준다. 여러 버전을 건너뛴 선생님도 그동안 바뀐 것을 다 본다
+  function showGasNotes(from, to, headText, onHave) {
     const head = document.getElementById('gas-update-notes-head'), list = document.getElementById('gas-update-notes');
     head.style.display = list.style.display = 'none';
+    const cmp = function(a, b) { const x = String(a).split('.'), y = String(b).split('.'); for (let i = 0; i < 3; i++) { const d = (Number(x[i]) || 0) - (Number(y[i]) || 0); if (d) return d; } return 0; };
     google.script.run.withSuccessHandler(function(r) {
-      const all = r && r.notes && r.notes[version], lang = window.GG_LANG || 'ko';
-      const items = all && (all[lang] || all.en || all.ko);
-      if (!Array.isArray(items) || !items.length) return;
-      list.innerHTML = items.slice(0, 8).map(function(t) { return '<li>' + escapeHtml(String(t).slice(0, 200)) + '</li>'; }).join('');
+      const notes = (r && r.notes) || {}, lang = window.GG_LANG || 'ko';
+      let vers = Object.keys(notes).filter(function(v) { return cmp(v, to) <= 0 && (!from || cmp(v, from) > 0); }).sort(function(a, b) { return cmp(b, a); });
+      if (!vers.length && notes[to]) vers = [to];
+      const groups = vers.map(function(v) { const all = notes[v], items = all && (all[lang] || all.en || all.ko); return Array.isArray(items) && items.length ? { v: v, items: items.slice(0, 12) } : null; }).filter(Boolean).slice(0, 6);
+      if (!groups.length) return;
+      list.innerHTML = groups.map(function(g) {
+        return (groups.length > 1 ? '<li style="list-style:none;margin:8px 0 0 -20px;font-weight:700;">' + escapeHtml(g.v) + '</li>' : '') + g.items.map(function(t) { return '<li>' + escapeHtml(String(t).slice(0, 240)) + '</li>'; }).join('');
+      }).join('');
       head.textContent = headText;
       head.style.display = list.style.display = 'block';
       if (onHave) onHave();

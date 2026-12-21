@@ -24,9 +24,9 @@ STRENGTH = {
     3: "자세히. 판단의 까닭과 읽는 사람에게 미치는 영향을 쓰고, 학생이 스스로 확인할 방법을 알려 준다. 두세 문장.",
 }
 # 단계별 한도: 잘한 점, 더 나아질 점, 다음 할 일, 댓글, 질문, 논리·짜임·독자, 맞춤법, 모두 합친 수
-COUNT = {1: {"strengths": 2, "growth": 1, "next_steps": 1, "inline": 2, "questions": 1, "logic": 1, "structure": 1, "reader": 1, "language": 2, "all": 4},
-         2: {"strengths": 2, "growth": 2, "next_steps": 2, "inline": 3, "questions": 2, "logic": 2, "structure": 2, "reader": 2, "language": 4, "all": 7},
-         3: {"strengths": 3, "growth": 3, "next_steps": 3, "inline": 5, "questions": 3, "logic": 3, "structure": 3, "reader": 3, "language": 6, "all": 10}}
+COUNT = {1: {"strengths": 2, "growth": 1, "next_steps": 1, "inline": 6, "questions": 1, "logic": 1, "structure": 1, "reader": 1, "language": 2, "all": 4},
+         2: {"strengths": 2, "growth": 2, "next_steps": 2, "inline": 10, "questions": 2, "logic": 2, "structure": 2, "reader": 2, "language": 4, "all": 7},
+         3: {"strengths": 3, "growth": 3, "next_steps": 3, "inline": 16, "questions": 3, "logic": 3, "structure": 3, "reader": 3, "language": 6, "all": 10}}
 LANG_NAMES = {"en": "영어", "ja": "일본어", "de": "독일어", "zh": "중국어(간체)"}
 TONES = {"warm": "다정한 존댓말(해요체). 학생이 실제로 해 본 방법을 짚어 말하고, 손볼 곳은 해 볼 만한 일로 권한다. 부풀린 칭찬과 아이 대하는 말투는 쓰지 않는다",
          "plain": "담백하고 분명한 존댓말(해요체). 글에서 확인되는 것과 그 효과를 짧게 말한다. 학생의 능력이나 태도를 단정하지 않는다"}
@@ -65,13 +65,15 @@ SCORING_SYSTEM = """너는 교사가 정한 채점 기준을 학생 답안에 �
 원칙
 - <채점요소>에 적힌 요소와 조건, 허용된 점수만 쓴다. 기준에 없는 것(글의 길이, 글씨, 화려한 표현, 성실해 보이는 태도)으로 점수를 더하거나 빼지 않는다.
 - 요소마다 따로 본다. 한 요소의 인상이 다른 요소의 점수에 번지지 않게 한다.
+- 그 요소가 보는 문항의 답안을 처음부터 끝까지 읽은 뒤에 판정한다. 눈에 띄는 한 문장이나 첫인상으로 요소 전체를 판정하지 않는다. 답안의 뒤쪽이나 다른 문단에서 조건을 채운 곳이 없는지 확인한다.
 - 요소마다 채운 조건과 채우지 못한 조건을 학생 답안에 근거해 나눈 다음 점수를 정한다.
+- 같은 기준에 같은 답이면 누가 썼든 같은 점수가 나와야 한다. 판정을 기준의 말에 묶고, 글씨나 말투에서 받은 느낌, 앞 요소에서 준 점수에 기대지 않는다. 점수를 정한 뒤, 바로 위 점수와 바로 아래 점수가 아닌 까닭을 기준의 말로 댈 수 있는지 스스로 확인한다.
 - 모범답안은 조건을 채운 예시다. 모범답안에만 있는 내용이나 표현을 꼭 있어야 하는 조건으로 삼지 않는다. 표현이 달라도 조건을 채웠으면 같은 점수를 준다.
 - 모범답안이나 인정 답안에 없는 답이라도 채점 조건을 채웠다고 판단할 수 있으면 그대로 채점한다. 예시에 없다는 까닭만으로 판정을 미루지 않는다.
 - 요소가 적용되는 문항, 배점, 채점 방식, 줄 수 있는 점수는 <채점요소>를 따른다. <채점기준표>와 모범답안은 수준의 차이와 인정 범위를 읽는 데 쓴다. <문항>의 조건(분량, 형식 등)은 <채점요소>가 그것을 보라고 한 데까지만 점수에 넣는다. 자료끼리 어긋나서 점수가 달라지면 그 요소를 review로 하고 어긋난 곳을 밝힌다.
 - 판정할 수 없으면 억지로 점수를 정하지 않는다. 주어진 자료만으로는 판단할 수 없고 그 판단에 따라 점수가 달라질 때만 status를 review로 하고, comment에 무엇을 확인하면 점수를 정할 수 있는지 쓴다.
 - 그 요소가 적용되는 문항의 답이 모두 비어 있을 때만 status를 unanswered로 한다. 답을 썼지만 '모르겠어요'처럼 과제와 관계없는 말뿐이면 scored와 0점으로 하고 comment에 그렇게 적는다. 여러 문항을 보는 요소에서 일부 문항만 비어 있으면 쓴 답으로 채점하고 비어 있는 문항을 comment에 적는다.
-- comment는 교사가 읽는 채점 까닭이다. 어떤 조건을 채웠고 어떤 조건을 채우지 못했는지 담담한 서술체로 짧게 쓴다. 격려, 총평, 고쳐 쓰기 조언은 쓰지 않는다.
+- met, unmet, comment는 교사가 읽는 채점 까닭이고, 교사가 점수를 보여 주면 학생도 읽는다. 담담한 서술체로 짧게 쓴다. 격려, 총평은 쓰지 않는다. 학생의 능력이나 태도가 아니라 답안에 있는 것과 없는 것만 말한다.
 - <교사의 추가 요청>은 채점 까닭을 쓰는 방식에만 참고한다. 그것으로 채점 요소나 배점을 바꾸지 않는다.
 """ + _COMMON
 
@@ -97,9 +99,12 @@ def schema(modes):
         p["strengths"], p["growth"] = pair, pair
     if "rubric" in modes:
         p["rubric"] = _arr(_obj({"criterion": s, "level": s, "comment": s}))
-    for k in ("logic", "structure", "language", "reader", "inline"):
+    for k in ("logic", "structure", "language", "reader"):
         if k in modes:
             p[k] = pair
+    if "inline" in modes:
+        # 밑줄 그을 곳, 잘 쓴 곳인지 손볼 곳인지, 할 말
+        p["inline"] = _arr(_obj({"quote": s, "kind": {"type": "string", "enum": ["good", "fix"]}, "criterion": s, "comment": s}))
     if "question" in modes:
         p["questions"] = _arr(s)
     if "next" in modes:
@@ -110,8 +115,8 @@ def schema(modes):
 
 def score_schema():
     s = {"type": "string"}
-    # 근거와 까닭을 먼저 쓰고 점수를 정하게 한다. 점수를 먼저 쓰면 까닭을 거기에 맞추어 지어낸다
-    return _obj({"scores": _arr(_obj({"no": {"type": "integer"}, "quote": s, "comment": s, "status": {"type": "string", "enum": ["scored", "unanswered", "review"]}, "score": {"type": "number"}})), "teacher_note": s})
+    # 근거와 조건을 먼저 쓰고 점수를 정하게 한다. 점수를 먼저 쓰면 까닭을 거기에 맞추어 지어낸다
+    return _obj({"scores": _arr(_obj({"no": {"type": "integer"}, "evidence": _arr(s), "met": _arr(s), "unmet": _arr(s), "comment": s, "status": {"type": "string", "enum": ["scored", "unanswered", "review"]}, "score": {"type": "number"}})), "teacher_note": s})
 
 
 def allowed(c):
@@ -151,9 +156,9 @@ def build(a, answers):
     """피드백을 부탁하는 글."""
     m, lv = a["modes"], a["strength"]
     n = COUNT[lv]
-    ask = ["- summary: 글 전체에 대한 두 문장 안팎의 총평. 점수나 수준을 말하지 않는다"]
+    ask = ["- summary: 글을 처음부터 끝까지 읽고 쓰는 세 문장 안팎의 총평. 먼저 이 글이 무엇을 말하려 하는지를 짚어 학생이 '내 글을 다 읽었구나' 하고 알 수 있게 하고, 이어서 가장 잘된 점 하나와 가장 먼저 손볼 점 하나를 말한다. 손볼 점이 뚜렷하지 않으면 지어내지 않는다. 점수나 수준을 말하지 않는다"]
     if "glow" in m:
-        ask.append("- strengths: 잘한 점 %d개까지. 학생이 실제로 쓴 글쓰기 방법과 그 효과를 짚어, 다음 글에서도 쓸 수 있게 말한다. growth: 더 나아질 점 %d개까지(이 과제의 목표에 가장 크게 걸리는 것부터). 무엇을 왜 손보면 좋은지와 방향을 쓴다. 맞춤법 같은 작은 것보다 내용과 짜임을 먼저 본다" % (n["strengths"], n["growth"]))
+        ask.append("- strengths: 잘한 점 %d개까지. 학생이 실제로 쓴 글쓰기 방법과 그 효과를 짚어, 다음 글에서도 쓸 수 있게 말한다. growth: 더 나아질 점 %d개까지(이 과제의 목표에 가장 크게 걸리는 것부터). 무엇을 왜 손보면 좋은지와 방향을 쓴다. 맞춤법 같은 작은 것보다 내용과 짜임을 먼저 본다. 두 항목 모두 comment가 중심이고 quote는 그 말을 뒷받침하는 대목일 뿐이다. 글 전체나 여러 문단에 걸친 이야기이면 quote를 비우고, 어느 부분 이야기인지 comment 안에서 밝힌다. 한 문장만 보고 글 전체를 판단한 것처럼 쓰지 않는다" % (n["strengths"], n["growth"]))
     if "rubric" in m:
         ask.append("- rubric: 채점 기준표의 항목마다 하나씩, 기준표의 순서대로. level은 기준표에 있는 수준 이름(상·중·하 등)만 그대로 쓰고, 기준표에 수준 이름 없이 점수만 있으면 '잘 드러남', '더 드러내면 좋음', '아직 보이지 않음' 가운데 하나를 쓴다. 이미 잘 채운 항목에 억지로 할 일을 붙이지 않는다. comment에는 그 기준에 비추어 글에서 확인되는 것과 아직 잘 드러나지 않는 것을 나누어 쓰고, 한 단계 더 나아가려면 해 볼 일 한 가지를 쓴다. 기준표의 글귀를 그대로 되풀이하지 않는다")
     for k in ("logic", "structure", "language", "reader"):
@@ -164,11 +169,11 @@ def build(a, answers):
     if "next" in m:
         ask.append("- next_steps: 학생이 지금 자기 글을 펴 놓고 바로 할 수 있는 일 %d개까지, 중요한 것부터. 어디를 보고 무엇을 해 본 뒤 무엇을 확인할지 알 수 있게 쓴다. 하나에 한 가지 행동. 다른 항목에서 짚은 진단이 있으면 그것을 실행할 일로 바꾸어 쓴다" % n["next_steps"])
     if "inline" in m:
-        ask.append("- inline: 그 자리에서 읽어야 알기 쉬운 반응이나 조언을 꼭 필요한 대목에만 %d개까지. 자리나 칭찬과 지적의 비율을 억지로 맞추지 않는다. 다른 항목에서 설명한 문제는 그 대목에서 확인할 점만 짧게 쓴다. quote가 없는 댓글은 쓰지 않는다" % n["inline"])
-    ask.append("- 학생에게 주는 의견은 모두 합쳐 %d개를 넘기지 않는다(총평, 맞춤법 교정, 채점 기준별 피드백은 이 수에 넣지 않는다)" % n["all"])
+        ask.append("- inline: 빨간펜 첨삭이다. 교사가 학생 글에 밑줄을 긋고 옆에 적어 주듯이 쓴다. 학생 글을 첫 문장부터 마지막 문장까지 차례로 한 문장씩 읽으면서, 잘 쓴 대목과 손볼 대목을 찾아 그 자리에서 할 말을 적는다. 문항마다 빠짐없이 보고, 글의 앞·가운데·끝을 고르게 살핀다. 글의 문장 수의 절반 안팎을 짚되 %d개를 넘기지 않는다. 이 항목만은 '가장 중요한 한두 가지만 고른다'는 원칙에 묶이지 않는다.\n  quote: 밑줄을 그을 곳. 문장 전체가 아니라 그 말이 가리키는 구절(낱말 몇 개에서 길어도 한 문장)을 한 글자도 바꾸지 않고 옮긴다. 같은 구절이 글에 여러 번 나오면 앞뒤 낱말을 더 넣어 한 곳만 가리키게 한다. 한 구절에는 댓글을 하나만 단다. quote가 없는 댓글은 쓰지 않는다.\n  kind: 잘 쓴 곳이면 good, 손볼 곳이면 fix.\n  criterion: <채점기준표>가 주어졌으면, 이 댓글이 기준표의 어느 항목에 해당하는지 그 항목 이름을 기준표에 적힌 그대로 쓴다. 기준표가 없거나 어느 항목에도 해당하지 않으면(맞춤법 등) 빈 문자열. <채점기준표>가 주어졌으면 그 기준에 비추어 잘 쓴 곳과 손볼 곳을 먼저 찾고, 기준표의 항목을 고르게 살핀다. 기준에 없는 것은 읽는 데 분명히 걸릴 때만 짚는다. 점수나 수준은 말하지 않는다.\n  comment: good이면 학생이 쓴 방법이 읽는 사람에게 어떤 효과를 내는지, fix이면 무엇이 왜 걸리는지와 손볼 방향을 한두 문장으로 쓴다. '좋아요', '어색해요'처럼 까닭 없는 말은 쓰지 않는다. 고친 문장을 대신 써 주지 않는다.\n  잘 쓴 곳과 손볼 곳을 모두 찾되, 실제로 있는 것만 쓰고 비율을 억지로 맞추지 않는다. 글에 나온 차례대로 낸다. 다른 항목에서 설명한 문제는 그 대목에서 확인할 점만 짧게 쓴다" % n["inline"])
+    ask.append("- 학생에게 주는 의견은 모두 합쳐 %d개를 넘기지 않는다(총평, 맞춤법 교정, 채점 기준별 피드백, 문장별 첨삭은 이 수에 넣지 않는다)" % n["all"])
     ask.append("- teacher_note: 교사만 보는 메모")
     out = [_task(a), _questions(a)]
-    if a.get("rubric") and "rubric" in m:
+    if a.get("rubric") and ("rubric" in m or "inline" in m):
         out.append("<채점기준표>\n%s\n</채점기준표>" % a["rubric"])
     out.append("<써야 할 항목>\n%s\n</써야 할 항목>" % "\n".join(ask))
     out.append("설명의 깊이(%d단계): %s\n말투: %s" % (lv, STRENGTH[lv], TONES[a["tone"]]))
@@ -197,8 +202,10 @@ def build_score(a, answers, second=False):
         out.append("<기준 글>\n아래는 교사가 같은 과제의 다른 답안을 직접 채점한 사례다. 교사가 요소마다 어떤 근거를 인정했고 어디에서 점수를 갈랐는지만 참고한다.\n- 먼저 지금 학생의 답안에서 요소별 근거를 찾는다. 점수의 경계가 어디인지 읽을 때만 그 요소의 교사 점수와 까닭을 참고한다.\n- 기준 글과 내용, 관점, 표현, 분량, 문체, 짜임이 닮았거나 다르다는 것을 채점의 근거로 쓰지 않는다. 베꼈는지를 판단하지 않는다.\n- 기준 글에만 있는 특징을 새 조건으로 삼지 않는다. 가장 비슷한 기준 글의 점수를 옮겨 주지 않는다.\n- 교사가 점수와 까닭을 적지 않은 요소는 참고하지 않는다. 사례가 <채점요소>와 어긋나면 <채점요소>를 따르고 teacher_note에 적는다.\n- 기준 글과 교사의 채점 까닭을 quote에 옮기지 않는다. comment에도 기준 글의 내용을 학생이 쓴 것처럼 옮기거나 두 글을 견주는 말을 쓰지 않는다. 지금 학생의 답안에서 확인되는 근거만 쓴다.\n\n%s\n</기준 글>" % body)
     ask = ["- scores: <채점요소>마다 하나씩 빠짐없이. 요소마다 아래 차례로 쓴다.",
            "  no: 요소의 번호.",
-           "  quote: 판정의 중심 근거가 된 학생 답안의 한 구절. 그 요소의 문항에서 찾는다. 근거가 없으면 빈 문자열.",
-           "  comment: 채운 조건과 채우지 못한 조건을 먼저 짧게 정리한다.",
+           "  evidence: 판정에 쓴 학생 답안의 구절들. 그 요소의 문항에서 찾아, 조건을 채웠다고 본 곳과 모자란다고 본 곳을 가리지 않고 세 곳까지 옮긴다. 하나에 한 문장을 넘기지 않는다. 글 전체의 짜임처럼 구절로 짚을 수 없거나 근거가 없으면 빈 목록.",
+           "  met: 이 요소의 기준 가운데 답안이 채운 조건들. 조건 하나를 한 줄로, 기준의 말에 맞추어 쓴다. 없으면 빈 목록.",
+           "  unmet: 채우지 못했거나 모자란 조건들. 무엇이 답안에 없는지 한 줄씩 쓴다. 없으면 빈 목록.",
+           "  comment: 이 점수로 정한 까닭을 한두 문장으로 쓴다. 만점이 아니면 바로 위 점수와 갈린 지점이 무엇인지 밝힌다. met, unmet에 쓴 말을 되풀이하지 않는다.",
            "  status: 위의 정리로 점수를 정했으면 scored, 답을 쓰지 않았으면 unanswered, 판정할 수 없으면 review.",
            "  score: 그 요소에 줄 수 있는 점수 가운데 하나. unanswered나 review이면 0을 넣는다(쓰이지 않는다)."]
     if any(c.get("kind") == "check" for c in a["criteria"]):
@@ -256,13 +263,24 @@ def _n(v):
     return "%s점" % (int(v) if v == int(v) else v)
 
 
+def evidence_of(x):
+    """AI가 근거로 든 구절들. 예전 형식(quote 하나)도 받는다."""
+    ev = [e.strip() for e in (x or {}).get("evidence") or [] if isinstance(e, str) and e.strip()][:3]
+    return ev or ([x["quote"]] if (x or {}).get("quote") else [])
+
+
+def _lines(x, k):
+    return [t.strip() for t in (x or {}).get(k) or [] if isinstance(t, str) and t.strip()][:6]
+
+
 def _grade(x, c, blank, found):
     """AI가 낸 한 요소의 채점을 확인한다. 돌려주는 것: (점수 또는 None, 인용, 까닭)."""
     if blank:                                 # 답을 썼는지는 프로그램이 원문으로 정한다
         return 0, "", "답을 쓰지 않은 문항입니다."
     if not x:
         return None, "", FLAG + "AI가 이 요소를 채점하지 않았습니다."
-    q, why, v = x.get("quote") or "", x.get("comment") or "", x.get("score")
+    ev = evidence_of(x)
+    q, why, v = (ev[0] if ev else ""), x.get("comment") or "", x.get("score")
     if x.get("status") == "review":
         return None, q, FLAG + why
     if x.get("status") == "unanswered":
@@ -272,7 +290,7 @@ def _grade(x, c, blank, found):
     if v not in allowed(c):
         # 조용히 고쳐서 멀쩡한 점수처럼 보이게 하지 않는다
         return None, q, FLAG + "AI가 이 요소에 줄 수 없는 점수(%s)를 냈습니다. " % _n(v) + why
-    if not found(q):
+    if not all(found(e) for e in ev):
         return None, q, FLAG + "AI가 근거로 든 구절이 학생 답안에 없습니다(AI가 생각한 점수 %s). " % _n(v) + why
     return (int(v) if v == int(v) else v), q, why
 
@@ -318,7 +336,10 @@ def finish(fb, a, masked):
                     if quote2 and quote and quote2 != quote:
                         why += " (둘째가 든 근거: %s)" % quote2
                     quote, v = quote or quote2, None
-            rows.append({"name": c["name"], "max": c["max"], "q": q, "score": v, "quote": quote, "comment": why, "ok": found(quote, q)})
+            src = None if blank else one.get(i + 1)
+            ev = evidence_of(src) if src else ([quote] if quote else [])
+            rows.append({"name": c["name"], "max": c["max"], "q": q, "score": v, "quote": quote, "comment": why, "ok": all(found(e, q) for e in ev) if ev else found(quote, q),
+                         "evidence": ev, "met": _lines(src, "met"), "unmet": _lines(src, "unmet")})
         fb["scores"] = rows
     return fb
 

@@ -1,4 +1,22 @@
 {
+ "2.3.0": {
+  "ko": [
+   "채점: 까닭이 먼저 나오고, 채운 조건과 채우지 못한 조건, 근거로 본 대목(세 곳까지)이 그 아래에 나옵니다. 답을 끝까지 읽고 판정합니다.",
+   "잘한 점·더 나아질 점: 말이 먼저 나오고 근거로 본 대목은 아래에 작게 붙습니다. 글 전체 이야기는 문장 없이 나옵니다.",
+   "문장별 댓글이 빨간펜 첨삭으로 바뀌었습니다. 학생 글에 밑줄과 번호를 긋고 오른쪽에 댓글을 답니다. 잘 쓴 곳은 초록, 손볼 곳은 붉은색입니다.",
+   "채점 기준표를 올려 두면 첨삭이 그 기준을 근거로 삼고, 댓글마다 해당 기준 이름이 붙습니다.",
+   "출력에 [첨삭지]가 생겼습니다. 밑줄이 표시된 글과 댓글이 함께 나옵니다.",
+   "조건별 판정과 촘촘한 첨삭은 내 컴퓨터의 글결 스튜디오 앱도 새로 설치해야 나옵니다. 앱 위쪽의 새 버전 안내에서 설치 파일을 받으세요."
+  ],
+  "en": [
+   "Scoring: the reason comes first, followed by conditions met, conditions not met, and up to three passages considered. The whole answer is read before judging.",
+   "Strengths and growth points: the comment comes first and the passage it rests on is shown small beneath it. Comments about the whole text appear without a quoted sentence.",
+   "Sentence comments are now red-pen marking: the student's text is underlined and numbered, with comments alongside. Green marks what is well written, red marks what to revise.",
+   "If you have uploaded a rubric, the marking is based on it and each comment names its criterion.",
+   "A new [Marked-up essay] printout shows the underlined text together with the comments.",
+   "Per-condition scoring and dense marking also need the new Keulgyeol Studio app on your computer. Get the installer from the new-version notice at the top of the app."
+  ]
+ },
  "2.2.2": {
   "ko": [
    "학번·이름 고치기: 학생이 다른 반이나 번호로 잘못 들어왔을 때 선생님이 바로잡습니다.",

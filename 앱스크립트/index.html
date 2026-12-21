@@ -1769,7 +1769,7 @@
       (b.revisedAt ? '<p style="font-size:13px;color:var(--ok);margin:12px 0 0;">고쳐 쓴 글을 냈습니다 (' + escapeHtml(b.revisedAt.substring(5, 16)) + ')</p>' : '');
     const body = document.getElementById('fb-body');
     if (tab === 'cmp') GK.mountCompare(body, GK.withNow(b.versions, getCurrentAnswers()), questions, scoreOfVersion);
-    else body.innerHTML = GK.feedbackHtml(b.rounds[tab].feedback);
+    else body.innerHTML = GK.feedbackHtml(b.rounds[tab].feedback, false, false, { questions: questions, answers: answersOfRound(b.rounds[tab]) });
   }
 
   function showFeedbackTab(tab) { feedbackTab = tab; renderFeedbackSheet(); }
@@ -1829,12 +1829,18 @@
     });
   }
 
+  /** 그 피드백을 받은 때의 글. 밑줄은 그 글 위에 긋는다 */
+  function answersOfRound(r) {
+    const v = (feedbackBundle.versions || []).filter(function(x) { return x.no === r.version; })[0];
+    return v && v.answers ? v.answers : getCurrentAnswers();
+  }
+
   function printMine(kind) {
     const b = feedbackBundle, title = currentAssignment.name, who = currentStudent.studentIdLabel + ' ' + currentStudent.name;
     const answers = getCurrentAnswers(), list = GK.withNow(b.versions, answers), r = b.rounds[b.rounds.length - 1];
     if (kind === 'growth' && list.length < 2) { showToast('고쳐 쓴 글이 생긴 뒤에 출력할 수 있습니다.', true); return; }
     GK.print(
-      kind === 'fb' ? GK.page('선생님 피드백', title, who, GK.feedbackHtml(r.feedback)) :
+      kind === 'fb' ? GK.page('선생님 피드백', title, who, GK.feedbackHtml(r.feedback, false, false, { questions: questions, answers: answersOfRound(r) })) :
       kind === 'growth' ? GK.page('성장 기록지', title, who, GK.compareHtml(list, 0, list.length - 1, questions, [scoreOfVersion(list[0]), scoreOfVersion(list[list.length - 1])]) + '<div class="sign">고쳐 쓰면서 달라진 점과 배운 점</div>') :
       kind === 'wongoji' ? GK.wongojiPages(title, who, questions, answers) :
       GK.page('내가 쓴 글', title, who, GK.essayHtml(questions, answers)));

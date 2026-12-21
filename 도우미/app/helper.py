@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.2.2"
+VERSION = "2.3.0"
 # 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
 VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
 DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
