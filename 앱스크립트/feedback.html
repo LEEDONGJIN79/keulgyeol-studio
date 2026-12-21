@@ -683,6 +683,28 @@
       }, 'solid')));
   }
   setInterval(function() { peerLabel(); coLabel(); }, 1500);
+  const archBtn = btn('과제 보관', async function() {
+    const a = currentAssignment; if (!a) return;
+    if (!await ask('이 과제를 보관할까요?', '평가를 모두 마친 과제를 정리할 때 씁니다. 과제 선택창에서 빠지고 작성이 마감되며, 드라이브의 과제 폴더는 ‘글결 스튜디오 보관함’ 폴더로 옮겨집니다. 학생 글과 피드백은 지워지지 않고, [보관한 과제]에서 언제든 다시 꺼낼 수 있습니다.', '보관하기')) return;
+    await gas('setAssignmentArchived', a.aid, true);
+    cache = {}; shown = ''; try { selectedStudentKey = ''; } catch (e) {}
+    showToast('과제를 보관했습니다.'); refreshDashboard(false, '');
+  }); archBtn.setAttribute('data-owner', '');
+  async function openArchive() {
+    const box = h('div', {});
+    async function draw() {
+      const items = (await gas('getArchivedAssignments')).items;
+      box.replaceChildren.apply(box, items.length ? items.slice().reverse().map(function(it) {
+        return h('div', { className: 'fx-item', style: 'display:flex;align-items:center;gap:10px;justify-content:space-between' },
+          h('div', { style: 'min-width:0' }, h('div', { 'data-raw': '', style: 'font-weight:600' }, it.name), h('div', { className: 'fx-dim', 'data-raw': '' }, String(it.archivedAt).slice(0, 10))),
+          btn('다시 꺼내기', async function() { await gas('setAssignmentArchived', it.aid, false); showToast('과제를 다시 꺼냈습니다.'); closeModal(); refreshDashboard(false, it.aid); }));
+      }) : [h('p', { className: 'fx-dim' }, '보관한 과제가 없습니다.')]);
+    }
+    await draw();
+    openModal(h('h2', {}, '보관한 과제'), h('p', { className: 'desc' }, '보관한 과제는 지워지지 않습니다. 드라이브의 ‘글결 스튜디오 보관함’ 폴더에 학생 글과 점검 시트가 그대로 있고, 다시 꺼내면 과제 선택창에 돌아옵니다.'), box, h('div', { className: 'fx-foot' }, btn('닫기', closeModal, 'solid')));
+  }
+  const archListBtn = btn('보관한 과제', openArchive); archListBtn.setAttribute('data-owner', ''); archListBtn.style.marginLeft = '8px';
+  $('copy-assignment-btn').after(archBtn); $('assignment-selector').after(archListBtn);
   bar.prepend(h('button', { id: 'fx-ai', type: 'button', className: 'btn state-neutral', onclick: function() { connect(); } }, 'AI 로그인'), btn('피드백 설정', openSettings), btn('출력', function() { return openPrint(null); }), peerBtn, coBtn);
   // 명단에서 고른 학생에게만 피드백을 만들고 돌려준다
   let chosen = {}, chosenAid = '', visible = [];
@@ -720,6 +742,31 @@
     const r = await gas('resetStudentPassword', currentAssignment.aid, s.studentKey);
     openModal(h('h2', {}, '새 비밀번호'), h('p', { className: 'desc' }, s.studentIdLabel + ' ' + s.name + ' 학생에게만 알려 주세요. 이 창을 닫으면 다시 볼 수 없습니다.'), h('p', { style: 'font-size:32px;font-weight:700;letter-spacing:4px;text-align:center;margin:18px 0' }, r.password), h('div', { className: 'fx-foot' }, btn('닫기', closeModal, 'solid')));
   }));
+  $('d-doc-link').after(btn('학번·이름 고치기', async function() {
+    const s = student; if (!s) return; const aid = currentAssignment.aid;
+    const box = function(v, n) { return h('input', { type: 'text', autocomplete: 'off', maxLength: n, value: v }); };
+    const g = box(s.grade, 8), c = box(s.classNum, 8), n = box(s.number, 8), name = box(s.name, 20);
+    const cell = function(label, input) { return h('div', { className: 'f-group', style: 'margin:0;min-width:0' }, h('label', {}, label), input); };
+    openModal(h('h2', {}, '학번·이름 고치기'), h('p', { className: 'desc' }, '학생이 학번이나 이름을 잘못 넣고 들어왔을 때 바로잡습니다. 쓴 글과 기록, 피드백, 비밀번호는 그대로 남습니다.'),
+      h('div', { style: 'display:grid;grid-template-columns:1fr 1fr 1fr 2fr;gap:10px;margin-top:14px' }, cell('학년', g), cell('반', c), cell('번호', n), cell('이름', name)),
+      h('p', { className: 'fx-dim', style: 'margin-top:12px' }, '고친 뒤 학생은 새 학번과 쓰던 비밀번호로 들어옵니다. 지금 글을 쓰고 있는 학생은 그대로 이어서 쓸 수 있습니다.'),
+      h('p', { className: 'fx-dim' }, '옮길 번호에 이미 다른 학생이 있으면 그 학생의 번호부터 고쳐야 합니다.'),
+      h('div', { className: 'fx-foot' }, btn('닫기', closeModal), btn('저장', async function() {
+        const r = await gas('updateStudentInfo', aid, s.studentKey, { grade: g.value, classNum: c.value, number: n.value, name: name.value });
+        closeModal(); delete cache[s.studentKey]; shown = '';
+        try { selectedStudentKey = r.studentKey; } catch (e) {}
+        showToast('학생 정보를 고쳤습니다.'); refreshDashboard(false);
+      }, 'solid')));
+  }));
+  const delBtn = btn('학생 지우기', async function() {
+    const s = student; if (!s) return;
+    if (!await ask('이 학생을 명단에서 지울까요?', '잘못 들어온 학생을 지울 때 씁니다. 쓴 글과 기록, 피드백이 대시보드에서 사라지고 되돌릴 수 없습니다. 학생의 구글 문서는 드라이브 휴지통으로 갑니다.', '지우기')) return;
+    await gas('deleteStudent', currentAssignment.aid, s.studentKey);
+    delete cache[s.studentKey]; delete chosen[s.studentKey]; shown = '';
+    try { selectedStudentKey = ''; } catch (e) {}
+    showToast('학생을 지웠습니다.'); refreshDashboard(false);
+  }); delBtn.setAttribute('data-owner', '');
+  $('d-doc-link').parentNode.append(delBtn);
   const base = window.renderStudentDetail;
   window.renderStudentDetail = function(s) { base(s); onStudent(s); };
   window.addEventListener('beforeunload', function(e) { if (unsaved || Object.keys(stuck).length || sending) { e.preventDefault(); e.returnValue = ''; } });

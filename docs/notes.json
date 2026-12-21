@@ -1,0 +1,22 @@
+{
+ "2.2.2": {
+  "ko": [
+   "학번·이름 고치기: 학생이 다른 반이나 번호로 잘못 들어왔을 때 선생님이 바로잡습니다.",
+   "학생 지우기: 잘못 만들어진 학생을 대시보드에서 지웁니다.",
+   "과제 복사: 문항과 피드백·채점 설정을 그대로 가져와 다른 반 과제를 만듭니다.",
+   "과제 보관: 평가를 마친 과제를 선택창에서 빼 두고, 필요하면 다시 꺼냅니다.",
+   "대시보드 위쪽에 [설명서] 링크를 넣고, 색 고르기를 단추 하나로 줄였습니다.",
+   "과제 폴더에 바로가기 html 파일을 더 만들지 않고, 전에 만든 것은 휴지통으로 보냅니다.",
+   "업데이트 안내에 이번에 바뀌는 것을 보여 줍니다."
+  ],
+  "en": [
+   "Fix student number or name: correct a student who signed in with the wrong class or number.",
+   "Remove student: remove a student who was created by mistake.",
+   "Copy assignment: make the same assignment for another class, with its questions and feedback and scoring settings.",
+   "Archive assignment: take a finished assignment out of the list and bring it back when needed.",
+   "A [Manual] link is now at the top of the dashboard, and the colour picker is a single button.",
+   "Shortcut html files are no longer created in assignment folders; old ones go to the trash.",
+   "The update notice now shows what is changing."
+  ]
+ }
+}

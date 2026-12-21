@@ -28,6 +28,7 @@ ggDoGet_ = function (e) {
     }
     else if (p.t === 'peer') o = ggTestPeer_();
     else if (p.t === 'co') o = ggTestCo_();
+    else if (p.t === 'student') o = ggTestStudent_();
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
   } catch (err) { o = { error: String(err && err.stack || err).slice(0, 500) }; }
@@ -141,4 +142,92 @@ function ggTestCo_() {
     if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev);
   }
   return { aid: aid, fail: log.filter(function (x) { return x.indexOf('OK') !== 0; }).length, log: log };
+}
+
+/** 2.2.1 의 학번 고치기, 학생 지우기, 과제 복사, 과제 보관, 바로가기 파일 치우기를 실제 구글에서 가상 학생으로 돌려 본다. 시험용 과제 둘은 끝나면 보관함에 넣어 둔다. */
+function ggTestStudent_() {
+  var log = [], t0 = Date.now(), prev = getActiveAid_(), T = createTeacherToken_(), aid = '', aid2 = '';
+  function ok(name, cond, extra) { log.push((cond ? 'OK   ' : 'FAIL ') + name + ' (' + (Date.now() - t0) + 'ms)' + (cond ? '' : ' ' + JSON.stringify(extra === undefined ? null : extra).slice(0, 300))); }
+  function parentName(a) { var it = DriveApp.getFolderById(a.parentFolderId).getParents(); return it.hasNext() ? it.next().getName() : ''; }
+  try {
+    var stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmmss');
+    var made = createAssignmentFromTeacher(T, { name: '2.2.1 시험 (지워도 됩니다) ' + stamp, questions: [{ title: '문항 1', guide: '' }], clientBaseUrl: '' });
+    ok('과제 만들기', made && made.assignment && made.assignment.aid, made);
+    aid = made.assignment.aid;
+    ok('바로가기 html 파일을 만들지 않음', !made.assignment.dashboardHtmlFileId && !getAssignmentById_(aid).dashboardHtmlFileId);
+    var login = function (n, name, pw) { return studentLoginOrRegister({ aid: aid, grade: '1', classNum: '3', number: String(n), name: name, password: pw }); };
+    var save = function (s, text) { return saveStudentWriting({ sessionToken: s, started: true, answers: [text], newEvents: [], updateDoc: true }); };
+    var s1 = login(3, '가상일', '1234'), s2 = login(2, '가상이', '2222');
+    ok('가상 학생 둘 들어와 글 저장', s1.sessionToken && s2.sessionToken && !save(s1.sessionToken, '가상일이 쓴 글이다.').error && !save(s2.sessionToken, '가상이가 쓴 글이다.').error, [s1.error, s2.error]);
+    var a = getAssignmentById_(aid), ss = SpreadsheetApp.openById(a.resultSheetId);
+    var rowOf = function (key) { return rowsOf_(ss.getSheetByName(RAW_DATA_TAB), DCOL_TOTAL).filter(function (r) { return String(r[0]) === key; })[0]; };
+    var doc1 = String(rowOf('1-3-3|가상일')[DCOL_DOC_ID - 1] || ''), doc2 = String(rowOf('1-3-2|가상이')[DCOL_DOC_ID - 1] || '');
+    ok('학생 문서가 있음', !!doc1 && !!doc2, [doc1 ? 1 : 0, doc2 ? 1 : 0]);
+    ok('피드백 저장', !saveFeedbackItem(T, aid, '1-3-3|가상일', { summary: '잘 썼습니다.' }).error);
+    // 학번 고치기
+    ok('이미 있는 번호로는 못 옮김', updateStudentInfo(T, aid, '1-3-3|가상일', { grade: '1', classNum: '3', number: '2', name: '가상일' }).taken === '가상이');
+    var u = updateStudentInfo(T, aid, '1-3-3|가상일', { grade: '1', classNum: '3', number: '01', name: '가상일' });
+    ok('학번 고치기', u.studentKey === '1-3-1|가상일', u);
+    var dash = getTeacherDashboardData(T, aid, ''), me = dash.students.filter(function (x) { return x.name === '가상일'; })[0];
+    ok('명단에 새 학번, 글은 그대로', dash.students.length === 2 && me && me.studentKey === '1-3-1|가상일' && me.answers[0] === '가상일이 쓴 글이다.', me && me.studentKey);
+    ok('피드백이 따라옴', (getFeedbackDetail(T, aid, '1-3-1|가상일').item || { feedback: {} }).feedback.summary === '잘 썼습니다.');
+    ok('학생 문서 이름이 바뀜', doc1 && DriveApp.getFileById(doc1).getName().indexOf('[1-3-1] 가상일') === 0, doc1 && DriveApp.getFileById(doc1).getName().replace(/—.*/, ''));
+    var sum = ss.getSheetByName(SUMMARY_TAB), sumText = sum ? JSON.stringify(sum.getDataRange().getDisplayValues()) : '';
+    var f1 = sum ? findSummaryRow_(sum, '1', '3', '1') : { isNew: true }, f3 = sum ? findSummaryRow_(sum, '1', '3', '3') : { isNew: false };
+    ok('점검 시트 명단이 바뀜', !f1.isNew && f3.isNew && sumText.indexOf('가상일') !== -1, [f1.isNew, f3.isNew]);
+    ok('들어와 있던 창이 그대로 저장됨', !save(s1.sessionToken, '가상일이 이어서 쓴 글이다.').error && rowOf('1-3-1|가상일') && getTeacherDashboardData(T, aid, '').students.length === 2);
+    var again = login(1, '가상일', '1234');
+    ok('새 번호와 쓰던 비밀번호로 다시 들어옴', again.success && !again.isNew && again.student.answers[0] === '가상일이 이어서 쓴 글이다.', again.error);
+    ok('옛 번호에 다른 학생이 들어옴', (function () { var s3 = login(3, '가상삼', '3333'); return s3.success && s3.isNew; })());
+    // 학생 지우기
+    ok('없는 학생은 못 지움', !!deleteStudent(T, aid, '없는|학생').error);
+    ok('학생 지우기', !deleteStudent(T, aid, '1-3-2|가상이').error);
+    dash = getTeacherDashboardData(T, aid, '');
+    ok('명단에서 사라짐, 다른 학생 글은 그대로', dash.students.length === 2 && !dash.students.some(function (x) { return x.name === '가상이'; }) && dash.students.filter(function (x) { return x.name === '가상일'; })[0].answers[0] === '가상일이 이어서 쓴 글이다.', dash.students.map(function (x) { return x.studentKey; }));
+    ok('지운 학생의 문서가 휴지통으로 감', doc2 && DriveApp.getFileById(doc2).isTrashed() === true);
+    ok('다른 학생 문서는 그대로', doc1 && DriveApp.getFileById(doc1).isTrashed() === false);
+    ok('지운 글의 사본이 숨긴 탭에 남음', rowsOf_(ss.getSheetByName('_지운학생'), 5).some(function (r) { return String(r[0]) === '1-3-2|가상이' && String(r[4]).indexOf('가상이가 쓴 글') !== -1; }));
+    ok('지운 학생의 창은 저장되지 않음', !!save(s2.sessionToken, '지워진 학생의 창.').error);
+    ok('지운 번호로 새 학생이 들어옴', (function () { var n = login(2, '가상육', '6666'); return n.success && n.isNew && !save(n.sessionToken, '새 학생의 글.').error; })());
+    // 과제 복사
+    var st = getFeedbackSettings(T, aid).settings, mark = '복사 시험 표시 ' + stamp, field = '';
+    Object.keys(st).forEach(function (k) { if (field || typeof st[k] !== 'string') return; var t = JSON.parse(JSON.stringify(st)); t[k] = mark; var r = saveFeedbackSettings(T, aid, t, ''); if (r.settings && r.settings[k] === mark) field = k; });
+    ok('원래 과제의 피드백 설정을 바꿔 둠(' + field + ')', !!field, Object.keys(st));
+    var src = JSON.stringify(getFeedbackSettings(T, aid).settings);
+    var copy = createAssignmentFromTeacher(T, { name: '2.2.1 복사 시험 (지워도 됩니다) ' + stamp, questions: [{ title: '문항 1', guide: '' }], clientBaseUrl: '', copyFrom: aid });
+    ok('과제 복사로 새 과제가 만들어짐', copy && copy.assignment && copy.assignment.aid && copy.assignment.aid !== aid, copy);
+    aid2 = copy.assignment.aid;
+    ok('피드백·채점 설정이 따라옴', JSON.stringify(getFeedbackSettings(T, aid2).settings) === src && src.indexOf(mark) !== -1);
+    ok('학생과 글은 따라오지 않음', getTeacherDashboardData(T, aid2, '').students.length === 0);
+    // 과제 보관
+    var home = parentName(a);
+    var ar = setAssignmentArchived(T, aid, true);
+    ok('과제 보관', ar.success && ar.archived === true && ar.folderMoved === true, ar);
+    ok('드라이브 폴더가 보관함으로 옮겨짐', parentName(a) === ARCHIVE_FOLDER_NAME, parentName(a));
+    dash = getTeacherDashboardData(T, aid, '');
+    ok('선택창에서 빠짐', !dash.assignments.some(function (x) { return x.aid === aid; }));
+    ok('보관한 과제 목록에 나옴', getArchivedAssignments(T).items.some(function (x) { return x.aid === aid; }));
+    ok('보관한 과제에는 글이 저장되지 않음', !!save(s1.sessionToken, '보관한 뒤의 글.').error);
+    var un = setAssignmentArchived(T, aid, false);
+    ok('다시 꺼냄', un.success && un.folderMoved === true && parentName(a) === home, [un, parentName(a) === home]);
+    dash = getTeacherDashboardData(T, aid, '');
+    ok('꺼내면 선택창에 돌아오고 학생 글은 그대로, 작성은 닫힌 채', dash.currentAssignment.aid === aid && dash.students.length === 3 && dash.currentAssignment.writingAllowed === false, dash.students.length);
+    // 예전 바로가기 html 파일 치우기
+    var old = DriveApp.getFolderById(a.parentFolderId).createFile('[대시보드 열기] 시험.html', '<html><body>시험</body></html>', MimeType.HTML), keep = DriveApp.getFolderById(a.parentFolderId).createFile('남겨 둘 파일.html', '<html></html>', MimeType.HTML);
+    var fresh = getAssignmentById_(aid); fresh.dashboardHtmlFileId = old.getId(); fresh.dashboardHtmlFileUrl = old.getUrl(); saveAssignmentObj_(fresh);
+    ensureAllDriveDashboardHtmlFiles_('');
+    ok('적어 둔 바로가기 파일이 휴지통으로 감', DriveApp.getFileById(old.getId()).isTrashed() === true && !getAssignmentById_(aid).dashboardHtmlFileId);
+    ok('적어 두지 않은 파일은 건드리지 않음', DriveApp.getFileById(keep.getId()).isTrashed() === false);
+    // 업데이트 안내
+    CacheService.getScriptCache().remove('gg:notes');
+    var notes = getUpdateNotes(T);
+    ok('변경 항목을 받아 옴(웹사이트에 올린 뒤에만 채워짐)', notes.success === true, notes);
+    log.push('     notes 버전: ' + Object.keys(notes.notes || {}).join(', '));
+    ok('끝나고 시험 과제 둘을 보관함에 넣음', setAssignmentArchived(T, aid, true).success && setAssignmentArchived(T, aid2, true).success);
+  } catch (e) {
+    log.push('ERROR ' + String(e && e.stack || e).slice(0, 500));
+  } finally {
+    if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev);
+  }
+  return { aid: aid, fail: log.filter(function (x) { return x.indexOf('OK') !== 0 && x.indexOf('     ') !== 0; }).length, log: log };
 }

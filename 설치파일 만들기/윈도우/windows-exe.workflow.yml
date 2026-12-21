@@ -25,6 +25,11 @@ jobs:
           $v = (Select-String -Path payload\helper\helper.py -Pattern '^VERSION = "([\d.]+)"').Matches[0].Groups[1].Value
           "VER=$v" >> $env:GITHUB_ENV
           Write-Host "버전 $v"
+      - name: AI 프로그램 찾기와 설치 창 시험
+        shell: pwsh
+        run: |
+          & payload\python\python.exe -X utf8 -B (Get-ChildItem -Recurse -Filter test_windows.py | Select-Object -First 1).FullName
+          if ($LASTEXITCODE -ne 0) { throw "test_windows.py 실패" }
       - name: 압축 파일 방식으로 설치해 보기
         shell: pwsh
         run: |
@@ -50,10 +55,20 @@ jobs:
           Start-Process -Wait out\KeulgyeolStudio-v2-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install.log'
           pwsh -File .github\scripts\check-windows.ps1 -Launch
           if ($LASTEXITCODE -ne 0) { Get-Content install.log -Tail 60; throw "exe 설치 확인 실패" }
-          # 켜진 채로 한 번 더 설치(업데이트)해도 되는지
+          # 켜진 채로 한 번 더 설치(업데이트)해도 되는지. 예전 파일은 사라지고 저장된 설정은 남아야 한다
+          $app = "$env:LOCALAPPDATA\KeulgyeolStudio"; $conf = "$env:APPDATA\GeulgyeolHelper\config.json"
+          Set-Content "$app\old-file.txt" x; Set-Content "$app\helper\old-file.py" x
+          New-Item -ItemType Directory -Force (Split-Path $conf) | Out-Null; Set-Content $conf '{"lang":"ko"}'
           Start-Process -Wait out\KeulgyeolStudio-v2-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=install2.log'
           pwsh -File .github\scripts\check-windows.ps1 -Launch
-          if ($LASTEXITCODE -ne 0) { throw "다시 설치한 뒤 확인 실패" }
+          if ($LASTEXITCODE -ne 0) { Get-Content install2.log -Tail 60; throw "다시 설치한 뒤 확인 실패" }
+          if ((Test-Path "$app\old-file.txt") -or (Test-Path "$app\helper\old-file.py")) { throw "예전 프로그램의 파일이 남았습니다" }
+          if (-not (Test-Path $conf)) { throw "저장된 설정이 사라졌습니다" }
+          # 처음부터 시작하기를 고르면 저장된 설정도 지운다
+          Start-Process -Wait out\KeulgyeolStudio-v2-windows-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS=reset','/LOG=install3.log'
+          if (Test-Path $conf) { throw "처음부터 시작하기를 골랐는데 설정이 남았습니다" }
+          pwsh -File .github\scripts\check-windows.ps1 -Launch
+          if ($LASTEXITCODE -ne 0) { throw "처음부터 시작하기로 설치한 뒤 확인 실패" }
           $un = Get-ChildItem "$env:LOCALAPPDATA\KeulgyeolStudio\unins*.exe" | Select-Object -First 1
           Start-Process -Wait $un.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'
           Start-Sleep 5

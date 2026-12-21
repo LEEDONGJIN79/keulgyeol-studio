@@ -3,6 +3,7 @@
 로그인 정보는 읽지도 저장하지도 않는다. 로그인은 각 회사의 화면에서 하고, 열쇠는 그 회사의 프로그램이 보관한다.
 도구와 검색은 끄고, 빈 폴더에서 글만 주고받는다. API 열쇠 환경변수는 넘기지 않는다.
 """
+import glob
 import json
 import os
 import re
@@ -24,6 +25,17 @@ class AIError(Exception):
         self.kind = kind
 
 
+def _codex_in_app(la):
+    """윈도우용 ChatGPT·Codex 앱이 풀어 둔 codex의 폴더. 폴더 이름이 앱 버전마다 바뀌어 최근 것부터 찾는다."""
+    found = []
+    for p in glob.glob(os.path.join(glob.escape(la), "OpenAI", "Codex", "bin", "*", "codex.exe")):
+        try:
+            found.append((os.path.getmtime(p), os.path.dirname(p)))
+        except OSError:      # 앱이 업데이트하면서 지운 폴더
+            pass
+    return [d for _, d in sorted(found, reverse=True)]
+
+
 def _paths():
     if WIN:
         la, ap = os.environ.get("LOCALAPPDATA", ""), os.environ.get("APPDATA", "")
@@ -34,7 +46,7 @@ def _paths():
                 extra += os.path.expandvars(winreg.QueryValueEx(k, "Path")[0]).split(";")
         except OSError:
             pass
-        return extra + os.environ.get("PATH", "").split(";")
+        return extra + os.environ.get("PATH", "").split(";") + (_codex_in_app(la) if la else [])      # 따로 설치한 것이 있으면 그것을 먼저 쓴다
     return [HOME + "/.local/bin", HOME + "/.npm-global/bin", HOME + "/.codex/bin", "/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin",
             # ChatGPT 앱을 설치하면 Codex가 그 안에 함께 들어 있다
             "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin", HOME + "/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin"]
@@ -48,7 +60,8 @@ def _env():
     # 리눅스에서는 창을 띄우고 브라우저를 여는 데 화면 정보가 필요하다
     keep = ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY", "XDG_RUNTIME_DIR", "XDG_CURRENT_DESKTOP", "XDG_SESSION_TYPE", "DBUS_SESSION_BUS_ADDRESS",
             "HOME", "USER", "LOGNAME", "TMPDIR", "SHELL", "HTTPS_PROXY", "HTTP_PROXY", "NO_PROXY", "NODE_EXTRA_CA_CERTS",
-            "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERPROFILE", "USERNAME", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES")
+            "SYSTEMROOT", "SYSTEMDRIVE", "WINDIR", "COMSPEC", "PATHEXT", "TEMP", "TMP", "USERPROFILE", "USERNAME", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES",
+            "PROCESSOR_ARCHITECTURE", "PROCESSOR_ARCHITEW6432")      # 없으면 안티그래비티 설치가 "Unsupported CPU architecture"로 멈춘다
     e = {k: v for k, v in os.environ.items() if k.upper() in keep}
     e["PATH"] = os.pathsep.join(p for p in _paths() if p)
     e["LANG"] = "C.UTF-8" if LINUX else "ko_KR.UTF-8"

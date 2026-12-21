@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.2.2';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -682,6 +682,15 @@ function createAssignmentFromTeacher(teacherToken, form) {
     traceTab_(resultSS);
     submitTab_(resultSS);
 
+    // 과제 복사: 피드백·채점 설정을 함께 가져온다. 학생과 글은 가져오지 않는다
+    const source = form && form.copyFrom ? getAssignmentById_(String(form.copyFrom)) : null;
+    if (source && source.resultSheetId) {
+      try {
+        const json = JSON.stringify(readFeedbackSettings_(SpreadsheetApp.openById(source.resultSheetId)));
+        if (json.length <= CELL_MAX) appendText_(feedbackTab_(resultSS), [FEEDBACK_SETTINGS_KEY, '', '', json, '']);
+      } catch (copyErr) { console.log('피드백 설정 복사: ' + copyErr); }
+    }
+
     // 4. <과제명> 폴더 안에 클릭 시 대시보드로 바로 들어가는 HTML 문서 생성
     if (links.teacherDashboardLink) {
       const dashHtmlFile = createDashboardHtmlFileInFolder_(
@@ -723,8 +732,9 @@ function getTeacherDashboardData(teacherToken, requestedAid, clientBaseUrl) {
     checkDriveFiles_(baseUrl);
   }
 
+  // 보관한 과제는 선택창에 나오지 않는다
   const allAssignments = listAllAssignments_().filter(function(a) {
-    return !co || a.aid === co.aid;
+    return a.archived !== true && (!co || a.aid === co.aid);
   }).map(function(a) {
     const one = enrichAssignmentWithLinks_(a, baseUrl);
     if (co) { one.teacherDashboardLink = ''; one.isDefault = false; }
@@ -808,6 +818,7 @@ function buildLauncherHtmlString_(title, targetUrl) {
 }
 
 function createDashboardHtmlFileInFolder_(folder, fileName, title, targetUrl) {
+  return null;   // 2.2.1부터 바로가기 html 파일을 만들지 않는다(드라이브에서는 눌러도 열리지 않아 쓸모가 적었다)
   try {
     const htmlStr = buildLauncherHtmlString_(title, targetUrl);
     return folder.createFile(fileName, htmlStr, MimeType.HTML);
@@ -818,6 +829,7 @@ function createDashboardHtmlFileInFolder_(folder, fileName, title, targetUrl) {
 }
 
 function ensureRootDashboardHtmlFile_(baseUrl) {
+  return null;   // 2.2.1부터 만들지 않는다
   if (!baseUrl) return null;
   try {
     const props = PropertiesService.getScriptProperties();
@@ -847,7 +859,25 @@ function checkDriveFiles_(baseUrl) {
   cache.put(key, baseUrl, 21600);
 }
 
+/** 예전에 이 프로그램이 만들어 둔 바로가기 html 파일을 드라이브 휴지통으로 보낸다. 번호를 적어 둔 파일만 건드린다. */
+function removeDashboardHtmlFiles_() {
+  const props = PropertiesService.getScriptProperties(), trash = function(id) {
+    try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) f.setTrashed(true); } catch (e) {}
+  };
+  const rootId = props.getProperty(PROP_ROOT_DASH_HTML_ID);
+  if (rootId) { trash(rootId); props.deleteProperty(PROP_ROOT_DASH_HTML_ID); }
+  listAllAssignments_().forEach(function(a) {
+    if (!a.dashboardHtmlFileId) return;
+    trash(a.dashboardHtmlFileId);
+    delete a.dashboardHtmlFileId;
+    delete a.dashboardHtmlFileUrl;
+    saveAssignmentObj_(a);
+  });
+}
+
 function ensureAllDriveDashboardHtmlFiles_(baseUrl) {
+  try { removeDashboardHtmlFiles_(); } catch (e) { console.log('바로가기 파일 지우기: ' + e); }
+  return;
   if (!baseUrl) return;
   ensureRootDashboardHtmlFile_(baseUrl);
 
@@ -1159,6 +1189,7 @@ function studentLoginOrRegister(payload) {
           const nowStr = formatNowKst_();
           const emptyAnswers = questions.map(function() { return ''; });
           // 구글 문서는 만드는 데 오래 걸려, 처음 글을 저장할 때 만든다
+          CacheService.getScriptCache().remove(movedName_(assignment.aid, studentKey));
           appendAlone_(dataSheet, [
             studentKey, inG, inC, inN, inName, hashPassword_(assignment.aid, studentIdLabel, inPassword), nowStr,
             '', '', false, 0, 0, 0, 0, 0, 0, 0, nowStr, 0, '', '[]', JSON.stringify(emptyAnswers), '0||0'
@@ -1322,12 +1353,15 @@ function hashPassword_(aid, label, pw) {
 /** 예전에 그대로 적어 둔 비밀번호를 바꾼다. 숫자로 바뀐 칸은 맨 앞의 0이 사라졌을 수 있어 h0으로 구별한다. */
 function safePassword_(aid, label, cell) {
   const v = String(cell === null || cell === undefined ? '' : cell).replace(/^'/, '').trim();
-  if (/^h[01]:/.test(v)) return v;
+  if (/^h[0-2]:/.test(v)) return v;
   const hashed = hashPassword_(aid, label, v);
   return typeof cell === 'number' ? 'h0:' + hashed.substring(3) : hashed;
 }
 
 function passwordMatches_(aid, label, stored, pw) {
+  // 선생님이 학번을 고친 학생은 비밀번호를 만들 때의 학번이 함께 적혀 있다: h2:<학번>:<0|1>:<값>
+  const moved = /^h2:([^:]*):([01]):(.*)$/.exec(stored);
+  if (moved) { label = moved[1]; stored = 'h' + moved[2] + ':' + moved[3]; }
   const same = function(p) { return hashPassword_(aid, label, p).substring(3) === stored.substring(3); };
   return same(pw) || (stored.indexOf('h0:') === 0 && same(pw.replace(/^0+/, '')));
 }
@@ -1357,9 +1391,163 @@ function resetStudentPassword(teacherToken, aid, studentKey) {
   });
 }
 
+/** 학번이 바뀌어도 쓰던 비밀번호가 그대로 통하게, 비밀번호를 만들 때의 학번을 함께 적어 둔다. */
+function movePassword_(aid, oldLabel, cell) {
+  const v = safePassword_(aid, oldLabel, cell);
+  return /^h2:/.test(v) ? v : 'h2:' + oldLabel + ':' + v.charAt(1) + ':' + v.substring(3);
+}
+
+/** 학번을 고치기 전에 들어와 있던 학생이 쓰던 글을 잃지 않게, 옛 열쇠를 새 열쇠로 여섯 시간 동안 이어 준다. */
+function movedName_(aid, key) { return 'MV_' + computeHmacHex_('MV|' + aid + '|' + key).substring(0, 32); }
+function movedKey_(aid, key) {
+  const cache = CacheService.getScriptCache();
+  for (let i = 0; i < 3; i++) {
+    const to = cache.get(movedName_(aid, key));
+    if (!to) break;
+    key = to;
+  }
+  return key;
+}
+
+function renameKeyInTab_(ss, tabName, cols, oldKey, newKey) {
+  const sh = ss.getSheetByName(tabName);
+  if (!sh || sh.getLastRow() < 2) return;
+  cols.forEach(function(col) {
+    const range = sh.getRange(2, col, sh.getLastRow() - 1, 1), v = range.getValues();
+    let hit = false;
+    v.forEach(function(r) { if (String(r[0]) === oldKey) { r[0] = newKey; hit = true; } });
+    if (hit) range.setValues(v);
+  });
+}
+
+/**
+ * 학생이 학번이나 이름을 잘못 넣고 들어왔을 때 선생님이 고친다.
+ * 쓴 글, 기록, 피드백, 댓글, 비밀번호는 그대로 두고 학번과 이름만 바꾼다.
+ */
+function updateStudentInfo(teacherToken, aid, studentKey, info) {
+  return asTeacher_(teacherToken, aid, true, function(a, ss) {
+    info = info || {};
+    const g = plainNo_(info.grade), c = plainNo_(info.classNum), n = plainNo_(info.number), name = String(info.name || '').trim();
+    if (!g || !c || !n || !name) return { error: '학년·반·번호·이름을 모두 입력해 주세요.' };
+    if (![g, c, n].every(function(v) { return /^[0-9A-Za-z가-힣]{1,8}$/.test(v); })) return { error: '학년, 반, 번호는 숫자나 글자로만 입력해 주세요.' };
+    if (name.length > 20 || /[|<>=+@"\t\r\n]/.test(name) || /^[-']/.test(name)) return { error: '이름에는 기호를 쓸 수 없습니다. 이름만 입력해 주세요.' };
+
+    studentKey = String(studentKey || '');
+    const sheet = ss.getSheetByName(RAW_DATA_TAB), rows = rowsOf_(sheet, DCOL_REV);
+    let at = -1;
+    for (let i = 0; i < rows.length; i++) if (studentKey && String(rows[i][0]) === studentKey) { at = i; break; }
+    if (at < 0) return { error: '학생을 찾을 수 없습니다.' };
+
+    const old = rows[at], oldLabel = studentKey.split('|')[0], newLabel = g + '-' + c + '-' + n, newKey = newLabel + '|' + name;
+    if (newKey === studentKey) return { success: true, studentKey: studentKey, studentIdLabel: newLabel, name: name, same: true };
+    for (let i = 0; i < rows.length; i++) {
+      if (i === at || !rows[i][0]) continue;
+      if (plainNo_(rows[i][DCOL_GRADE - 1]) === g && plainNo_(rows[i][DCOL_CLASS - 1]) === c && plainNo_(rows[i][DCOL_NUMBER - 1]) === n) {
+        return { error: '그 번호에는 이미 다른 학생이 있습니다. 그 학생의 번호를 먼저 고쳐 주세요.', taken: String(rows[i][DCOL_NAME - 1]) };
+      }
+    }
+
+    // 이 학생이 저장하는 중이거나, 옮겨 갈 번호로 누가 등록하는 중이면 끝나기를 기다린다
+    const holds = [a.aid + '_' + oldLabel].concat(newLabel === oldLabel ? [] : [a.aid + '_' + newLabel]), mine = [];
+    for (let i = 0; i < holds.length; i++) {
+      const m = holdStudent_(holds[i], 8000);
+      if (!m) { mine.forEach(function(x, k) { letStudentGo_(holds[k], x); }); return { error: '이 학생이 지금 글을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요.' }; }
+      mine.push(m);
+    }
+    try {
+      const rowNo = at + 2, docUrl = String(old[DCOL_DOC_URL - 1] || ''), docId = String(old[DCOL_DOC_ID - 1] || '');
+      sheet.getRange(rowNo, DCOL_KEY, 1, 5).setValues([[newKey, g, c, n, name]]);
+      if (newLabel !== oldLabel) sheet.getRange(rowNo, DCOL_PASSWORD).setValue(movePassword_(a.aid, oldLabel, old[DCOL_PASSWORD - 1]));
+
+      [FEEDBACK_TAB, VERSION_TAB, '_제출', TRACE_TAB, '_읽은글', '_지난피드백'].forEach(function(t) { renameKeyInTab_(ss, t, [1], studentKey, newKey); });
+      renameKeyInTab_(ss, PEER_TAB, [3, 4], studentKey, newKey);
+
+      const summary = ss.getSheetByName(SUMMARY_TAB);
+      if (summary) {
+        const found = findSummaryRow_(summary, old[DCOL_GRADE - 1], old[DCOL_CLASS - 1], old[DCOL_NUMBER - 1]);
+        if (!found.isNew) {
+          summary.getRange(found.idx, 1, 1, 4).setValues([[g, c, n, docUrl ? makeHyperlinkFormula_(docUrl, name) : safeCell_(name)]]);
+          if (docUrl) summary.getRange(found.idx, 7).setValue(makeHyperlinkFormula_(docUrl, name));
+        }
+      }
+      if (newLabel !== oldLabel) renameKeyInTab_(ss, PASTE_LOG_TAB, [2], oldLabel, newLabel);
+      if (docId) {
+        try { DriveApp.getFileById(docId).setName('[' + newLabel + '] ' + name + ' — ' + a.name); } catch (docErr) { console.log('문서 이름 바꾸기: ' + docErr); }
+      }
+
+      const cache = CacheService.getScriptCache();
+      cache.remove(movedName_(a.aid, newKey));
+      cache.put(movedName_(a.aid, studentKey), newKey, 21600);
+      cache.remove('WRONG_' + a.aid + '_' + oldLabel);
+      SpreadsheetApp.flush();
+      return { success: true, studentKey: newKey, studentIdLabel: newLabel, name: name };
+    } finally {
+      mine.forEach(function(x, k) { letStudentGo_(holds[k], x); });
+    }
+  });
+}
+
+/** 줄을 없애지 않고 비운다. 줄을 없애면 그 순간 저장하던 다른 학생의 글이 한 줄 밀려 엉뚱한 학생에게 적힐 수 있다. */
+function blankRows_(sheet, cols, value) {
+  if (!sheet || sheet.getLastRow() < 2) return 0;
+  const width = sheet.getLastColumn(), n = sheet.getLastRow() - 1, empty = [];
+  for (let i = 0; i < width; i++) empty.push('');
+  const hit = {};
+  cols.forEach(function(col) {
+    sheet.getRange(2, col, n, 1).getValues().forEach(function(r, i) { if (String(r[0]) === value) hit[i] = true; });
+  });
+  Object.keys(hit).forEach(function(i) { sheet.getRange(Number(i) + 2, 1, 1, width).setValues([empty]); });
+  return Object.keys(hit).length;
+}
+
+/**
+ * 잘못 들어온 학생을 명단에서 지운다. 과제를 만든 선생님만 할 수 있다.
+ * 쓴 글은 숨긴 탭 '_지운학생'에 한 줄 남겨 두고, 학생의 구글 문서는 휴지통으로 보낸다.
+ */
+function deleteStudent(teacherToken, aid, studentKey) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  return asTeacher_(teacherToken, aid, true, function(a, ss) {
+    studentKey = String(studentKey || '');
+    const sheet = ss.getSheetByName(RAW_DATA_TAB), rows = rowsOf_(sheet, DCOL_REV);
+    let at = -1;
+    for (let i = 0; i < rows.length; i++) if (studentKey && String(rows[i][0]) === studentKey) { at = i; break; }
+    if (at < 0) return { error: '학생을 찾을 수 없습니다.' };
+    const old = rows[at], label = studentKey.split('|')[0], hold = a.aid + '_' + label;
+    const mine = holdStudent_(hold, 8000);
+    if (!mine) return { error: '이 학생이 지금 글을 저장하고 있습니다. 잠시 뒤 다시 눌러 주세요.' };
+    try {
+      appendText_(hiddenTab_(ss, '_지운학생', ['studentKey', 'deletedAt', 'registeredAt', 'lastSavedAt', 'answersJson']),
+        [studentKey, formatNowKst_(), cellTime_(old[DCOL_REG_AT - 1]), cellTime_(old[DCOL_SAVED_AT - 1]), cut_(old[DCOL_ANSWERS_JSON - 1] || old[DCOL_CONTENT - 1], CELL_MAX)]);
+      blankRows_(sheet, [DCOL_KEY], studentKey);
+      [FEEDBACK_TAB, VERSION_TAB, '_제출', TRACE_TAB, '_읽은글', '_지난피드백'].forEach(function(t) { blankRows_(ss.getSheetByName(t), [1], studentKey); });
+      blankRows_(ss.getSheetByName(PEER_TAB), [3, 4], studentKey);
+      blankRows_(ss.getSheetByName(PASTE_LOG_TAB), [2], label);
+      const summary = ss.getSheetByName(SUMMARY_TAB);
+      if (summary) {
+        const found = findSummaryRow_(summary, old[DCOL_GRADE - 1], old[DCOL_CLASS - 1], old[DCOL_NUMBER - 1]);
+        if (!found.isNew) {
+          const blank = []; for (let i = 0; i < 15; i++) blank.push('');
+          summary.getRange(found.idx, 1, 1, 15).setValues([blank]);
+        }
+      }
+      const docId = String(old[DCOL_DOC_ID - 1] || '');
+      if (docId) {
+        try { DriveApp.getFileById(docId).setTrashed(true); } catch (docErr) { console.log('문서 휴지통: ' + docErr); }
+      }
+      const cache = CacheService.getScriptCache();
+      cache.remove(movedName_(a.aid, studentKey));
+      cache.remove('WRONG_' + a.aid + '_' + label);
+      SpreadsheetApp.flush();
+      return { success: true };
+    } finally {
+      letStudentGo_(hold, mine);
+    }
+  });
+}
+
 /** 예전 과제의 시트에 그대로 보이는 비밀번호를 가린다. */
 function hideOldPasswords_(assignment, resultSS, dataSheet, rows) {
-  if (!rows.some(function(r) { return r[DCOL_KEY - 1] && !/^h[01]:/.test(String(r[DCOL_PASSWORD - 1])); })) return;
+  if (!rows.some(function(r) { return r[DCOL_KEY - 1] && !/^h[0-2]:/.test(String(r[DCOL_PASSWORD - 1])); })) return;
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return;
   try {
@@ -1460,6 +1648,10 @@ function saveStudentWriting(payload) {
     }
 
     const row = dataSheet.getRange(rowIdx, 1, 1, DCOL_REV).getValues()[0];
+    // 선생님이 학번을 고친 뒤 같은 학번·이름으로 다른 학생이 새로 등록했다면, 옛 창은 그 학생의 글을 건드리지 못한다
+    if (timeMs_(row[DCOL_REG_AT - 1]) > Number(verified.iat) + 2000) {
+      return { error: '학번이 바뀌었습니다. 쓴 글을 복사해 두고, 새 학번으로 다시 들어와 주세요.' };
+    }
 
     const saved = parseStudentAnswers_(row[DCOL_ANSWERS_JSON - 1], String(row[DCOL_CONTENT - 1] || ''), questions.length);
     const now = readRev_(row[DCOL_REV - 1]);
@@ -2256,6 +2448,92 @@ function generateAid_() {
   return 'a_' + rand;
 }
 
+const PROP_ARCHIVE_FOLDER = 'ARCHIVE_FOLDER_ID_V1';
+const ARCHIVE_FOLDER_NAME = '글결 스튜디오 보관함';
+
+/** 보관한 과제의 폴더를 모아 두는 드라이브 폴더. 없거나 휴지통에 있으면 새로 만든다. */
+function archiveFolder_() {
+  const props = PropertiesService.getScriptProperties(), id = props.getProperty(PROP_ARCHIVE_FOLDER);
+  if (id) {
+    try {
+      const f = DriveApp.getFolderById(id);
+      if (!f.isTrashed()) return f;
+    } catch (e) {}
+  }
+  const made = DriveApp.createFolder(ARCHIVE_FOLDER_NAME);
+  props.setProperty(PROP_ARCHIVE_FOLDER, made.getId());
+  return made;
+}
+
+function getArchivedAssignments(teacherToken) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  return {
+    success: true,
+    items: listAllAssignments_().filter(function(a) { return a.archived === true; }).map(function(a) {
+      return { aid: a.aid, name: a.name, createdAt: a.createdAt || '', archivedAt: a.archivedAt || '', folderUrl: a.parentFolderUrl || '' };
+    })
+  };
+}
+
+/**
+ * 평가가 끝난 과제를 보관함으로 옮기거나 다시 꺼낸다. 과제를 만든 선생님만 할 수 있다.
+ * 보관하면 선택창에서 빠지고 작성이 마감되며, 드라이브의 과제 폴더가 '글결 스튜디오 보관함'으로 옮겨진다. 지워지는 것은 없다.
+ */
+function setAssignmentArchived(teacherToken, aid, archived) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    const a = getAssignmentById_(String(aid || ''));
+    if (!a) return { error: '해당 과제를 찾을 수 없습니다.' };
+    const on = archived === true;
+    let moved = true;
+    try {
+      const folder = DriveApp.getFolderById(a.parentFolderId);
+      folder.moveTo(on ? archiveFolder_() : DriveApp.getRootFolder());
+    } catch (moveErr) { moved = false; console.log('과제 폴더 옮기기: ' + moveErr); }
+    if (on) {
+      a.archived = true;
+      a.archivedAt = formatNowKst_();
+      a.writingAllowed = false;
+      if (a.co) a.co.on = false;
+      const props = PropertiesService.getScriptProperties();
+      if (props.getProperty(PROP_ACTIVE_AID) === a.aid) {
+        const next = listAllAssignments_().filter(function(x) { return x.aid !== a.aid && x.archived !== true; }).pop();
+        if (next) props.setProperty(PROP_ACTIVE_AID, next.aid); else props.deleteProperty(PROP_ACTIVE_AID);
+      }
+    } else {
+      delete a.archived;
+      delete a.archivedAt;
+    }
+    saveAssignmentObj_(a);
+    try { syncMasterAssignmentsSheet_(); } catch (syncErr) { console.log('과제목록 고치기: ' + syncErr); }
+    return { success: true, archived: on, folderMoved: moved };
+  } catch (e) {
+    return { error: '처리하지 못했습니다: ' + String(e).substring(0, 160) };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** 버전마다 바뀐 것. 업데이트 안내에 보여 준다. 받지 못하면 빈 목록을 준다. */
+function getUpdateNotes(teacherToken) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 필요합니다.' };
+  const cache = CacheService.getScriptCache();
+  let text = cache.get('gg:notes');
+  if (!text) {
+    try {
+      const src = typeof GG_SRC === 'string' ? GG_SRC : 'https://leedongjin79.github.io/keulgyeol-studio/';
+      const r = UrlFetchApp.fetch(src + 'notes.json', { muteHttpExceptions: true, followRedirects: true });
+      text = r.getResponseCode() === 200 ? r.getContentText('UTF-8') : '';
+      if (text && text.length < 20000) { JSON.parse(text); cache.put('gg:notes', text, 3600); } else text = '';
+    } catch (e) { text = ''; }
+  }
+  let notes = {};
+  try { notes = text ? JSON.parse(text) : {}; } catch (e) {}
+  return { success: true, notes: notes };
+}
+
 function getActiveAid_() {
   return PropertiesService.getScriptProperties().getProperty(PROP_ACTIVE_AID) || '';
 }
@@ -2810,6 +3088,7 @@ function verifyStudentToken_(token) {
     const obj = JSON.parse(jsonStr);
     if (!obj || !obj.aid || !obj.studentKey || !obj.resultSheetId) return null;
     if (!(Date.now() - Number(obj.iat) < 1000 * 60 * 60 * 24)) return null;   // 하루가 지나면 다시 로그인한다
+    obj.studentKey = movedKey_(obj.aid, obj.studentKey);   // 선생님이 학번을 고친 학생은 새 열쇠로 잇는다
     return obj;
   } catch (e) {
     return null;

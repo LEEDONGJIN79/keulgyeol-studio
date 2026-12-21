@@ -43,9 +43,14 @@
     html[data-theme="pine"] { --bg: #f0f3ec; --surface: #fdfefb; --surface-subtle: #f5f7f1; --surface-deep: #e6ecdf; --ink: #1e2a22; --ink-secondary: #4a5a4f; --ink-muted: #86938a; --line: #dce3d6; --line-strong: #c4cfbd; --obsidian: #2f5d46; --obsidian-2: #234a37; --accent: #3a6f54; --accent-soft: #e8f1ea; --accent-line: #b7cfc0; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%232f5d46' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%232f5d46' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
     html[data-theme="plum"] { --bg: #f6f1f2; --surface: #fffdfd; --surface-subtle: #faf5f6; --surface-deep: #f0e6e9; --ink: #2a1f24; --ink-secondary: #5c4a52; --ink-muted: #96858c; --line: #e8dce0; --line-strong: #d6c5cb; --obsidian: #7a3550; --obsidian-2: #622840; --accent: #8c4160; --accent-soft: #f7eaef; --accent-line: #dfbccb; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%237a3550' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%237a3550' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
     html[data-theme="teal"] { --bg: #eef2f2; --surface: #ffffff; --surface-subtle: #f4f7f7; --surface-deep: #e3eaeb; --ink: #16262a; --ink-secondary: #435659; --ink-muted: #829497; --line: #d9e2e3; --line-strong: #c0cdcf; --obsidian: #0f6b6b; --obsidian-2: #0a5555; --accent: #147d7d; --accent-soft: #e4f2f2; --accent-line: #a9d1d1; --wongoji-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='42' viewBox='0 0 32 42'%3E%3Crect x='0.5' y='0.5' width='31' height='31' fill='none' stroke='%230f6b6b' stroke-opacity='0.12' stroke-width='0.8'/%3E%3Cline x1='0' y1='41.5' x2='32' y2='41.5' stroke='%230f6b6b' stroke-opacity='0.08' stroke-width='0.6'/%3E%3C/svg%3E"); }
-    .theme-pick { display: inline-flex; align-items: center; gap: 5px; margin-right: 6px; }
-    .theme-pick button { width: 18px; height: 18px; padding: 0; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line-strong); cursor: pointer; }
-    .theme-pick button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--ink); }
+    .theme-pick { position: relative; display: inline-block; margin-right: 2px; }
+    .theme-pick summary { list-style: none; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface); color: var(--ink-secondary); }
+    .theme-pick summary::-webkit-details-marker { display: none; }
+    .theme-pick i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; box-shadow: 0 0 0 1px var(--line-strong); flex: none; }
+    .theme-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; min-width: 170px; padding: 6px; background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; box-shadow: 0 10px 28px rgba(0,0,0,.16); }
+    .theme-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; background: none; border-radius: 7px; font: inherit; font-size: 13.5px; color: var(--ink); cursor: pointer; text-align: left; }
+    .theme-menu button:hover, .theme-menu button:focus-visible { background: var(--accent-soft, rgba(0,0,0,.06)); }
+    .theme-menu button[aria-pressed="true"] { font-weight: 700; }
 
     * { box-sizing: border-box; }
     .flow { display: block; }
@@ -1084,6 +1089,17 @@
 
       <div id="pin-error" style="color:#b91c1c;font-size:13px;margin-top:12px;white-space:pre-line;line-height:1.5;"></div>
 
+      <div id="pin-reset-box" style="display:none;margin-top:16px;">
+        <button type="button" id="pin-reset-btn" class="mini-btn" style="width:100%;padding:10px 12px;" onclick="askReset()">초기화하기</button>
+        <p style="margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-secondary);">위에 비밀번호를 넣고 누르면 처음 설정 화면으로 갑니다. 초기화해도 구글 드라이브에 있는 학생 글은 사라지지 않습니다.</p>
+        <div id="pin-reset-ok" style="display:none;margin-top:12px;padding:14px;border:1px solid #c8baa2;border-radius:8px;font-size:13px;line-height:1.65;">
+          <div style="font-weight:700;margin-bottom:6px;">비밀번호를 확인했습니다</div>
+          <div>아래 단추를 누르면 처음 설정 화면이 열립니다. 새 주소를 저장하기 전까지는 지금 대시보드가 그대로 유지됩니다.</div>
+          <a id="pin-reset-go" href="http://127.0.0.1:8765/setup?start=new" target="_blank" rel="noopener" class="btn-console-login" style="margin-top:12px;text-decoration:none;">처음 설정 화면 열기</a>
+          <div style="margin-top:10px;font-size:12px;color:var(--ink-muted);">화면이 열리지 않으면 이 컴퓨터에서 [글결 스튜디오 v2] 앱을 켠 뒤 다시 누르세요. 앱이 없으면 먼저 설치해 주세요.</div>
+        </div>
+      </div>
+
       <div class="auth-help" id="pin-help">
         비밀번호 분실 시 연결된 마스터 스프레드시트 상단 [글쓰기 점검 관리] 메뉴에서 언제든 초기화할 수 있습니다.
       </div>
@@ -1106,7 +1122,11 @@
       <span id="co-badge" style="display:none;font-size:12px;font-weight:600;color:var(--ink-secondary);border:1px solid var(--line-strong);border-radius:999px;padding:4px 11px;"></span>
     </div>
     <div class="top-actions">
-      <span class="theme-pick" role="group" aria-label="화면 색 고르기"><button type="button" data-theme-pick="" title="지금 원고지 갈색" aria-label="지금 원고지 갈색" aria-pressed="false" style="background:#a84e2e" onclick="pickTheme('')"></button><button type="button" data-theme-pick="ink" title="먹과 한지" aria-label="먹과 한지" aria-pressed="false" style="background:#1f1f1f" onclick="pickTheme('ink')"></button><button type="button" data-theme-pick="indigo" title="쪽빛" aria-label="쪽빛" aria-pressed="false" style="background:#2f4a7a" onclick="pickTheme('indigo')"></button><button type="button" data-theme-pick="pine" title="솔잎" aria-label="솔잎" aria-pressed="false" style="background:#2f5d46" onclick="pickTheme('pine')"></button><button type="button" data-theme-pick="plum" title="자두" aria-label="자두" aria-pressed="false" style="background:#7a3550" onclick="pickTheme('plum')"></button><button type="button" data-theme-pick="teal" title="먹색 청록" aria-label="먹색 청록" aria-pressed="false" style="background:#0f6b6b" onclick="pickTheme('teal')"></button></span>
+      <details class="theme-pick" id="theme-pick"><summary title="화면 색 고르기" aria-label="화면 색 고르기"><i id="theme-now"></i><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></summary><div class="theme-menu"><button type="button" data-theme-pick="" aria-pressed="false" onclick="pickTheme('')"><i style="background:#a84e2e"></i><span>지금 원고지 갈색</span></button><button type="button" data-theme-pick="ink" aria-pressed="false" onclick="pickTheme('ink')"><i style="background:#1f1f1f"></i><span>먹과 한지</span></button><button type="button" data-theme-pick="indigo" aria-pressed="false" onclick="pickTheme('indigo')"><i style="background:#2f4a7a"></i><span>쪽빛</span></button><button type="button" data-theme-pick="pine" aria-pressed="false" onclick="pickTheme('pine')"><i style="background:#2f5d46"></i><span>솔잎</span></button><button type="button" data-theme-pick="plum" aria-pressed="false" onclick="pickTheme('plum')"><i style="background:#7a3550"></i><span>자두</span></button><button type="button" data-theme-pick="teal" aria-pressed="false" onclick="pickTheme('teal')"><i style="background:#0f6b6b"></i><span>먹색 청록</span></button></div></details>
+      <a class="btn top-ghost" href="https://leedongjin79.github.io/keulgyeol-studio/manual.html" target="_blank" rel="noopener">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        설명서
+      </a>
       <label style="font-size:12px;color:var(--ink-secondary);font-weight:500;display:inline-flex;align-items:center;gap:6px;cursor:pointer;margin-right:4px;">
         <input type="checkbox" id="auto-refresh-chk" checked onchange="toggleAutoRefresh()">
         실시간 갱신
@@ -1128,12 +1148,14 @@
 
   <div class="container">
     <!-- 새 버전 알림: 선생님이 [업데이트]를 누를 때만 새 프로그램을 받는다 -->
-    <div id="gas-update" data-owner style="display:none;align-items:center;gap:14px;flex-wrap:wrap;background:var(--accent-soft, #fdead6);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:16px;">
+    <div id="gas-update" data-owner style="display:none;align-items:center;gap:14px;flex-wrap:wrap;background:#E2F5E3;border:2px solid #58A868;border-radius:12px;padding:16px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(46,125,70,.18);">
       <div style="flex:1;min-width:240px;">
-        <div id="gas-update-title" style="font-weight:700;font-size:14px;color:var(--ink);"></div>
-        <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">수업이 없을 때 눌러 주세요. 과제와 학생 글은 그대로 남습니다.</div>
+        <div id="gas-update-title" style="font-weight:700;font-size:16.5px;color:#17502B;"></div>
+        <div id="gas-update-sub" style="font-size:13.5px;color:#2C5E3B;margin-top:4px;">수업이 없을 때 눌러 주세요. 과제와 학생 글은 그대로 남습니다.</div>
+        <div id="gas-update-notes-head" style="display:none;font-weight:700;font-size:13.5px;color:#17502B;margin-top:10px;">이번에 바뀌는 것</div>
+        <ul id="gas-update-notes" data-raw style="display:none;margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.7;color:#17502B;"></ul>
       </div>
-      <button type="button" id="gas-update-btn" class="btn solid" onclick="runGasUpdate()">업데이트</button>
+      <button type="button" id="gas-update-btn" class="btn solid" style="background:#2E7D46;border-color:#2E7D46;color:#fff;font-size:15px;padding:10px 22px;" onclick="runGasUpdate()">업데이트</button>
     </div>
     <!-- 사본을 처음 받은 동료 교사용: 최초 1회 본인 웹앱 주소 연결 안내 -->
     <div id="webapp-setup-banner" data-owner style="display:none;background:linear-gradient(135deg,var(--accent-soft, #fff8f0) 0%,var(--accent-soft, #fdead6) 100%);border:2px solid var(--accent, #c85a32);border-radius:10px;padding:20px 22px;margin-bottom:18px;box-shadow:0 10px 24px rgba(184,92,56,0.12);">
@@ -1180,6 +1202,7 @@
             <svg class="ico" viewBox="0 0 24 24" style="width:13px;height:13px;"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
           </a>
           <button id="edit-questions-btn" class="btn" data-owner onclick="openEditQuestionsModal()">문항 설정</button>
+          <button id="copy-assignment-btn" class="btn" data-owner onclick="openCreateModal(true)">과제 복사</button>
           <button type="button" class="btn" data-owner style="color:var(--ink-secondary);" onclick="toggleManualWebAppBanner()" title="새 배포 후 웹 앱 주소가 바뀐 경우 재등록">배포주소 변경</button>
         </div>
 
@@ -1334,6 +1357,10 @@
     <p class="desc">
       과제명과 문항을 설정하면 내 Google 드라이브에 <b>과제 폴더 · 학생 문서함 · 점검 스프레드시트</b>가 자동 생성되고 학생용 링크가 발급됩니다.
     </p>
+    <p class="desc" style="background:#E2F5E3;border:1px solid #9CCFA6;border-radius:8px;padding:10px 12px;color:#17502B;">
+      과제는 <b>한 반(20~30명)에 하나씩</b> 만드는 것을 권합니다. 한 과제에 학생이 많으면 화면을 불러오거나 작성을 열고 닫는 데 시간이 오래 걸립니다. 여러 반이 같은 과제를 한다면 반마다 [과제 복사]로 하나씩 더 만들어 주세요.
+    </p>
+    <p id="create-copy-note" class="desc" style="display:none;font-weight:600;"></p>
 
     <div class="f-group">
       <label for="new-name">과제명 *</label>
@@ -1534,14 +1561,18 @@
   function showTheme(t) {
     document.documentElement.setAttribute('data-theme', t || '');
     document.querySelectorAll('[data-theme-pick]').forEach(function(b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-pick') === (t || ''))); });
+    const on = document.querySelector('[data-theme-pick][aria-pressed="true"] i'), now = document.getElementById('theme-now');
+    if (on && now) now.style.background = on.style.background;
     try { localStorage.setItem('ggTheme', t || ''); } catch (e) {}
   }
   function pickTheme(t) {
     showTheme(t);
+    const pick = document.getElementById('theme-pick'); if (pick) pick.open = false;
     BOOT.theme = t;
     if (teacherToken) google.script.run.setUiTheme(teacherToken, t);
   }
   showTheme(BOOT.theme || '');
+  document.addEventListener('click', function(e) { const pick = document.getElementById('theme-pick'); if (pick && pick.open && !pick.contains(e.target)) pick.open = false; });
   let knownWebAppBaseUrl = BOOT.webAppBaseUrl || '';
   let assignments = [];
   let currentAssignment = null;
@@ -1553,6 +1584,7 @@
   let toastTimer = null;
 
   let createQuestionsDraft = [{ title: '', guide: '' }];
+  let createCopyFrom = null;
   let editQuestionsDraft = [{ title: '', guide: '' }];
 
   (function init() {
@@ -1600,6 +1632,9 @@
     const needUrl = isFirstSetup && !knownWebAppBaseUrl && !BOOT.co;
     document.getElementById('first-setup-url-group').style.display = needUrl ? 'block' : 'none';
     document.getElementById('co-name-group').style.display = BOOT.co ? 'block' : 'none';
+    // 초기화는 비밀번호를 정해 둔 주인 선생님만 한다. 함께 보는 선생님과 처음 설정하는 화면에는 없다
+    document.getElementById('pin-reset-box').style.display = BOOT.co || isFirstSetup ? 'none' : 'block';
+    document.getElementById('pin-reset-ok').style.display = 'none';
     if (BOOT.co) {
       document.getElementById('pin-title').textContent = '함께 보는 선생님으로 들어가기';
       document.getElementById('pin-desc').textContent = '과제를 만든 선생님에게 받은 함께 보기 비밀번호를 넣어 주세요. 이름은 누가 피드백을 고쳤는지 표시하는 데 씁니다.';
@@ -1621,6 +1656,33 @@
         '과제 개설 및 학생 집필 현황 열람을 위해 설정하신 관리자 비밀번호를 입력해 주세요.';
       document.getElementById('pin-btn-text').textContent = '대시보드 열기';
     }
+  }
+
+  /** [초기화하기]: 비밀번호가 맞을 때만 처음 설정 화면으로 가는 단추를 보여 준다. 드라이브의 파일은 건드리지 않는다. */
+  function askReset() {
+    const pin = document.getElementById('pin-input').value.trim();
+    const errEl = document.getElementById('pin-error'), okEl = document.getElementById('pin-reset-ok');
+    errEl.textContent = '';
+    okEl.style.display = 'none';
+    if (!pin) {
+      errEl.textContent = '초기화하려면 관리자 비밀번호를 먼저 입력해 주세요.';
+      document.getElementById('pin-input').focus();
+      return;
+    }
+    const btn = document.getElementById('pin-reset-btn');
+    btn.disabled = true;
+    google.script.run
+      .withSuccessHandler(function(res) {
+        btn.disabled = false;
+        if (!res || !res.success) { errEl.textContent = res && res.error ? res.error : '인증 오류'; return; }
+        document.getElementById('pin-input').value = '';
+        okEl.style.display = 'block';
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        errEl.textContent = '서버 오류: ' + (err.message || String(err));
+      })
+      .setupOrVerifyTeacherPin(pin, false, '');
   }
 
   function submitTeacherPin() {
@@ -1704,16 +1766,43 @@
         const v = document.getElementById('app-version');
         if (v && info.version) v.textContent = info.version;
         document.getElementById('gas-rollback-btn').style.display = info.prev ? 'inline' : 'none';
-        const box = document.getElementById('gas-update');
+        const box = document.getElementById('gas-update'), btn = document.getElementById('gas-update-btn');
+        const seenKey = 'gg_notes_seen', seen = (function() { try { return localStorage.getItem(seenKey) || ''; } catch (e) { return ''; } })();
         if (info.newer) {
           document.getElementById('gas-update-title').textContent = '새 버전 ' + info.latest + '이 나왔습니다. 지금 버전은 ' + info.version + '입니다.';
+          document.getElementById('gas-update-sub').style.display = 'block';
+          btn.textContent = '업데이트'; btn.onclick = runGasUpdate;
           box.style.display = 'flex';
+          showGasNotes(info.latest, '이번에 바뀌는 것');
+        } else if (info.version && seen !== info.version) {
+          // 업데이트한 뒤 처음 열었을 때, 무엇이 바뀌었는지 한 번 알려 준다
+          box.style.display = 'none';
+          showGasNotes(info.version, '이번에 바뀐 것', function() {
+            document.getElementById('gas-update-title').textContent = info.version + ' 버전으로 업데이트되었습니다.';
+            document.getElementById('gas-update-sub').style.display = 'none';
+            btn.textContent = '확인';
+            btn.onclick = function() { try { localStorage.setItem(seenKey, info.version); } catch (e) {} box.style.display = 'none'; };
+            box.style.display = 'flex';
+          });
         } else {
           box.style.display = 'none';
         }
       })
       .withFailureHandler(function() {})
       .ggUpdateInfo(teacherToken);
+  }
+  function showGasNotes(version, headText, onHave) {
+    const head = document.getElementById('gas-update-notes-head'), list = document.getElementById('gas-update-notes');
+    head.style.display = list.style.display = 'none';
+    google.script.run.withSuccessHandler(function(r) {
+      const all = r && r.notes && r.notes[version], lang = window.GG_LANG || 'ko';
+      const items = all && (all[lang] || all.en || all.ko);
+      if (!Array.isArray(items) || !items.length) return;
+      list.innerHTML = items.slice(0, 8).map(function(t) { return '<li>' + escapeHtml(String(t).slice(0, 200)) + '</li>'; }).join('');
+      head.textContent = headText;
+      head.style.display = list.style.display = 'block';
+      if (onHave) onHave();
+    }).withFailureHandler(function() {}).getUpdateNotes(teacherToken);
   }
   function gasDone(btn, label, okMsg) {
     return function(res) {
@@ -2201,7 +2290,8 @@
     renderQuestionBuilder(mode);
   }
 
-  function openCreateModal() {
+  function openCreateModal(copy) {
+    const src = copy === true && currentAssignment ? currentAssignment : null;
     if (!knownWebAppBaseUrl) {
       document.getElementById('webapp-setup-banner').style.display = 'block';
       const msgEl = document.getElementById('setup-webapp-url-msg');
@@ -2216,10 +2306,27 @@
     createQuestionsDraft = [{ title: '', guide: '' }];
     document.getElementById('new-peer-live').checked = document.getElementById('new-peer-after').checked = false;
     document.getElementById('new-peer-anon').checked = true;
+    createCopyFrom = src ? { aid: src.aid, name: src.name } : null;
+    const note = document.getElementById('create-copy-note');
+    note.style.display = src ? 'block' : 'none';
+    document.querySelector('#create-modal h2').textContent = src ? '과제 복사' : '새 글쓰기 과제 개설';
+    if (src) {
+      note.textContent = '지금 과제의 문항과 설정, 피드백·채점 설정을 그대로 가져왔습니다. 과제명에 반 이름을 붙여 바꿔 주세요. 학생과 학생 글은 복사되지 않습니다.';
+      document.getElementById('new-name').value = src.name;
+      const qs = Array.isArray(src.questions) && src.questions.length ? src.questions : [{ title: src.prompt || '', guide: '' }];
+      createQuestionsDraft = qs.map(function(q) { return { title: q.title || '', guide: q.guide || '' }; });
+      document.getElementById('new-require-fs').checked = src.requireFullscreen !== false;
+      const mode = document.querySelector('input[name="pasteMode"][value="' + (src.blockExternalPaste ? 'block' : 'record') + '"]');
+      if (mode) mode.checked = true;
+      const peer = src.peer || {};
+      document.getElementById('new-peer-live').checked = peer.live === true;
+      document.getElementById('new-peer-after').checked = peer.after === true;
+      document.getElementById('new-peer-anon').checked = peer.anon !== false;
+    }
     renderQuestionBuilder('create');
     document.getElementById('create-error').textContent = '';
     document.getElementById('create-modal').classList.add('open');
-    setTimeout(function() { document.getElementById('new-name').focus(); }, 80);
+    setTimeout(function() { const n = document.getElementById('new-name'); n.focus(); if (src) n.select(); }, 80);
   }
 
   function closeCreateModal() {
@@ -2237,6 +2344,10 @@
 
     if (!name) {
       errEl.textContent = '과제명을 입력해 주세요.';
+      return;
+    }
+    if (createCopyFrom && name === createCopyFrom.name) {
+      errEl.textContent = '과제명을 바꿔 주세요. 반 이름을 붙이면 구별하기 쉽습니다.';
       return;
     }
 
@@ -2282,6 +2393,7 @@
         requireFullscreen: requireFs,
         blockExternalPaste: blockPaste,
         peer: { live: document.getElementById('new-peer-live').checked, after: document.getElementById('new-peer-after').checked, anon: document.getElementById('new-peer-anon').checked },
+        copyFrom: createCopyFrom ? createCopyFrom.aid : '',
         clientBaseUrl: detectClientBaseUrl()
       });
   }
