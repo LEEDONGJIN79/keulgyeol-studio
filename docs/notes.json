@@ -1,4 +1,16 @@
 {
+ "2.3.4": {
+  "ko": [
+   "[받은 글로 과제 만들기]가 생겼습니다. 구글 드라이브 폴더에 모아 둔 학생 글로 과제를 만들고, 활동지의 제목을 기준으로 문항별로 나눠 넣을 수 있습니다.",
+   "학번과 이름을 문서 안의 학번·이름 칸에서도 읽습니다.",
+   "가져오기 전에 첫 학생의 글이 어떻게 나뉘는지 미리 볼 수 있습니다."
+  ],
+  "en": [
+   "New [Make an assignment from collected writing]: create an assignment from student writing in a Google Drive folder and split it into questions by the worksheet's headings.",
+   "Student numbers and names are also read from the fields inside the document.",
+   "Preview how the first student's writing is split before importing."
+  ]
+ },
  "2.3.3": {
   "ko": [
    "화면 아래 버전 번호 옆에 [새 버전 확인]이 생겼습니다. 누르면 기다리지 않고 바로 새 버전을 확인합니다."

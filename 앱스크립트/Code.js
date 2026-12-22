@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.3.3';
+const APP_VERSION = '2.3.4';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -1921,17 +1921,95 @@ function parseImportName_(fileName) {
   else if ((m = s.match(/(?:^|\D)(\d)(\d)(\d{2})(?!\d)/))) take(m[0], m[1], m[2], m[3]);
   // 이름: 남은 글에서 한글 두 자에서 다섯 자, 없으면 영문 이름
   const words = s.split(/[\s_\-.,()\[\]]+/).filter(function(w) { return w; });
-  const ko = words.filter(function(w) { return /^[가-힣]{2,5}$/.test(w) && !/(학년|과제|논술|서술|글쓰기|수행|평가|제출|최종|수정)/.test(w); });
+  const ko = words.filter(function(w) { return /^[가-힣]{2,5}$/.test(w) && !/(학년|과제|논술|서술|글쓰기|수행|평가|제출|최종|수정|활동지|학습지|답안|문서|제목|사본|국어|독서|문학)/.test(w); });
   const en = words.filter(function(w) { return /^[A-Za-z]{2,20}$/.test(w); });
   out.name = ko.length ? ko[0] : en.join(' ').substring(0, 20);
   return out;
 }
 
-/** 폴더 안의 구글 문서 목록과, 파일 이름에서 짐작한 학번·이름. 글은 읽지 않는다. */
-function listImportFiles(teacherToken, aid, folderUrl) {
+/** 구글 문서의 글. 표 안의 글도 줄마다 나온다. 구글 문서가 아니면 던진다. */
+function importDocText_(fileId) {
+  if (DriveApp.getFileById(String(fileId)).getMimeType() !== MimeType.GOOGLE_DOCS) throw new Error('구글 문서만 가져올 수 있습니다.');
+  const text = DocumentApp.openById(String(fileId)).getBody().getText();
+  return String(text).normalize('NFC').replace(/\r\n?/g, '\n').replace(/\u000b/g, '\n').replace(/[ \t\u00a0]+\n/g, '\n');
+}
+function importNorm_(line) { return String(line).replace(/\s+/g, ' ').trim(); }
+/** 제목을 견줄 때는 앞의 번호('1.', '2)', '[문항 3]')와 띄어쓰기 차이를 보지 않는다. */
+function importKey_(line) {
+  return importNorm_(line).replace(/^[\[(<]?\s*문항\s*\d+\s*[\])>]?\s*[.:)]?\s*/, '').replace(/^\d{1,2}\s*[.)]\s*/, '').replace(/\s+/g, '');
+}
+
+/**
+ * 문서 안에 적힌 학번과 이름을 찾는다('학번' 다음 줄, '학번: 20411' 꼴). 찾은 줄 번호도 돌려주어 글에서 뺄 수 있게 한다.
+ */
+function importDocId_(lines) {
+  const out = { grade: '', classNum: '', number: '', name: '', skip: {} };
+  const valueOf = function(i, label) {
+    const m = importNorm_(lines[i]).match(new RegExp('^(?:' + label + ')\\s*(?:[:：]\\s*(.*))?$'));   // '이름'만 있는 줄이나 '이름: …' 꼴만. '이름이 …'로 시작하는 글은 아니다
+    if (!m) return null;
+    if (m[1]) return { v: m[1], at: [i] };
+    // 표에서는 칸마다 한 줄이다. 값은 바로 다음 줄이고, 비어 있으면 빈 값이다(그다음 줄을 값으로 잘못 읽지 않는다)
+    const next = i + 1 < lines.length ? importNorm_(lines[i + 1]) : '';
+    return next && !/^(학번|이름|성명)\s*[:：]?$/.test(next) ? { v: next, at: [i, i + 1] } : { v: '', at: [i] };
+  };
+  let idText = '', nameText = '';
+  for (let i = 0; i < lines.length && i < 60; i++) {
+    const id = !idText && valueOf(i, '학번'), nm = !nameText && valueOf(i, '이름|성명');
+    if (id && /\d/.test(id.v) && id.v.length <= 20) { idText = id.v; id.at.forEach(function(k) { out.skip[k] = true; }); }
+    else if (id && !id.v) out.skip[i] = true;                       // 값이 빈 '학번' 칸: 이름표만 글에서 뺀다
+    else if (nm && nm.v && nm.v.length <= 20 && /^[가-힣A-Za-z][가-힣A-Za-z .·-]*$/.test(nm.v)) { nameText = nm.v; nm.at.forEach(function(k) { out.skip[k] = true; }); }
+    else if (nm && !nm.v) out.skip[i] = true;
+  }
+  if (idText) { const g = parseImportName_(idText); out.grade = g.grade; out.classNum = g.classNum; out.number = g.number; }
+  if (nameText && !/[|<>=+@"\t]/.test(nameText)) out.name = nameText;
+  return out;
+}
+
+/**
+ * 글을 문항 제목을 기준으로 나눈다. 제목 줄과 그다음 제목 줄 사이가 그 문항의 답이다.
+ * 제목을 차례대로 모두 찾았을 때만 나눈다. 하나라도 못 찾으면 나누지 않고 통째로 첫 문항에 넣는다(조용히 틀리게 넣지 않는다).
+ *  drop: 제목 바로 아래에 있는 안내 문장들. 답의 맨 앞에 그대로 있으면 뺀다.
+ *  preface: 첫 제목 앞의 글(학번·이름 줄은 빼고)을 첫 문항 답의 앞에 붙일지.
+ */
+function splitImportText_(text, titles, drop, preface) {
+  const lines = String(text).split('\n'), id = importDocId_(lines);
+  const clean = function(list) { return list.join('\n').replace(/\n{3,}/g, '\n\n').trim(); };
+  const body = lines.filter(function(l, i) { return !id.skip[i]; });
+  titles = (titles || []).map(importKey_).filter(function(t) { return t; });
+  const whole = function(missing) { return { split: false, missing: missing, answers: [clean(body)], id: id }; };
+  if (titles.length < 1) return whole([]);
+  const at = [], missing = [];
+  let pos = 0;
+  for (let t = 0; t < titles.length; t++) {
+    let hit = -1;
+    for (let i = pos; i < body.length; i++) { if (importKey_(body[i]) === titles[t]) { hit = i; break; } }
+    if (hit === -1) { missing.push(t); continue; }
+    at[t] = hit; pos = hit + 1;
+  }
+  if (missing.length) return whole(missing);
+  const dropSet = {};
+  (drop || []).forEach(function(d) { const k = importKey_(d); if (k) dropSet[k] = true; });
+  const answers = titles.map(function(t, i) {
+    const part = body.slice(at[i] + 1, i + 1 < titles.length ? at[i + 1] : body.length);
+    while (part.length && (!importNorm_(part[0]) || dropSet[importKey_(part[0])])) part.shift();
+    return clean(part);
+  });
+  if (preface !== false) {
+    const head = clean(body.slice(0, at[0]));
+    if (head) answers[0] = head + (answers[0] ? '\n\n' + answers[0] : '');
+  }
+  return { split: true, missing: [], answers: answers, id: id };
+}
+
+/**
+ * 폴더 안의 구글 문서 목록, 학번·이름(파일 이름에서, 없으면 문서 안의 '학번'·'이름' 칸에서),
+ * 그리고 여러 문서에 똑같이 들어 있는 줄(활동지에 원래 있던 제목·안내문)을 돌려준다. 학생이 쓴 글은 돌려주지 않는다.
+ * aid 를 주면 그 과제에 이미 있는 학번을 알려 준다.
+ */
+function scanImportFolder(teacherToken, folderUrl, aid) {
   if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
-  const assignment = getAssignmentById_(aid);
-  if (!assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
+  const assignment = aid ? getAssignmentById_(aid) : null;
+  if (aid && !assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
   const id = driveFolderId_(folderUrl);
   if (!id) return { error: '구글 드라이브 폴더 주소를 붙여넣어 주세요. 주소에 /folders/ 가 들어 있습니다.' };
   let folder;
@@ -1939,7 +2017,7 @@ function listImportFiles(teacherToken, aid, folderUrl) {
     return { error: '폴더를 열지 못했습니다. 이 대시보드를 만든 구글 계정으로 볼 수 있는 폴더인지 확인해 주세요.' };
   }
   try {
-    const files = [], it = folder.getFilesByType(MimeType.GOOGLE_DOCS);
+    const t0 = Date.now(), files = [], it = folder.getFilesByType(MimeType.GOOGLE_DOCS);
     let more = false;
     while (it.hasNext()) {
       if (files.length >= 200) { more = true; break; }
@@ -1950,27 +2028,95 @@ function listImportFiles(teacherToken, aid, folderUrl) {
     let others = 0;
     const all = folder.getFiles();
     for (let n = 0; all.hasNext() && n < 400; n++) { if (all.next().getMimeType() !== MimeType.GOOGLE_DOCS) others++; }
+
+    // 문서를 읽는 것은 느리다. 견줄 문서 몇 개와, 파일 이름만으로 학번·이름을 알 수 없는 문서만 시간 안에서 읽는다
+    const texts = {};
+    const linesOf = function(f) {
+      if (!(f.id in texts)) { try { texts[f.id] = importDocText_(f.id).split('\n'); } catch (e) { texts[f.id] = null; } }
+      return texts[f.id];
+    };
+    const sample = files.slice(0, 6).map(linesOf).filter(function(l) { return l && l.some(importNorm_); });
+    files.forEach(function(f) {
+      if (f.grade && f.classNum && f.number && f.name) return;
+      if (!(f.id in texts) && Date.now() - t0 > 90000) return;
+      const lines = linesOf(f);
+      if (!lines) return;
+      const d = importDocId_(lines);
+      // 파일 이름에 학번이 없으면 이름도 믿기 어렵다('활동지 - 가' 같은 이름). 문서 안에 적힌 것을 쓴다
+      if (!f.grade || !f.classNum || !f.number) {
+        if (d.grade) { f.grade = d.grade; f.classNum = d.classNum; f.number = d.number; }
+        if (d.name) f.name = d.name;
+      } else if (!f.name && d.name) f.name = d.name;
+    });
+
+    // 견준 문서에 모두(넷 이상이면 하나쯤 빠져도) 들어 있는 줄
+    let common = [];
+    if (sample.length >= 2) {
+      const sets = sample.map(function(lines) { const s = {}; lines.forEach(function(l) { const k = importKey_(l); if (k) s[k] = true; }); return s; });
+      const need = sample.length >= 4 ? sample.length - 1 : sample.length, seen = {};
+      const skip = importDocId_(sample[0]).skip;
+      let lastCommon = false;
+      sample[0].forEach(function(l, i) {
+        const text = importNorm_(l), k = importKey_(l);
+        if (!text) return;
+        const ok = !skip[i] && text.length >= 2 && text.length <= 200 && !seen[k] && sets.filter(function(s) { return s[k]; }).length >= need;
+        if (ok) { seen[k] = true; common.push({ text: text, adj: lastCommon }); }
+        lastCommon = ok;
+      });
+      common = common.slice(0, 60);
+    }
+
     files.sort(function(a, b) {
       return (Number(a.grade) - Number(b.grade)) || (Number(a.classNum) - Number(b.classNum)) || (Number(a.number) - Number(b.number)) || String(a.file).localeCompare(String(b.file));
     });
-    const have = {};
-    const dataSheet = SpreadsheetApp.openById(assignment.resultSheetId).getSheetByName(RAW_DATA_TAB);
-    if (dataSheet && dataSheet.getLastRow() > 1) {
-      dataSheet.getRange(2, 2, dataSheet.getLastRow() - 1, 3).getValues().forEach(function(r) { have[plainNo_(r[0]) + '-' + plainNo_(r[1]) + '-' + plainNo_(r[2])] = true; });
+    const out = { success: true, folderName: folder.getName(), files: files, more: more, others: others, common: common, sampled: sample.length };
+    if (assignment) {
+      const have = {};
+      const dataSheet = SpreadsheetApp.openById(assignment.resultSheetId).getSheetByName(RAW_DATA_TAB);
+      if (dataSheet && dataSheet.getLastRow() > 1) {
+        dataSheet.getRange(2, 2, dataSheet.getLastRow() - 1, 3).getValues().forEach(function(r) { have[plainNo_(r[0]) + '-' + plainNo_(r[1]) + '-' + plainNo_(r[2])] = true; });
+      }
+      files.forEach(function(f) { f.exists = !!(f.grade && have[f.grade + '-' + f.classNum + '-' + f.number]); });
+      const qs = normalizeQuestions_(assignment);
+      out.questions = qs.length; out.titles = qs.map(function(q) { return q.title; }); out.locked = assignment.writingAllowed === false;
     }
-    files.forEach(function(f) { f.exists = !!(f.grade && have[f.grade + '-' + f.classNum + '-' + f.number]); });
-    return { success: true, folderName: folder.getName(), files: files, more: more, others: others, questions: normalizeQuestions_(assignment).length, locked: assignment.writingAllowed === false };
+    return out;
   } catch (e) {
     return { error: '폴더를 읽지 못했습니다: ' + String(e).substring(0, 160) };
   }
+}
+/** 2.3.2의 이름. 화면이 예전 것일 때를 위해 남겨 둔다. */
+function listImportFiles(teacherToken, aid, folderUrl) { return scanImportFolder(teacherToken, folderUrl, aid); }
+
+/** 과제에서 쓸 나누기 기준. 화면이 보낸 것이 없으면, 문항이 둘 이상인 과제는 그 문항 제목으로 나눈다. */
+function importPlan_(questions, opts) {
+  opts = opts || {};
+  if (opts.whole === true) return { titles: [], drop: [], preface: true };
+  if (Array.isArray(opts.titles) && opts.titles.length) return { titles: opts.titles.slice(0, 30).map(String), drop: (opts.drop || []).slice(0, 120).map(String), preface: opts.preface !== false };
+  if (questions.length < 2) return { titles: [], drop: [], preface: true };
+  const drop = [];
+  questions.forEach(function(q) { String(q.guide || '').split('\n').forEach(function(l) { if (importNorm_(l)) drop.push(l); }); });
+  return { titles: questions.map(function(q) { return q.title; }), drop: drop, preface: true };
+}
+
+/** 가져오기 전에, 문서 하나가 문항별로 어떻게 나뉘는지 선생님에게 보여 준다. */
+function previewImportSplit(teacherToken, fileId, opts, aid) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  const assignment = aid ? getAssignmentById_(aid) : null;
+  let text;
+  try { text = importDocText_(fileId); } catch (e) { return { error: /구글 문서만/.test(String(e)) ? '구글 문서만 가져올 수 있습니다.' : '문서를 열지 못했습니다.' }; }
+  // 과제를 주면 그 과제의 문항 제목과 작성 조건으로, 아니면 화면이 보낸 기준으로 나눠 본다
+  const plan = importPlan_(assignment ? normalizeQuestions_(assignment) : [''], opts);
+  const r = splitImportText_(text, plan.titles, plan.drop, plan.preface);
+  return { success: true, split: r.split, missing: r.missing, answers: r.answers.map(function(a) { return a.length > 1200 ? a.substring(0, 1200) + ' …' : a; }), chars: r.answers.map(function(a) { return a.length; }) };
 }
 
 /**
  * 구글 문서 하나를 학생 한 명의 글로 들여온다. 문서의 글은 이 사본의 시트로만 옮겨지고 다른 곳으로 가지 않는다.
  * 학생이 직접 쓴 글과 같은 길(등록 → 저장 → 제출)로 넣고, 쓰는 과정의 기록이 없으므로 '가져온 글'이라고 적어 둔다.
- * 이미 있는 학번은 건드리지 않는다.
+ * 이미 있는 학번은 건드리지 않는다. 문항 제목을 문서에서 모두 찾으면 문항별로 나눠 넣고, 못 찾으면 통째로 첫 문항에 넣는다.
  */
-function importStudentDoc(teacherToken, aid, fileId, info) {
+function importStudentDoc(teacherToken, aid, fileId, info, opts) {
   if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
   const assignment = getAssignmentById_(aid);
   if (!assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
@@ -1983,16 +2129,16 @@ function importStudentDoc(teacherToken, aid, fileId, info) {
     const dataSheet = ensureRawDataSheet_(resultSS);
     if (findStudentRow_(dataSheet, g, c, n)) return { exists: true, error: '이미 있는 학번입니다. 건너뛰었습니다.' };
     let text = '';
-    try {
-      if (DriveApp.getFileById(String(fileId)).getMimeType() !== MimeType.GOOGLE_DOCS) return { error: '구글 문서만 가져올 수 있습니다.' };
-      text = DocumentApp.openById(String(fileId)).getBody().getText();
-    } catch (e) {
-      return { error: '문서를 열지 못했습니다.' };
+    try { text = importDocText_(fileId); } catch (e) {
+      return { error: /구글 문서만/.test(String(e)) ? '구글 문서만 가져올 수 있습니다.' : '문서를 열지 못했습니다.' };
     }
-    text = String(text).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-    if (!text) return { error: '문서에 글이 없습니다.' };
     const questions = normalizeQuestions_(assignment);
-    const answers = questions.map(function(q, i) { return i === 0 ? text : ''; });
+    const plan = importPlan_(questions, opts);
+    const wantSplit = plan.titles.length > 0 && plan.titles.length === questions.length;
+    const parts = splitImportText_(text, wantSplit ? plan.titles : [], plan.drop, plan.preface);
+    const answers = questions.map(function(q, i) { return parts.answers[i] || ''; });
+    const chars = answers.reduce(function(a, b) { return a + b.length; }, 0);
+    if (!chars) return { error: '문서에 글이 없습니다.' };
     const overBy = JSON.stringify(answers).length - ANSWERS_MAX;
     if (overBy > 0) return { error: '글이 너무 길어 가져오지 못했습니다(' + overBy + '자쯤 넘침).' };
 
@@ -2006,19 +2152,20 @@ function importStudentDoc(teacherToken, aid, fileId, info) {
     const found = findStudentRow_(dataSheet, g, c, n);
     if (found) {
       const rev = readRev_(found.row[DCOL_REV - 1]);
-      dataSheet.getRange(found.idx, DCOL_REV).setValue([rev.rev, rev.editId, rev.seq, rev.t || Date.now(), 0, 0, text.length].join('|'));
+      dataSheet.getRange(found.idx, DCOL_REV).setValue([rev.rev, rev.editId, rev.seq, rev.t || Date.now(), 0, 0, chars].join('|'));
       const summarySheet = resultSS.getSheetByName(SUMMARY_TAB);
       if (summarySheet) {
         const row = dataSheet.getRange(found.idx, 1, 1, DCOL_REV).getValues()[0];
-        const v = evaluateStudentVerdict_({ started: true, charCount: text.length, extPasteCount: 0, extPasteChars: 0, blkPasteCount: 0, blurCount: 0, fsExitCount: 0, odd: false, imported: true });
+        const v = evaluateStudentVerdict_({ started: true, charCount: chars, extPasteCount: 0, extPasteChars: 0, blkPasteCount: 0, blurCount: 0, fsExitCount: 0, odd: false, imported: true });
         writeSummaryRow_(summarySheet, {
           grade: g, classNum: c, number: n, name: name, regAt: row[DCOL_REG_AT - 1], docUrl: row[DCOL_DOC_URL - 1], started: true, savedAt: saved.savedAt,
-          charCount: text.length, activeSeconds: 0, extPasteCount: 0, extPasteChars: 0, blurCount: 0, verdict: v.label, verdictBg: v.sheetBg, verdictFg: v.sheetFg
+          charCount: chars, activeSeconds: 0, extPasteCount: 0, extPasteChars: 0, blurCount: 0, verdict: v.label, verdictBg: v.sheetBg, verdictFg: v.sheetFg
         });
       }
     }
     const sub = submitWork(reg.sessionToken);
-    return { success: true, chars: text.length, studentKey: g + '-' + c + '-' + n + '|' + name, submitted: !!(sub && sub.success), docFailed: !!saved.docFailed };
+    return { success: true, chars: chars, studentKey: g + '-' + c + '-' + n + '|' + name, submitted: !!(sub && sub.success), docFailed: !!saved.docFailed,
+      split: parts.split, unsplit: wantSplit && !parts.split };
   } catch (e) {
     return { error: '가져오지 못했습니다: ' + String(e).substring(0, 160) };
   }

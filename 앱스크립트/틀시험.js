@@ -30,6 +30,7 @@ ggDoGet_ = function (e) {
     else if (p.t === 'co') o = ggTestCo_();
     else if (p.t === 'student') o = ggTestStudent_();
     else if (p.t === 'import') o = ggTestImport_();
+    else if (p.t === 'import2') o = ggTestImportSplit_();
     else if (p.t === 'forget') { var Tk = createTeacherToken_(), ca = CacheService.getScriptCache(); ca.put('gg:latest', '0.0.1', 3600); var b4 = ggUpdateInfo(Tk).latest, bad = forgetLatestVersion('x.y'), fr = forgetLatestVersion(Tk), af = ggUpdateInfo(Tk); o = { before: b4, blocked: !!bad.error, forgot: fr.success === true, after: af.latest, newer: af.newer, version: af.version }; }
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
@@ -271,6 +272,62 @@ function ggTestImport_() {
     ok('피드백 저장', !saveFeedbackItem(T, aid, '1-3-1|가상일', { summary: '근거가 분명합니다.' }).error);
     ok('원래 문서는 그대로', DocumentApp.openById(d1).getBody().getText().trim() === long.trim() && !DriveApp.getFileById(d1).isTrashed());
     ok('다시 읽으면 이미 있는 학번이라고 알림', (listImportFiles(T, aid, folder.getUrl()).files || []).filter(function (f) { return f.id === d1; })[0].exists === true);
+  } catch (e) {
+    ok('도중에 멈춤', false, String(e && e.stack || e));
+  } finally {
+    try { if (folder) folder.setTrashed(true); } catch (e1) {}
+    try { if (aid) setAssignmentArchived(T, aid, true); } catch (e2) {}
+    try { if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev); } catch (e3) {}
+  }
+  return { pass: log.filter(function (x) { return x.indexOf('OK') === 0; }).length, fail: log.filter(function (x) { return x.indexOf('FAIL') === 0; }).length, log: log };
+}
+
+/** 받은 글로 과제 만들기: 표가 든 활동지 꼴의 지어낸 문서로, 폴더 살피기 → 과제 만들기 → 문항별로 나눠 가져오기를 시험한다. */
+function ggTestImportSplit_() {
+  var log = [], t0 = Date.now(), prev = getActiveAid_(), T = createTeacherToken_(), aid = '', folder = null;
+  function ok(name, cond, extra) { log.push((cond ? 'OK   ' : 'FAIL ') + name + ' (' + (Date.now() - t0) + 'ms)' + (cond ? '' : ' ' + JSON.stringify(extra === undefined ? null : extra).slice(0, 400))); }
+  try {
+    var stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmmss');
+    folder = DriveApp.createFolder('가져오기 시험 2 (지워도 됩니다) ' + stamp);
+    var H = ['1. 내가 주목한 장면', '2. 이 인물은 어떤 사람인가?', '3. 나의 논제와 답'], G = ['장면을 골라 간추려 써 보세요.', '말과 행동을 근거로 정리해 보세요.', '나의 판단과 근거를 밝혀 써 보세요.'];
+    // 실제 활동지처럼: 학번·이름 표(1행 4열), 고른 인물·논제 표(2행 2열), 제목·안내 문단, 답은 한 칸짜리 표
+    var mk = function (name, id, who, person, thesis, ans, dropTitle) {
+      var d = DocumentApp.create(name), b = d.getBody();
+      b.appendTable([['학번', id, '이름', who]]);
+      b.appendTable([['고른 인물', person], ['나의 논제', thesis]]);
+      for (var i = 0; i < 3; i++) { b.appendParagraph(dropTitle === i ? '(제목을 지움)' : H[i]); b.appendParagraph(G[i]); b.appendTable([[ans[i]]]); }
+      d.saveAndClose(); DriveApp.getFileById(d.getId()).moveTo(folder); return d.getId();
+    };
+    var d1 = mk('활동지 가', '20411', '가상일', '오디세우스', '오디세우스는 비겁했다.', ['가상일의 장면.\n둘째 줄.', '가상일의 인물 분석.', '가상일의 논제와 답.']);
+    var d2 = mk('활동지 나', '20412', '가상이', '페넬로페', '페넬로페는 강했다.', ['가상이의 장면.', '가상이의 인물 분석.', '가상이의 논제와 답.']);
+    var d3 = mk('활동지 다', '20413', '가상삼', '오디세우스', '오디세우스는 지혜로웠다.', ['가상삼의 장면.', '가상삼의 인물 분석.', '']);
+    var d4 = mk('활동지 라', '20414', '가상사', '텔레마코스', '텔레마코스는 자랐다.', ['가상사의 장면.', '가상사의 인물 분석.', '가상사의 논제와 답.'], 1);
+    var s = scanImportFolder(T, folder.getUrl(), '');
+    ok('과제 없이 폴더 살피기', s.success && s.files.length === 4, s);
+    var by = {}; (s.files || []).forEach(function (f) { by[f.id] = f; });
+    ok('문서 안의 표에서 학번과 이름을 읽음', by[d1] && by[d1].grade === '2' && by[d1].classNum === '4' && by[d1].number === '11' && by[d1].name === '가상일' && by[d4].number === '14' && by[d4].name === '가상사', [by[d1], by[d4]]);
+    var com = (s.common || []).map(function (c) { return c.text; });
+    ok('제목 후보에 활동지의 제목과 안내문이 있음', H.concat(G).filter(function (t) { return com.indexOf(t) !== -1; }).length >= 5 && com.indexOf('고른 인물') !== -1, com);
+    ok('후보와 목록에 학생 글·학번·이름이 없음', !/가상일의|가상이의|장면\.|20411/.test(JSON.stringify(s.common)) && JSON.stringify(s).indexOf('인물 분석') === -1, com);
+    ok('안내문은 제목 바로 아래로 표시됨', (s.common || []).filter(function (c) { return c.text === G[0] && c.adj; }).length === 1, s.common);
+    var opts = { titles: H, drop: G };
+    var pv = previewImportSplit(T, d1, opts);
+    ok('미리 보기: 셋으로 나뉨', pv.split && pv.answers.length === 3 && pv.answers[1] === '가상일의 인물 분석.' && pv.answers[2] === '가상일의 논제와 답.', pv);
+    ok('미리 보기: 첫 답 앞에 고른 인물과 논제, 학번·이름은 빠짐', pv.answers[0] === '고른 인물\n오디세우스\n나의 논제\n오디세우스는 비겁했다.\n\n가상일의 장면.\n둘째 줄.', pv.answers[0]);
+    var p4 = previewImportSplit(T, d4, opts);
+    ok('제목을 지운 문서는 나누지 못한다고 알림', p4.split === false && p4.missing.length === 1 && p4.missing[0] === 1, p4);
+    var made = createAssignmentFromTeacher(T, { name: '가져오기 시험 2 (지워도 됩니다) ' + stamp, questions: H.map(function (h, i) { return { title: h, guide: G[i] }; }), clientBaseUrl: '' });
+    ok('문항 셋인 과제 만들기', made && made.assignment && made.assignment.aid, made);
+    aid = made.assignment.aid;
+    var r1 = importStudentDoc(T, aid, d1, by[d1], opts), r2 = importStudentDoc(T, aid, d2, by[d2]), r3 = importStudentDoc(T, aid, d3, by[d3], opts), r4 = importStudentDoc(T, aid, d4, by[d4], opts);
+    ok('가져오기: 셋은 나뉘고 하나는 통째로', r1.success && r1.split && r2.success && r2.split && r3.success && r3.split && r4.success && r4.unsplit === true, [r1, r2, r3, r4]);
+    var dash = getTeacherDashboardData(T, aid, ''), st = function (n) { return dash.students.filter(function (x) { return x.name === n; })[0] || { answers: [] }; };
+    ok('명단의 글이 미리 보기와 같음', dash.students.length === 4 && JSON.stringify(st('가상일').answers) === JSON.stringify(pv.answers), st('가상일').answers);
+    ok('기준을 보내지 않아도 과제 문항으로 나뉨', st('가상이').answers[1] === '가상이의 인물 분석.' && st('가상이').answers[2] === '가상이의 논제와 답.', st('가상이').answers);
+    ok('빈 답은 빈칸으로', st('가상삼').answers[2] === '' && st('가상삼').answers[1] === '가상삼의 인물 분석.', st('가상삼').answers);
+    ok('나누지 못한 글은 첫 문항에 통째로', st('가상사').answers[0].indexOf('가상사의 논제와 답.') !== -1 && st('가상사').answers[1] === '', st('가상사').answers);
+    ok('모두 가져온 글로 표시', dash.students.every(function (x) { return x.imported === true && x.odd === null && x.verdictLabel === '가져온 글'; }));
+    ok('과제를 주고 살피면 이미 있는 학번을 알림', scanImportFolder(T, folder.getUrl(), aid).files.every(function (f) { return f.exists === true; }));
   } catch (e) {
     ok('도중에 멈춤', false, String(e && e.stack || e));
   } finally {

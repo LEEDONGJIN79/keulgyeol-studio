@@ -1186,6 +1186,7 @@
       <button class="btn solid" style="font-size:14px;padding:12px 22px;" onclick="openCreateModal()">
         첫 과제 폴더 및 학생용 링크 생성
       </button>
+      <div style="margin-top:14px;"><button class="btn" onclick="openImportModal()" title="구글 드라이브 폴더에 모아 둔 학생 글로 과제를 만듭니다">받은 글로 과제 만들기</button></div>
     </div>
 
     <div id="dashboard-content" style="display:none;">
@@ -1517,27 +1518,67 @@
      6. 학생용 링크 QR 코드 보기 및 다운로드 모달
 ═══════════════════════════════════════════════════════ -->
 <div id="import-modal" class="modal-backdrop">
-  <div class="modal-card" style="max-width:860px;">
-    <h2>다른 곳에서 받은 글 가져오기</h2>
+  <div class="modal-card" style="max-width:880px;max-height:92vh;overflow:auto;">
+    <h2 id="import-title">받은 글로 과제 만들기</h2>
     <p class="desc" style="margin-bottom:14px;">
-      구글 드라이브 폴더에 모아 둔 학생 글을 이 과제로 가져옵니다. 구글 문서 하나가 학생 한 명의 글입니다. 글은 선생님의 구글 드라이브 안에서만 옮겨집니다.
+      구글 드라이브 폴더에 모아 둔 학생 글을 가져와 피드백과 채점을 합니다. 구글 문서 하나가 학생 한 명의 글입니다. 글은 선생님의 구글 드라이브 안에서만 옮겨집니다.
     </p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;">
-      <input id="import-url" type="text" placeholder="구글 드라이브 폴더 주소 붙여넣기" style="flex:1;min-width:260px;padding:10px 12px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;background:#fff;" onkeydown="if(event.key==='Enter')loadImportFiles()">
+      <input id="import-url" type="text" placeholder="구글 드라이브 폴더 주소 붙여넣기" style="flex:1;min-width:260px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;background:#fff;" onkeydown="if(event.key==='Enter')loadImportFiles()">
       <button id="import-load-btn" class="btn solid" onclick="loadImportFiles()">폴더 읽기</button>
     </div>
     <p id="import-msg" class="desc" style="margin:12px 0 0;"></p>
-    <div id="import-list" style="display:none;margin-top:12px;">
-      <div style="max-height:46vh;overflow:auto;border:1px solid var(--line);border-radius:8px;">
+
+    <div id="import-setup" style="display:none;margin-top:14px;">
+      <div id="import-target" style="display:none;margin-bottom:12px;">
+        <b style="font-size:13.5px;">어디에 넣을까요?</b>
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:6px;font-size:13.5px;">
+          <label><input type="radio" name="importTarget" value="new" onchange="setImportMode('new')"> 새 과제를 만들어 넣기</label>
+          <label><input type="radio" name="importTarget" value="here" onchange="setImportMode('here')"> 지금 열린 과제에 넣기</label>
+        </div>
+      </div>
+
+      <div id="import-new">
+        <label for="import-name" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">과제명</label>
+        <input id="import-name" type="text" data-raw placeholder="예: 오디세이아 인물 논술 (2학년 4반)" style="width:100%;box-sizing:border-box;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;background:#fff;">
+        <b style="display:block;font-size:13.5px;margin:14px 0 6px;">학생 문서를 어떻게 넣을까요?</b>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;">
+          <label><input type="radio" name="importSplit" value="whole" onchange="setImportSplit('whole')"> 글 전체를 한 문항으로 넣기</label>
+          <label><input type="radio" name="importSplit" value="split" onchange="setImportSplit('split')"> 활동지의 칸마다 문항으로 나눠 넣기</label>
+        </div>
+        <div id="import-whole-box" style="margin-top:12px;">
+          <label for="import-question" style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">문항</label>
+          <textarea id="import-question" data-raw rows="3" placeholder="학생들에게 실제로 냈던 문제를 적어 주세요. AI는 이 문항을 기준으로 피드백하고 채점합니다." style="width:100%;box-sizing:border-box;resize:vertical;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;background:#fff;"></textarea>
+        </div>
+        <div id="import-split-box" style="display:none;margin-top:12px;">
+          <p class="desc" style="margin:0 0 8px;font-size:13px;">문항 제목은 <b>학생 문서에 적힌 제목과 똑같아야</b> 합니다. 프로그램이 그 제목을 문서에서 찾아, 제목과 다음 제목 사이의 글을 그 문항의 답으로 넣습니다. 앞의 번호(1. 2.)는 달라도 됩니다.</p>
+          <p id="import-cand-msg" class="desc" style="margin:0 0 6px;font-size:13px;"></p>
+          <div id="import-cands" style="max-height:30vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;"></div>
+          <div style="display:flex;gap:8px;margin-top:8px;">
+            <input id="import-add" type="text" data-raw placeholder="목록에 없는 제목 직접 적기" style="flex:1;padding:9px 11px;border:1px solid var(--line-strong);border-radius:8px;font:inherit;background:#fff;" onkeydown="if(event.key==='Enter')addImportTitle()">
+            <button class="btn" onclick="addImportTitle()">제목 추가</button>
+          </div>
+        </div>
+      </div>
+      <p id="import-here" class="desc" style="display:none;margin:0;font-size:13.5px;"></p>
+
+      <div style="margin-top:12px;">
+        <button id="import-preview-btn" class="btn" onclick="previewImport()">첫 학생의 글로 미리 보기</button>
+      </div>
+      <div id="import-preview" style="display:none;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--surface-subtle,#faf6ec);max-height:34vh;overflow:auto;"></div>
+    </div>
+
+    <div id="import-list" style="display:none;margin-top:14px;">
+      <div style="max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:8px;">
         <table style="width:100%;border-collapse:collapse;font-size:13px;">
           <thead><tr style="position:sticky;top:0;background:var(--surface-subtle,#faf6ec);text-align:left;">
             <th style="padding:8px;width:34px;"><input id="import-all" type="checkbox" aria-label="모두 고르기" onchange="toggleImportAll(this.checked)"></th>
-            <th style="padding:8px;">파일 이름</th><th style="padding:8px;width:58px;">학년</th><th style="padding:8px;width:58px;">반</th><th style="padding:8px;width:58px;">번호</th><th style="padding:8px;width:110px;">이름</th><th style="padding:8px;width:150px;">상태</th>
+            <th style="padding:8px;">파일 이름</th><th style="padding:8px;width:58px;">학년</th><th style="padding:8px;width:58px;">반</th><th style="padding:8px;width:58px;">번호</th><th style="padding:8px;width:110px;">이름</th><th style="padding:8px;width:170px;">상태</th>
           </tr></thead>
           <tbody id="import-rows"></tbody>
         </table>
       </div>
-      <p class="desc" style="margin:10px 0 0;font-size:12.5px;">학번과 이름은 파일 이름에서 짐작한 것입니다. 틀린 칸은 고친 뒤 가져오세요. 이미 있는 학번은 건너뜁니다. 가져온 글은 명단에 ‘가져온 글’로 표시되고, 쓰는 과정의 기록은 없습니다.</p>
+      <p class="desc" style="margin:10px 0 0;font-size:12.5px;">학번과 이름은 파일 이름이나 문서 안의 학번·이름 칸에서 읽은 것입니다. 틀린 칸은 고친 뒤 가져오세요. 이미 있는 학번은 건너뜁니다. 가져온 글은 명단에 ‘가져온 글’로 표시되고, 쓰는 과정의 기록은 없습니다.</p>
     </div>
     <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
       <button class="btn" onclick="closeImportModal()">닫기</button>
@@ -2752,10 +2793,11 @@
   }
 
   // ── 다른 곳에서 받은 글 가져오기 ─────────────────────────────
-  let importFiles = [], importBusy = false;
+  // 순서: 폴더 읽기 → (새 과제라면) 한 문항으로 넣을지 문항별로 나눌지 고르고 문항 정하기 → 미리 보기 → 가져오기
+  let importFiles = [], importBusy = false, importScan = null, importMode = 'new', importSplit = 'whole', importCands = [], importAid = '';
   function openImportModal() {
-    if (!currentAssignment) return;
     document.getElementById('import-modal').classList.add('open');
+    document.getElementById('import-title').textContent = currentAssignment ? '다른 곳에서 받은 글 가져오기' : '받은 글로 과제 만들기';
     document.getElementById('import-url').focus();
   }
   function closeImportModal() {
@@ -2763,14 +2805,14 @@
     document.getElementById('import-modal').classList.remove('open');
   }
   // 문장마다 따로 넣어, 다른 언어로 볼 때 문장 하나씩 번역되게 한다
-  function importMsg(t, bad) {
-    const m = document.getElementById('import-msg'); m.style.color = bad ? 'var(--suspect, #a63a2b)' : '';
+  function importMsg(t, bad, where) {
+    const m = document.getElementById(where || 'import-msg'); m.style.color = bad ? 'var(--suspect, #a63a2b)' : '';
     m.replaceChildren.apply(m, [].concat(t || []).map(function(x) { const sp = document.createElement('span'); sp.textContent = x + ' '; return sp; }));
   }
   function importCount() {
     const n = importFiles.filter(function(f) { return f.pick && !f.done; }).length, b = document.getElementById('import-run-btn');
     b.style.display = importFiles.length ? '' : 'none'; b.disabled = importBusy || !n;
-    b.textContent = importBusy ? '가져오는 중' : '고른 ' + n + '명 가져오기';
+    b.textContent = importBusy ? '가져오는 중' : (importMode === 'new' && !importAid ? '과제를 만들고 ' + n + '명 가져오기' : '고른 ' + n + '명 가져오기');
   }
   function toggleImportAll(on) { importFiles.forEach(function(f) { if (!f.done && !f.exists) f.pick = on; }); drawImportRows(); }
   function importCell(i, key, w) {
@@ -2791,8 +2833,8 @@
   }
   function importState(f) {
     const blank = !String(f.grade || '').trim() || !String(f.classNum || '').trim() || !String(f.number || '').trim() || !String(f.name || '').trim();
-    const text = f.done ? '가져옴' : f.state ? f.state : f.exists ? '이미 있는 학번' : blank ? '빈칸을 채워 주세요' : '';
-    return { text: text, color: f.done ? 'var(--ok)' : f.bad || text === '빈칸을 채워 주세요' ? 'var(--suspect, #a63a2b)' : 'var(--ink-secondary)' };
+    const text = f.done ? (f.unsplit ? '가져옴 (나누지 못함)' : '가져옴') : f.state ? f.state : f.exists && importMode === 'here' ? '이미 있는 학번' : blank ? '빈칸을 채워 주세요' : '';
+    return { text: text, color: f.done && !f.unsplit ? 'var(--ok)' : f.bad || f.unsplit || text === '빈칸을 채워 주세요' ? 'var(--suspect, #a63a2b)' : 'var(--ink-secondary)' };
   }
   function drawImportRows() {
     document.getElementById('import-rows').innerHTML = importFiles.map(function(f, i) {
@@ -2805,44 +2847,145 @@
     }).join('');
     importCount();
   }
+  function importFull(f) { return !!(String(f.grade || '').trim() && String(f.classNum || '').trim() && String(f.number || '').trim() && String(f.name || '').trim()); }
+  function setImportMode(mode) {
+    importMode = mode;
+    const here = mode === 'here', r = importScan || {};
+    document.getElementById('import-new').style.display = here ? 'none' : '';
+    const note = document.getElementById('import-here'); note.style.display = here ? '' : 'none';
+    if (here) importMsg(r.locked ? ['지금은 작성을 마감한 상태라 가져올 수 없습니다. [작성 허용]으로 바꿔 주세요.']
+      : r.questions > 1 ? ['이 과제의 문항 제목 ' + r.questions + '개를 문서에서 찾아 문항별로 나눠 넣습니다.', '제목을 찾지 못한 문서는 글 전체를 첫 문항에 넣고 알려 드립니다.']
+      : ['글 전체가 이 과제의 문항에 들어갑니다.'], !!r.locked, 'import-here');
+    importFiles.forEach(function(f) { if (!f.done) f.pick = importFull(f) && !(here && f.exists); });
+    document.getElementById('import-preview').style.display = 'none';
+    drawImportRows();
+  }
+  function setImportSplit(kind) {
+    importSplit = kind;
+    document.getElementById('import-whole-box').style.display = kind === 'whole' ? '' : 'none';
+    document.getElementById('import-split-box').style.display = kind === 'split' ? '' : 'none';
+    document.getElementById('import-preview').style.display = 'none';
+  }
+  function drawImportCands() {
+    const n = importCands.filter(function(c) { return !c.custom; }).length;
+    importMsg(n ? ['학생 문서 여러 개에 똑같이 들어 있는 줄입니다. 문항 제목으로 쓸 줄을 골라 주세요.', '제목 바로 아래의 안내 문장은 고르지 않아도 답에서 빠집니다.']
+      : ['문서들에서 똑같은 줄을 찾지 못했습니다. 문항 제목을 아래에 직접 적어 주세요.'], false, 'import-cand-msg');
+    document.getElementById('import-cands').innerHTML = importCands.map(function(c, i) {
+      return '<label style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:13px;"><input type="checkbox" ' + (c.on ? 'checked ' : '') +
+        'onchange="importCands[' + i + '].on=this.checked;document.getElementById(\'import-preview\').style.display=\'none\'"><span data-raw>' + escapeHtml(c.text) + '</span></label>';
+    }).join('');
+    document.getElementById('import-cands').style.display = importCands.length ? '' : 'none';
+  }
+  function addImportTitle() {
+    const el = document.getElementById('import-add'), t = el.value.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    importCands.push({ text: t, on: true, adj: false, custom: true }); el.value = ''; drawImportCands();
+  }
+  // 고른 제목과, 그 바로 아래에 이어지는 고르지 않은 줄(안내 문장)을 문항과 작성 조건으로 만든다
+  function importQuestions() {
+    if (importSplit === 'whole') return { questions: [{ title: document.getElementById('import-question').value.trim(), guide: '' }], opts: { whole: true } };
+    const qs = [], drop = [];
+    importCands.forEach(function(c, i) {
+      if (!c.on) return;
+      const guide = [];
+      for (let k = i + 1; k < importCands.length && !importCands[k].on && importCands[k].adj && !importCands[k].custom; k++) guide.push(importCands[k].text);
+      guide.forEach(function(g) { drop.push(g); });
+      qs.push({ title: c.text, guide: guide.join('\n') });
+    });
+    return { questions: qs, opts: { titles: qs.map(function(q) { return q.title; }), drop: drop } };
+  }
+  function importPlanError() {
+    if (importMode !== 'new' || importAid) return '';
+    if (!document.getElementById('import-name').value.trim()) return '과제명을 입력해 주세요.';
+    const q = importQuestions().questions;
+    if (importSplit === 'whole' && !q[0].title) return '문항을 적어 주세요. 학생들에게 실제로 냈던 문제입니다.';
+    if (importSplit === 'split' && !q.length) return '문항 제목으로 쓸 줄을 하나 이상 골라 주세요.';
+    return '';
+  }
   function loadImportFiles() {
-    if (importBusy || !currentAssignment) return;
+    if (importBusy) return;
     const btn = document.getElementById('import-load-btn');
-    btn.disabled = true; importMsg('폴더를 읽는 중입니다.');
+    btn.disabled = true; importMsg('폴더를 읽는 중입니다. 문서가 많으면 1분쯤 걸립니다.');
     google.script.run.withSuccessHandler(function(r) {
       btn.disabled = false;
       if (!r || r.error) { importMsg((r && r.error) || '폴더를 읽지 못했습니다.', true); return; }
-      importFiles = r.files.map(function(f) { f.pick = !f.exists && !!(f.grade && f.classNum && f.number && f.name); return f; });
+      importScan = r; importAid = '';
+      importFiles = r.files;
+      importCands = (r.common || []).map(function(c) { return { text: c.text, adj: !!c.adj, on: /^\d{1,2}\s*[.)]/.test(c.text) }; });
       document.getElementById('import-list').style.display = importFiles.length ? '' : 'none';
+      document.getElementById('import-setup').style.display = importFiles.length ? '' : 'none';
       document.getElementById('import-all').checked = false;
       const msg = [importFiles.length ? '구글 문서 ' + importFiles.length + '개를 찾았습니다.' : '이 폴더에는 구글 문서가 없습니다.'];
       if (r.more) msg.push('한 번에 200개까지만 보여 줍니다.');
       if (r.others) msg.push('구글 문서가 아닌 파일 ' + r.others + '개는 가져올 수 없습니다.');
-      if (r.questions > 1 && importFiles.length) msg.push('문항이 여러 개인 과제라 글은 모두 첫 문항에 들어갑니다.');
-      if (r.locked) msg.push('지금은 작성을 마감한 상태라 가져올 수 없습니다. [작성 허용]으로 바꿔 주세요.');
-      importMsg(msg, !importFiles.length || r.locked);
-      drawImportRows();
+      importMsg(msg, !importFiles.length);
+      if (!importFiles.length) return;
+      const hasNow = !!currentAssignment;
+      document.getElementById('import-target').style.display = hasNow ? '' : 'none';
+      const mode = hasNow ? 'here' : 'new';
+      document.querySelector('input[name="importTarget"][value="' + mode + '"]').checked = true;
+      if (!document.getElementById('import-name').value) document.getElementById('import-name').value = r.folderName || '';
+      const split = importCands.some(function(c) { return c.on; }) ? 'split' : 'whole';
+      document.querySelector('input[name="importSplit"][value="' + split + '"]').checked = true;
+      drawImportCands(); setImportSplit(split); setImportMode(mode);
     }).withFailureHandler(function(e) { btn.disabled = false; importMsg(e && e.message || String(e), true); })
-      .listImportFiles(teacherToken, currentAssignment.aid, document.getElementById('import-url').value);
+      .scanImportFolder(teacherToken, document.getElementById('import-url').value, currentAssignment ? currentAssignment.aid : '');
+  }
+  function previewImport() {
+    const box = document.getElementById('import-preview'), f = importFiles.filter(function(x) { return x.pick && !x.done; })[0] || importFiles[0];
+    if (!f) return;
+    const err = importMode === 'new' && !importAid && importSplit === 'split' && !importQuestions().questions.length ? '문항 제목으로 쓸 줄을 하나 이상 골라 주세요.' : '';
+    box.style.display = '';
+    if (err) { box.textContent = err; return; }
+    const here = importMode === 'here' || !!importAid, plan = here ? null : importQuestions();
+    const titles = here ? ((importScan && importScan.titles) || []) : plan.questions.map(function(q) { return q.title; });
+    box.textContent = '문서를 읽는 중입니다.';
+    const btn = document.getElementById('import-preview-btn'); btn.disabled = true;
+    google.script.run.withSuccessHandler(function(r) {
+      btn.disabled = false;
+      if (!r || r.error) { box.textContent = (r && r.error) || '문서를 열지 못했습니다.'; return; }
+      const wanted = titles.length > 1 || (!here && importSplit === 'split');
+      let html = '<div style="font-size:12.5px;color:var(--ink-secondary);margin-bottom:8px;"><span data-raw>' + escapeHtml(f.file) + '</span></div>';
+      if (wanted && !r.split) {
+        html += '<p style="margin:0 0 8px;color:var(--suspect,#a63a2b);font-size:13px;">' + escapeHtml('이 문서에서 찾지 못한 제목이 있어 나누지 못했습니다. 이대로 가져오면 글 전체가 첫 문항에 들어갑니다.') + '</p>' +
+          (r.missing || []).map(function(i) { return '<div style="font-size:13px;color:var(--suspect,#a63a2b);">· <span data-raw>' + escapeHtml(titles[i] || '') + '</span></div>'; }).join('');
+      }
+      html += r.answers.map(function(a, i) {
+        const head = r.split ? (titles[i] || '') : '';
+        return '<div style="margin-top:10px;">' + (head ? '<b style="font-size:13px;" data-raw>' + escapeHtml(head) + '</b> ' : '') +
+          '<span style="font-size:12px;color:var(--ink-muted);">' + escapeHtml(r.chars[i] + '자') + '</span>' +
+          '<div data-raw style="white-space:pre-wrap;font-size:13px;line-height:1.6;margin-top:4px;padding:8px 10px;background:#fff;border:1px solid var(--line);border-radius:6px;">' + (a ? escapeHtml(a) : '<span style="color:var(--ink-muted);">' + escapeHtml('(빈칸)') + '</span>') + '</div></div>';
+      }).join('');
+      box.innerHTML = html;
+    }).withFailureHandler(function(e) { btn.disabled = false; box.textContent = e && e.message || String(e); })
+      .previewImportSplit(teacherToken, f.id, here ? {} : plan.opts, here ? (importAid || currentAssignment.aid) : '');
   }
   function runImport() {
-    if (importBusy || !currentAssignment) return;
-    const aid = currentAssignment.aid, todo = [];
+    if (importBusy) return;
+    const todo = [];
     importFiles.forEach(function(f, i) { if (f.pick && !f.done) todo.push(i); });
     const seen = {};
     for (let k = 0; k < todo.length; k++) {
       const f = importFiles[todo[k]];
-      if (!String(f.grade).trim() || !String(f.classNum).trim() || !String(f.number).trim() || !String(f.name).trim()) { importMsg('고른 학생 가운데 학번이나 이름이 빈 줄이 있습니다.', true); return; }
+      if (!importFull(f)) { importMsg('고른 학생 가운데 학번이나 이름이 빈 줄이 있습니다.', true); return; }
       const id = [f.grade, f.classNum, f.number].map(function(v) { return String(v).trim().replace(/^0+(?=\d)/, ''); }).join('-');
       if (seen[id]) { importMsg('같은 학번(' + id + ')이 두 줄 있습니다. 하나를 고쳐 주세요.', true); return; }
       seen[id] = true;
     }
     if (!todo.length) return;
-    importBusy = true; let ok = 0, fail = 0, at = 0;
+    const planErr = importPlanError();
+    if (planErr) { importMsg(planErr, true); return; }
+    const making = importMode === 'new' && !importAid, plan = making ? importQuestions() : null;
+    if (!making && !importAid && !currentAssignment) return;
+    importBusy = true; let ok = 0, fail = 0, unsplit = 0, at = 0, aid = importAid || (making ? '' : currentAssignment.aid), opts = making ? plan.opts : (importAid ? importOpts : undefined);
+    drawImportRows();
     const finish = function() {
       importBusy = false; drawImportRows();
-      importMsg([ok + '명을 가져왔습니다.'].concat(fail ? [fail + '명은 가져오지 못했습니다. 상태 칸을 확인해 주세요.'] : []), fail > 0);
-      if (ok) refreshDashboard(false);
+      const msg = [ok + '명을 가져왔습니다.'];
+      if (unsplit) msg.push(unsplit + '명은 제목을 찾지 못해 글 전체를 첫 문항에 넣었습니다.');
+      if (fail) msg.push(fail + '명은 가져오지 못했습니다. 상태 칸을 확인해 주세요.');
+      importMsg(msg, fail > 0 || unsplit > 0);
+      if (aid) { selectedStudentKey = ''; refreshDashboard(false, aid); }
     };
     const next = function() {
       if (at >= todo.length) return finish();
@@ -2850,16 +2993,30 @@
       f.state = '가져오는 중'; f.bad = false; drawImportRows();
       importMsg(todo.length + '명 가운데 ' + at + '번째를 가져오는 중입니다. 이 창을 닫지 마세요.');
       const done = function(r) {
-        if (r && r.success) { f.done = true; f.pick = false; f.state = ''; ok++; }
+        if (r && r.success) { f.done = true; f.pick = false; f.state = ''; f.unsplit = !!r.unsplit; ok++; if (r.unsplit) unsplit++; }
         else { f.state = (r && r.error) || '가져오지 못했습니다.'; f.bad = true; f.pick = false; fail++; if (r && r.exists) f.exists = true; }
         if (r && r.authExpired) return finish();
         next();
       };
       google.script.run.withSuccessHandler(done).withFailureHandler(function(e) { done({ error: e && e.message || String(e) }); })
-        .importStudentDoc(teacherToken, aid, f.id, { grade: f.grade, classNum: f.classNum, number: f.number, name: f.name });
+        .importStudentDoc(teacherToken, aid, f.id, { grade: f.grade, classNum: f.classNum, number: f.number, name: f.name }, opts);
     };
-    next();
+    if (!making) return next();
+    importMsg('과제를 만드는 중입니다. 드라이브에 폴더와 시트를 만듭니다.');
+    google.script.run.withSuccessHandler(function(res) {
+      if (!res || res.error) {
+        importBusy = false; drawImportRows();
+        importMsg((res && res.error) || '과제를 만들지 못했습니다.', true);
+        return;
+      }
+      // 과제는 한 번만 만든다. 가져오다 멈춰도 같은 과제에 이어서 넣는다
+      aid = importAid = res.assignment.aid; importOpts = opts;
+      document.getElementById('import-target').style.display = 'none';
+      next();
+    }).withFailureHandler(function(e) { importBusy = false; drawImportRows(); importMsg(e && e.message || String(e), true); })
+      .createAssignmentFromTeacher(teacherToken, { name: document.getElementById('import-name').value.trim(), questions: plan.questions, requireFullscreen: true, blockExternalPaste: false, clientBaseUrl: detectClientBaseUrl() });
   }
+  let importOpts;
 
   function closeQrModal() {
     document.getElementById('qr-modal').classList.remove('open');
