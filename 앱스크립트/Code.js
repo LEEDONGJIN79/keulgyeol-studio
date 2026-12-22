@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.3.2';
+const APP_VERSION = '2.3.3';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -2648,6 +2648,14 @@ function setAssignmentArchived(teacherToken, aid, archived) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/** 새 버전 번호를 한 시간 동안 기억해 둔 것을 지운다. 선생님이 [새 버전 확인]을 눌렀을 때, 바로 다시 묻게 하려는 것이다. */
+function forgetLatestVersion(teacherToken) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 필요합니다.' };
+  const cache = CacheService.getScriptCache();
+  cache.remove('gg:latest'); cache.remove('gg:notes');
+  return { success: true };
 }
 
 /** 버전마다 바뀐 것. 업데이트 안내에 보여 준다. 받지 못하면 빈 목록을 준다. */

@@ -1345,7 +1345,7 @@
 
     <footer style="margin-top:28px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--ink-muted);">
       <span>글결 스튜디오 v2 — 교실 글쓰기 · 집필 진실성 통합 관제 콘솔</span>
-      <span style="font-weight:600;color:var(--ink-secondary);">세명고 이동진 제작 <span id="app-version" data-raw style="font-weight:400;color:var(--ink-muted);margin-left:6px;"></span><button type="button" id="gas-rollback-btn" onclick="runGasRollback()" style="display:none;margin-left:10px;background:none;border:0;padding:0;font:inherit;font-weight:400;color:var(--ink-muted);text-decoration:underline;cursor:pointer;">이전 버전으로 되돌리기</button></span>
+      <span style="font-weight:600;color:var(--ink-secondary);">세명고 이동진 제작 <span id="app-version" data-raw style="font-weight:400;color:var(--ink-muted);margin-left:6px;"></span><button type="button" id="gas-check-btn" onclick="checkGasUpdateNow()" style="margin-left:10px;background:none;border:0;padding:0;font:inherit;font-weight:400;color:var(--ink-muted);text-decoration:underline;cursor:pointer;">새 버전 확인</button><button type="button" id="gas-rollback-btn" onclick="runGasRollback()" style="display:none;margin-left:10px;background:none;border:0;padding:0;font:inherit;font-weight:400;color:var(--ink-muted);text-decoration:underline;cursor:pointer;">이전 버전으로 되돌리기</button></span>
     </footer>
   </div>
 </div>
@@ -1789,11 +1789,20 @@
 
   // ───── 프로그램 업데이트: 새 버전이 있으면 알리고, 선생님이 누를 때만 받는다 ─────
   let gasInfo = null;
-  function checkGasUpdate() {
+  // 새 버전 번호는 한 시간 동안 기억해 두므로, 기다리지 않고 지금 다시 묻는다
+  function checkGasUpdateNow() {
+    if (!teacherToken) return;
+    const b = document.getElementById('gas-check-btn');
+    b.disabled = true; showToast('새 버전을 확인하는 중입니다.');
+    const go = function() { b.disabled = false; checkGasUpdate(true); };
+    google.script.run.withSuccessHandler(go).withFailureHandler(go).forgetLatestVersion(teacherToken);
+  }
+  function checkGasUpdate(asked) {
     if (!teacherToken) return;
     google.script.run
       .withSuccessHandler(function(info) {
-        if (!info || info.error) return;
+        if (!info || info.error) { if (asked) showToast('새 버전을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); return; }
+        if (asked) showToast(info.newer ? '새 버전 ' + info.latest + '이 나왔습니다.' : info.latest ? '지금 버전이 가장 새 버전입니다.' : '새 버전을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
         gasInfo = info;
         const v = document.getElementById('app-version');
         if (v && info.version) v.textContent = info.version;
@@ -1820,7 +1829,7 @@
           box.style.display = 'none';
         }
       })
-      .withFailureHandler(function() {})
+      .withFailureHandler(function() { if (asked) showToast('새 버전을 확인하지 못했습니다. 잠시 뒤 다시 눌러 주세요.'); })
       .ggUpdateInfo(teacherToken);
   }
   // from보다 새롭고 to까지인 버전의 내역을 모두 보여 준다. 여러 버전을 건너뛴 선생님도 그동안 바뀐 것을 다 본다

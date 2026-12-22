@@ -30,6 +30,7 @@ ggDoGet_ = function (e) {
     else if (p.t === 'co') o = ggTestCo_();
     else if (p.t === 'student') o = ggTestStudent_();
     else if (p.t === 'import') o = ggTestImport_();
+    else if (p.t === 'forget') { var Tk = createTeacherToken_(), ca = CacheService.getScriptCache(); ca.put('gg:latest', '0.0.1', 3600); var b4 = ggUpdateInfo(Tk).latest, bad = forgetLatestVersion('x.y'), fr = forgetLatestVersion(Tk), af = ggUpdateInfo(Tk); o = { before: b4, blocked: !!bad.error, forgot: fr.success === true, after: af.latest, newer: af.newer, version: af.version }; }
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
   } catch (err) { o = { error: String(err && err.stack || err).slice(0, 500) }; }
