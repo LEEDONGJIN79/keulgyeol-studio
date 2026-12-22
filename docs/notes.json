@@ -1,4 +1,12 @@
 {
+ "2.3.5": {
+  "ko": [
+   "글 가져오기가 빨라졌습니다. 네 명씩 함께 가져와 서른 명이면 1분 반쯤 걸립니다."
+  ],
+  "en": [
+   "Importing writing is faster: four students at a time, about a minute and a half for thirty."
+  ]
+ },
  "2.3.4": {
   "ko": [
    "[받은 글로 과제 만들기]가 생겼습니다. 구글 드라이브 폴더에 모아 둔 학생 글로 과제를 만들고, 활동지의 제목을 기준으로 문항별로 나눠 넣을 수 있습니다.",

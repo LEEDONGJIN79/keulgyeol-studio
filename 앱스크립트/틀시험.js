@@ -31,6 +31,9 @@ ggDoGet_ = function (e) {
     else if (p.t === 'student') o = ggTestStudent_();
     else if (p.t === 'import') o = ggTestImport_();
     else if (p.t === 'import2') o = ggTestImportSplit_();
+    else if (p.t === 'impsetup') o = ggTestImpSetup_(Number(p.n) || 8);
+    else if (p.t === 'impone') o = ggTestImpOne_(p.aid, p.file, p.no);
+    else if (p.t === 'impdone') o = ggTestImpDone_(p.aid, p.folder);
     else if (p.t === 'forget') { var Tk = createTeacherToken_(), ca = CacheService.getScriptCache(); ca.put('gg:latest', '0.0.1', 3600); var b4 = ggUpdateInfo(Tk).latest, bad = forgetLatestVersion('x.y'), fr = forgetLatestVersion(Tk), af = ggUpdateInfo(Tk); o = { before: b4, blocked: !!bad.error, forgot: fr.success === true, after: af.latest, newer: af.newer, version: af.version }; }
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
@@ -336,4 +339,30 @@ function ggTestImportSplit_() {
     try { if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev); } catch (e3) {}
   }
   return { pass: log.filter(function (x) { return x.indexOf('OK') === 0; }).length, fail: log.filter(function (x) { return x.indexOf('FAIL') === 0; }).length, log: log };
+}
+
+/** 여럿을 함께 가져올 때의 빠르기와 안전을 재는 시험: 준비 → (밖에서 impone을 한꺼번에 부름) → 확인과 정리 */
+function ggTestImpSetup_(n) {
+  var T = createTeacherToken_(), prev = getActiveAid_(), stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmmss');
+  var folder = DriveApp.createFolder('가져오기 시험 3 (지워도 됩니다) ' + stamp), ids = [];
+  for (var i = 1; i <= n; i++) {
+    var d = DocumentApp.create('209' + (i < 10 ? '0' + i : i) + ' 가상' + i);
+    d.getBody().appendParagraph('가상' + i + '의 글이다. 지어낸 글이며 빠르기를 재려고 만들었다. ' + new Array(12).join('문장을 조금 더 적어 길이를 채운다. '));
+    d.saveAndClose(); DriveApp.getFileById(d.getId()).moveTo(folder); ids.push(d.getId());
+  }
+  var made = createAssignmentFromTeacher(T, { name: '가져오기 시험 3 (지워도 됩니다) ' + stamp, questions: [{ title: '글을 쓰시오.', guide: '' }], clientBaseUrl: '' });
+  if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev);
+  return { aid: made.assignment.aid, folder: folder.getId(), files: ids };
+}
+function ggTestImpOne_(aid, file, no) {
+  var t0 = Date.now(), r = importStudentDoc(createTeacherToken_(), aid, file, { grade: '2', classNum: '9', number: String(no), name: '가상' + no });
+  return { ok: !!(r && r.success), ms: Date.now() - t0, error: r && r.error || '' };
+}
+function ggTestImpDone_(aid, folder) {
+  var T = createTeacherToken_(), dash = getTeacherDashboardData(T, aid, ''), out = { students: dash.students.length,
+    good: dash.students.filter(function (x) { return x.imported && x.verdictLabel === '가져온 글' && x.answers[0].indexOf(x.name + '의 글이다.') === 0; }).length,
+    numbers: dash.students.map(function (x) { return x.number; }).sort(function (a, b) { return a - b; }).join(',') };
+  try { DriveApp.getFolderById(folder).setTrashed(true); } catch (e) {}
+  try { setAssignmentArchived(T, aid, true); } catch (e2) {}
+  return out;
 }
