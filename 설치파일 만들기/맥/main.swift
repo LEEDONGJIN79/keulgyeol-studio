@@ -11,7 +11,8 @@ final class App: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ n: Notification) {
         buildMenus()
-        go("/open")
+        // 설치 파일이 설치를 마치고 열 때는 "setup"을 붙여 연다. 그때는 대시보드 대신 설정 화면을 보여 준다
+        go(CommandLine.arguments.dropFirst().contains("setup") ? "/setup" : "/open")
     }
     func applicationShouldHandleReopen(_ a: NSApplication, hasVisibleWindows f: Bool) -> Bool { go("/open"); return false }
     func applicationWillTerminate(_ n: Notification) { quitting = true; child?.terminate() }

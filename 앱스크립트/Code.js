@@ -19,7 +19,7 @@
 // ─────────────────────────────────────────────────────────
 
 // 구글 쪽 프로그램의 버전. 설치 파일의 버전과 함께 올린다
-const APP_VERSION = '2.3.1';
+const APP_VERSION = '2.3.2';
 const PROP_HMAC_SECRET = 'HMAC_SECRET_V2';
 const PROP_TEACHER_PIN = 'TEACHER_PIN_V2';
 const PROP_WEBAPP_BASE_URL = 'WEBAPP_BASE_URL_V2';
@@ -1753,7 +1753,7 @@ function saveStudentWriting(payload) {
     const nowMs = Date.now();
     const oddNow = oddGrowth_(prevCharCount, totalCharCount, newlyAcceptedEvents, now.t || timeMs_(row[DCOL_REG_AT - 1]), nowMs);
     const oddN = now.oddN + (oddNow ? 1 : 0), oddChars = now.oddChars + oddNow;
-    revText += '|' + nowMs + '|' + oddN + '|' + oddChars;
+    revText += '|' + nowMs + '|' + oddN + '|' + oddChars + (now.imp ? '|' + now.imp : '');
 
     const safeCellContent = combinedContent.length > 44000 ? combinedContent.substring(0, 44000) : combinedContent;
     const answersJson = JSON.stringify(answers);
@@ -1786,7 +1786,8 @@ function saveStudentWriting(payload) {
       blkPasteCount: blkPasteCount,
       blurCount: blurCount,
       fsExitCount: fsExitCount,
-      odd: oddN > 0 || tooFast_(totalCharCount, extPasteChars, activeSeconds)
+      odd: oddN > 0 || tooFast_(totalCharCount - now.imp, extPasteChars, activeSeconds),
+      imported: now.imp > 0
     });
 
     if (summarySheet) {
@@ -1894,6 +1895,135 @@ function saveStudentWriting(payload) {
   return result;
 }
 
+// ─────────────────────────────────────────────────────────
+// 다른 곳에서 받은 글 가져오기
+// ─────────────────────────────────────────────────────────
+
+/** 주소나 번호에서 드라이브 폴더 번호를 꺼낸다. */
+function driveFolderId_(raw) {
+  const s = String(raw || '').trim();
+  const m = s.match(/\/folders\/([\w-]{15,})/) || s.match(/[?&]id=([\w-]{15,})/) || s.match(/^([\w-]{15,})$/);
+  return m ? m[1] : '';
+}
+
+/**
+ * 파일 이름에서 학년·반·번호·이름을 짐작한다. 못 찾은 칸은 비워 두고, 선생님이 화면에서 채운다.
+ * '10312 김가상', '김가상_10312', '1-3-12 김가상', '1학년 3반 12번 김가상', '1312 김가상' 을 알아본다.
+ */
+function parseImportName_(fileName) {
+  let s = String(fileName || '').normalize('NFC').replace(/\.(docx?|hwpx?|pdf|txt)$/i, '').replace(/의 사본|사본\s*\d*|\(\d+\)|copy of/gi, ' ');
+  const out = { grade: '', classNum: '', number: '', name: '' };
+  const take = function(m, g, c, n) { out.grade = plainNo_(g); out.classNum = plainNo_(c); out.number = plainNo_(n); s = s.replace(m, ' '); };
+  let m;
+  if ((m = s.match(/(\d{1,2})\s*학년\s*(\d{1,2})\s*반\s*(\d{1,2})\s*번?/))) take(m[0], m[1], m[2], m[3]);
+  else if ((m = s.match(/(?:^|\D)(\d{1,2})\s*[-.]\s*(\d{1,2})\s*[-.]\s*(\d{1,2})(?!\d)/))) take(m[0], m[1], m[2], m[3]);
+  else if ((m = s.match(/(?:^|\D)(\d)(\d{2})(\d{2})(?!\d)/))) take(m[0], m[1], m[2], m[3]);
+  else if ((m = s.match(/(?:^|\D)(\d)(\d)(\d{2})(?!\d)/))) take(m[0], m[1], m[2], m[3]);
+  // 이름: 남은 글에서 한글 두 자에서 다섯 자, 없으면 영문 이름
+  const words = s.split(/[\s_\-.,()\[\]]+/).filter(function(w) { return w; });
+  const ko = words.filter(function(w) { return /^[가-힣]{2,5}$/.test(w) && !/(학년|과제|논술|서술|글쓰기|수행|평가|제출|최종|수정)/.test(w); });
+  const en = words.filter(function(w) { return /^[A-Za-z]{2,20}$/.test(w); });
+  out.name = ko.length ? ko[0] : en.join(' ').substring(0, 20);
+  return out;
+}
+
+/** 폴더 안의 구글 문서 목록과, 파일 이름에서 짐작한 학번·이름. 글은 읽지 않는다. */
+function listImportFiles(teacherToken, aid, folderUrl) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  const assignment = getAssignmentById_(aid);
+  if (!assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
+  const id = driveFolderId_(folderUrl);
+  if (!id) return { error: '구글 드라이브 폴더 주소를 붙여넣어 주세요. 주소에 /folders/ 가 들어 있습니다.' };
+  let folder;
+  try { folder = DriveApp.getFolderById(id); folder.getName(); } catch (e) {
+    return { error: '폴더를 열지 못했습니다. 이 대시보드를 만든 구글 계정으로 볼 수 있는 폴더인지 확인해 주세요.' };
+  }
+  try {
+    const files = [], it = folder.getFilesByType(MimeType.GOOGLE_DOCS);
+    let more = false;
+    while (it.hasNext()) {
+      if (files.length >= 200) { more = true; break; }
+      const f = it.next();
+      const g = parseImportName_(f.getName());
+      files.push({ id: f.getId(), file: f.getName(), grade: g.grade, classNum: g.classNum, number: g.number, name: g.name });
+    }
+    let others = 0;
+    const all = folder.getFiles();
+    for (let n = 0; all.hasNext() && n < 400; n++) { if (all.next().getMimeType() !== MimeType.GOOGLE_DOCS) others++; }
+    files.sort(function(a, b) {
+      return (Number(a.grade) - Number(b.grade)) || (Number(a.classNum) - Number(b.classNum)) || (Number(a.number) - Number(b.number)) || String(a.file).localeCompare(String(b.file));
+    });
+    const have = {};
+    const dataSheet = SpreadsheetApp.openById(assignment.resultSheetId).getSheetByName(RAW_DATA_TAB);
+    if (dataSheet && dataSheet.getLastRow() > 1) {
+      dataSheet.getRange(2, 2, dataSheet.getLastRow() - 1, 3).getValues().forEach(function(r) { have[plainNo_(r[0]) + '-' + plainNo_(r[1]) + '-' + plainNo_(r[2])] = true; });
+    }
+    files.forEach(function(f) { f.exists = !!(f.grade && have[f.grade + '-' + f.classNum + '-' + f.number]); });
+    return { success: true, folderName: folder.getName(), files: files, more: more, others: others, questions: normalizeQuestions_(assignment).length, locked: assignment.writingAllowed === false };
+  } catch (e) {
+    return { error: '폴더를 읽지 못했습니다: ' + String(e).substring(0, 160) };
+  }
+}
+
+/**
+ * 구글 문서 하나를 학생 한 명의 글로 들여온다. 문서의 글은 이 사본의 시트로만 옮겨지고 다른 곳으로 가지 않는다.
+ * 학생이 직접 쓴 글과 같은 길(등록 → 저장 → 제출)로 넣고, 쓰는 과정의 기록이 없으므로 '가져온 글'이라고 적어 둔다.
+ * 이미 있는 학번은 건드리지 않는다.
+ */
+function importStudentDoc(teacherToken, aid, fileId, info) {
+  if (!verifyTeacherToken_(teacherToken)) return { error: '교사 인증이 만료되었습니다. 다시 로그인해 주세요.', authExpired: true };
+  const assignment = getAssignmentById_(aid);
+  if (!assignment) return { error: '해당 과제를 찾을 수 없습니다.' };
+  if (assignment.writingAllowed === false) return { error: '작성을 마감한 과제에는 가져올 수 없습니다. [작성 허용]으로 바꾼 뒤 다시 해 주세요.' };
+  info = info || {};
+  const g = plainNo_(info.grade), c = plainNo_(info.classNum), n = plainNo_(info.number), name = String(info.name || '').trim();
+  if (!g || !c || !n || !name) return { error: '학년·반·번호·이름을 모두 채워 주세요.' };
+  try {
+    const resultSS = SpreadsheetApp.openById(assignment.resultSheetId);
+    const dataSheet = ensureRawDataSheet_(resultSS);
+    if (findStudentRow_(dataSheet, g, c, n)) return { exists: true, error: '이미 있는 학번입니다. 건너뛰었습니다.' };
+    let text = '';
+    try {
+      if (DriveApp.getFileById(String(fileId)).getMimeType() !== MimeType.GOOGLE_DOCS) return { error: '구글 문서만 가져올 수 있습니다.' };
+      text = DocumentApp.openById(String(fileId)).getBody().getText();
+    } catch (e) {
+      return { error: '문서를 열지 못했습니다.' };
+    }
+    text = String(text).replace(/\r\n?/g, '\n').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (!text) return { error: '문서에 글이 없습니다.' };
+    const questions = normalizeQuestions_(assignment);
+    const answers = questions.map(function(q, i) { return i === 0 ? text : ''; });
+    const overBy = JSON.stringify(answers).length - ANSWERS_MAX;
+    if (overBy > 0) return { error: '글이 너무 길어 가져오지 못했습니다(' + overBy + '자쯤 넘침).' };
+
+    // 비밀번호는 아무도 모르는 값으로 둔다. 학생이 이어 쓰게 하려면 선생님이 [비밀번호 다시 정하기]로 새로 준다
+    const reg = studentLoginOrRegister({ aid: aid, grade: g, classNum: c, number: n, name: name, password: String(100000 + Math.floor(Math.random() * 900000)) });
+    if (reg.error || !reg.isNew) return { exists: !reg.error, error: reg.error || '이미 있는 학번입니다. 건너뛰었습니다.' };
+    const saved = saveStudentWriting({ sessionToken: reg.sessionToken, answers: answers, started: true });
+    if (!saved || !saved.success) return { error: (saved && saved.error) || '글을 저장하지 못했습니다.' };
+
+    // 한꺼번에 들어온 글이라 '기록과 글이 맞지 않음'으로 잡힌다. 가져온 글이라고 적어 그 표시를 지운다
+    const found = findStudentRow_(dataSheet, g, c, n);
+    if (found) {
+      const rev = readRev_(found.row[DCOL_REV - 1]);
+      dataSheet.getRange(found.idx, DCOL_REV).setValue([rev.rev, rev.editId, rev.seq, rev.t || Date.now(), 0, 0, text.length].join('|'));
+      const summarySheet = resultSS.getSheetByName(SUMMARY_TAB);
+      if (summarySheet) {
+        const row = dataSheet.getRange(found.idx, 1, 1, DCOL_REV).getValues()[0];
+        const v = evaluateStudentVerdict_({ started: true, charCount: text.length, extPasteCount: 0, extPasteChars: 0, blkPasteCount: 0, blurCount: 0, fsExitCount: 0, odd: false, imported: true });
+        writeSummaryRow_(summarySheet, {
+          grade: g, classNum: c, number: n, name: name, regAt: row[DCOL_REG_AT - 1], docUrl: row[DCOL_DOC_URL - 1], started: true, savedAt: saved.savedAt,
+          charCount: text.length, activeSeconds: 0, extPasteCount: 0, extPasteChars: 0, blurCount: 0, verdict: v.label, verdictBg: v.sheetBg, verdictFg: v.sheetFg
+        });
+      }
+    }
+    const sub = submitWork(reg.sessionToken);
+    return { success: true, chars: text.length, studentKey: g + '-' + c + '-' + n + '|' + name, submitted: !!(sub && sub.success), docFailed: !!saved.docFailed };
+  } catch (e) {
+    return { error: '가져오지 못했습니다: ' + String(e).substring(0, 160) };
+  }
+}
+
 /** 학생의 구글 문서를 만들고 시트에 주소를 적는다. 만드는 동안에는 다른 학생을 기다리게 하지 않는다. */
 function createStudentDoc_(ss, dataSheet, assignment, studentKey) {
   const label = studentKey.split('|')[0], name = studentKey.split('|')[1] || '', docKey = 'DOC_' + assignment.aid + '_' + label;
@@ -1925,8 +2055,8 @@ function createStudentDoc_(ss, dataSheet, assignment, studentKey) {
 
 function readRev_(v) {
   const p = String(v || '').split('|');
-  // 뒤의 셋: 지난 저장 시각(ms), 기록과 맞지 않게 글이 늘어난 횟수, 그 글자 수
-  return { rev: Number(p[0]) || 0, editId: p[1] || '', seq: Number(p[2]) || 0, t: Number(p[3]) || 0, oddN: Number(p[4]) || 0, oddChars: Number(p[5]) || 0 };
+  // 뒤의 넷: 지난 저장 시각(ms), 기록과 맞지 않게 글이 늘어난 횟수, 그 글자 수, 선생님이 다른 곳에서 가져온 글자 수
+  return { rev: Number(p[0]) || 0, editId: p[1] || '', seq: Number(p[2]) || 0, t: Number(p[3]) || 0, oddN: Number(p[4]) || 0, oddChars: Number(p[5]) || 0, imp: Number(p[6]) || 0 };
 }
 
 // 사람이 칠 수 있는 속도보다 넉넉히 잡는다. 빠른 사람도 1초에 서너 자다
@@ -2313,6 +2443,8 @@ function evaluateStudentVerdict_(m) {
   if (m.extPasteCount >= 1 || m.blkPasteCount >= 1 || (m.fsExitCount && m.fsExitCount >= 1) || m.blurCount >= 3) {
     return { code: 'WARN', label: '확인 필요', sheetBg: '#FCF3DC', sheetFg: '#9C4221' };
   }
+  // 선생님이 다른 곳에서 가져온 글은 쓰는 과정의 기록이 없다. 정상 작성이라고 적지 않는다
+  if (m.imported) return { code: 'CLEAN', label: '가져온 글', sheetBg: '#F3EDE0', sheetFg: '#6E6253' };
   return { code: 'CLEAN', label: '정상 작성', sheetBg: '#EBF5EE', sheetFg: '#276749' };
 }
 
@@ -2377,6 +2509,7 @@ function loadStudentsForDashboard_(assignment) {
       const awaySeconds = Number(r[DCOL_AWAY_SEC - 1]) || 0;
       const activeSeconds = Number(r[DCOL_ACTIVE_SEC - 1]) || 0;
 
+      const oddRec = readRev_(r[DCOL_REV - 1]);
       const verdictInfo = evaluateStudentVerdict_({
         started: started,
         charCount: charCount,
@@ -2385,13 +2518,14 @@ function loadStudentsForDashboard_(assignment) {
         blkPasteCount: blkPasteCount,
         blurCount: blurCount,
         fsExitCount: fsExitCount,
-        odd: readRev_(r[DCOL_REV - 1]).oddN > 0 || tooFast_(charCount, extPasteChars, activeSeconds)
+        odd: oddRec.oddN > 0 || tooFast_(charCount - oddRec.imp, extPasteChars, activeSeconds),
+        imported: oddRec.imp > 0
       });
-      const oddRec = readRev_(r[DCOL_REV - 1]);
 
       list.push({
-        odd: verdictInfo.code !== 'IDLE' && (oddRec.oddN > 0 || tooFast_(charCount, extPasteChars, activeSeconds))
-          ? { count: oddRec.oddN, chars: oddRec.oddChars, fast: tooFast_(charCount, extPasteChars, activeSeconds) } : null,
+        odd: verdictInfo.code !== 'IDLE' && (oddRec.oddN > 0 || tooFast_(charCount - oddRec.imp, extPasteChars, activeSeconds))
+          ? { count: oddRec.oddN, chars: oddRec.oddChars, fast: tooFast_(charCount - oddRec.imp, extPasteChars, activeSeconds) } : null,
+        imported: oddRec.imp > 0,
         studentKey: String(r[DCOL_KEY - 1]),
         grade: String(r[DCOL_GRADE - 1]),
         classNum: String(r[DCOL_CLASS - 1]),

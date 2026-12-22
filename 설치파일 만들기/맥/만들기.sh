@@ -2,7 +2,7 @@
 # 맥용 설치 파일(.pkg)을 만든다. 쓰는 법: 만들기.sh <작업 폴더>
 # 이 컴퓨터의 파이썬 3.12(python.org 판, 인텔·애플 칩 겸용)를 앱 안에 함께 넣으므로 받는 분은 따로 설치할 것이 없다.
 set -e
-H="${0:A:h}"; N="${H:h:h}"; W="${1:?작업 폴더를 적어 주세요}"; PY=/Library/Frameworks/Python.framework/Versions/3.12; NAME="글결 스튜디오 v2"; VER=2.3.0
+H="${0:A:h}"; N="${H:h:h}"; W="${1:?작업 폴더를 적어 주세요}"; PY=/Library/Frameworks/Python.framework/Versions/3.12; NAME="글결 스튜디오 v2"; VER=2.3.2
 # 설치 파일을 묶는 도구는 한글 이름을 자모를 풀어 쓴 꼴(NFD)로만 찾는다
 ND=$(python3 -c "import unicodedata,sys;print(unicodedata.normalize('NFD',sys.argv[1]))" "$NAME")
 rm -rf "$W"; mkdir -p "$W/root" "$W/res" "$W/scripts" "$N/설치파일"
@@ -27,14 +27,20 @@ cat > "$A/Info.plist" <<P
 P
 find "$R/python" -type f \( -name '*.so' -o -name '*.dylib' -o -path '*/bin/python3' \) -print0 | xargs -0 -n1 codesign -f -s - 2>/dev/null
 xattr -cr "$W/root"; codesign -f -s - "$W/root/$ND.app" 2>/dev/null; codesign --verify --deep --strict "$W/root/$ND.app"
-# 설치가 끝나면 앱을 바로 열어 처음 설정을 시작한다
+# 설치가 끝나면 앱을 바로 열어 설정 화면을 보여 준다(대시보드 열기 / 처음부터 다시 시작 가운데 고른다)
 cat > "$W/scripts/postinstall" <<'P'
 #!/bin/sh
 APP="$2/글결 스튜디오 v2.app"
+# 다시 설치할 때 예전 판이 켜져 있으면 끈다. 그대로 두면 새로 깔아도 예전 프로그램이 계속 돈다
+if [ -n "$USER" ] && [ "$USER" != root ]; then
+  /usr/bin/pkill -U "$USER" -x KeulgyeolStudio 2>/dev/null
+  /usr/bin/pkill -U "$USER" -f "v2.app/Contents/Resources/helper/helper.py" 2>/dev/null
+  sleep 1
+fi
 if [ "$(id -u)" = 0 ] && [ -n "$USER" ] && [ "$USER" != root ]; then
-  /bin/launchctl asuser "$(id -u "$USER")" /usr/bin/sudo -u "$USER" /usr/bin/open "$APP" || true
+  /bin/launchctl asuser "$(id -u "$USER")" /usr/bin/sudo -u "$USER" /usr/bin/open "$APP" --args setup || true
 else
-  /usr/bin/open "$APP" || true
+  /usr/bin/open "$APP" --args setup || true
 fi
 exit 0
 P

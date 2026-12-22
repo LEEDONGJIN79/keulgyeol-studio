@@ -29,6 +29,7 @@ ggDoGet_ = function (e) {
     else if (p.t === 'peer') o = ggTestPeer_();
     else if (p.t === 'co') o = ggTestCo_();
     else if (p.t === 'student') o = ggTestStudent_();
+    else if (p.t === 'import') o = ggTestImport_();
     else if (p.t === 'base') { var sp = PropertiesService.getScriptProperties(); if (p.clear === '1') { sp.deleteProperty(PROP_WEBAPP_BASE_URL); sp.deleteProperty(PROP_WEBAPP_VERIFIED_PAIR); } o = { before: sp.getProperty(PROP_WEBAPP_BASE_URL) || '', got: p.run === '1' ? resolveWebAppBaseUrl_(String(p.base || '')) : '(안 돌림)', after: sp.getProperty(PROP_WEBAPP_BASE_URL) || '' }; }
     else o = { error: 'unknown test' };
   } catch (err) { o = { error: String(err && err.stack || err).slice(0, 500) }; }
@@ -230,4 +231,51 @@ function ggTestStudent_() {
     if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev);
   }
   return { aid: aid, fail: log.filter(function (x) { return x.indexOf('OK') !== 0 && x.indexOf('     ') !== 0; }).length, log: log };
+}
+
+/** 글 가져오기: 지어낸 학생 문서를 담은 폴더를 만들어 시험하고, 끝나면 폴더를 휴지통으로 보내고 과제는 보관한다. */
+function ggTestImport_() {
+  var log = [], t0 = Date.now(), prev = getActiveAid_(), T = createTeacherToken_(), aid = '', folder = null;
+  function ok(name, cond, extra) { log.push((cond ? 'OK   ' : 'FAIL ') + name + ' (' + (Date.now() - t0) + 'ms)' + (cond ? '' : ' ' + JSON.stringify(extra === undefined ? null : extra).slice(0, 300))); }
+  try {
+    var stamp = Utilities.formatDate(new Date(), 'Asia/Seoul', 'MMdd-HHmmss');
+    var long = '', i; for (i = 0; i < 40; i++) long += '도서관의 자리가 모자라다. ';
+    folder = DriveApp.createFolder('가져오기 시험 (지워도 됩니다) ' + stamp);
+    var mk = function (name, text) { var d = DocumentApp.create(name); d.getBody().setText(text); d.saveAndClose(); DriveApp.getFileById(d.getId()).moveTo(folder); return d.getId(); };
+    var d1 = mk('10301 가상일', long), d2 = mk('가상이_10302', '가상이가 쓴 글이다.\n\n\n\n둘째 문단.'), d3 = mk('1학년 3반 3번 가상삼', ''), d4 = mk('가상사', '학번이 없는 글.');
+    folder.createFile('10305 가상오.txt', '구글 문서가 아닌 파일', MimeType.PLAIN_TEXT);
+    var made = createAssignmentFromTeacher(T, { name: '가져오기 시험 (지워도 됩니다) ' + stamp, questions: [{ title: '문항 1', guide: '' }], clientBaseUrl: '' });
+    ok('과제 만들기', made && made.assignment && made.assignment.aid, made);
+    aid = made.assignment.aid;
+    ok('폴더 주소가 아니면 막힘', !!listImportFiles(T, aid, 'https://example.com/').error);
+    var l = listImportFiles(T, aid, folder.getUrl());
+    ok('폴더 읽기: 구글 문서 넷, 다른 파일 하나', l.success && l.files.length === 4 && l.others === 1, l);
+    var f1 = (l.files || []).filter(function (f) { return f.id === d1; })[0] || {}, f2 = (l.files || []).filter(function (f) { return f.id === d2; })[0] || {}, f4 = (l.files || []).filter(function (f) { return f.id === d4; })[0] || {};
+    ok('파일 이름에서 학번과 이름을 읽음', f1.grade === '1' && f1.classNum === '3' && f1.number === '1' && f1.name === '가상일' && f2.number === '2' && f2.name === '가상이' && f4.grade === '' && f4.name === '가상사', [f1, f2, f4]);
+    ok('목록에는 글이 없음', JSON.stringify(l).indexOf('도서관') === -1);
+    var r1 = importStudentDoc(T, aid, d1, f1);
+    ok('가져오기 1', r1.success && r1.submitted && r1.studentKey === '1-3-1|가상일', r1);
+    var r2 = importStudentDoc(T, aid, d2, f2);
+    ok('가져오기 2', r2.success, r2);
+    ok('빈 문서는 가져오지 않음', !!importStudentDoc(T, aid, d3, { grade: '1', classNum: '3', number: '3', name: '가상삼' }).error);
+    ok('같은 학번은 건너뜀', importStudentDoc(T, aid, d4, { grade: '1', classNum: '3', number: '1', name: '가상사' }).exists === true);
+    var dash = getTeacherDashboardData(T, aid, ''), one = dash.students.filter(function (x) { return x.name === '가상일'; })[0] || {}, two = dash.students.filter(function (x) { return x.name === '가상이'; })[0] || {};
+    ok('명단에 둘, 글이 그대로', dash.students.length === 2 && one.answers && one.answers[0] === long.trim() && two.answers[0] === '가상이가 쓴 글이다.\n\n둘째 문단.', [dash.students.length, one.charCount, two.answers]);
+    ok('가져온 글로 표시되고 기록 불일치가 아님', one.imported === true && one.odd === null && one.verdictLabel === '가져온 글' && one.verdictCode === 'CLEAN', [one.imported, one.odd, one.verdictLabel]);
+    ok('학생 문서가 만들어짐', !!one.docId && !!two.docId, [one.docId ? 1 : 0, two.docId ? 1 : 0]);
+    var a = getAssignmentById_(aid), ss = SpreadsheetApp.openById(a.resultSheetId);
+    ok('제출한 글로 잡힘', (submittedText_(ss, '1-3-1|가상일') || [])[0] === long.trim());
+    var sum = ss.getSheetByName(SUMMARY_TAB), sumText = sum ? JSON.stringify(sum.getDataRange().getDisplayValues()) : '';
+    ok('점검 시트에 가져온 글로 적힘', sumText.indexOf('가져온 글') !== -1 && sumText.indexOf('기록과 글이 맞지 않음') === -1, sumText.slice(0, 200));
+    ok('피드백 저장', !saveFeedbackItem(T, aid, '1-3-1|가상일', { summary: '근거가 분명합니다.' }).error);
+    ok('원래 문서는 그대로', DocumentApp.openById(d1).getBody().getText().trim() === long.trim() && !DriveApp.getFileById(d1).isTrashed());
+    ok('다시 읽으면 이미 있는 학번이라고 알림', (listImportFiles(T, aid, folder.getUrl()).files || []).filter(function (f) { return f.id === d1; })[0].exists === true);
+  } catch (e) {
+    ok('도중에 멈춤', false, String(e && e.stack || e));
+  } finally {
+    try { if (folder) folder.setTrashed(true); } catch (e1) {}
+    try { if (aid) setAssignmentArchived(T, aid, true); } catch (e2) {}
+    try { if (prev) PropertiesService.getScriptProperties().setProperty(PROP_ACTIVE_AID, prev); } catch (e3) {}
+  }
+  return { pass: log.filter(function (x) { return x.indexOf('OK') === 0; }).length, fail: log.filter(function (x) { return x.indexOf('FAIL') === 0; }).length, log: log };
 }

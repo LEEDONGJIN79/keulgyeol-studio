@@ -1,4 +1,14 @@
 {
+ "2.3.2": {
+  "ko": [
+   "[글 가져오기]가 생겼습니다. 구글 드라이브 폴더에 모아 둔 학생 글(구글 문서)을 과제로 가져와 피드백과 채점을 할 수 있습니다.",
+   "가져온 글은 명단에 ‘가져온 글’로 표시됩니다."
+  ],
+  "en": [
+   "New [Import writing]: bring student writing (Google Docs) collected in a Google Drive folder into an assignment for feedback and scoring.",
+   "Imported writing is marked ‘Imported’ in the roster."
+  ]
+ },
  "2.3.1": {
   "ko": [
    "첨삭 번호가 밑줄 친 구절 앞에 붙습니다."

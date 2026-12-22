@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.3.0"
+VERSION = "2.3.2"
 # 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
 VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
 DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
@@ -370,6 +370,37 @@ def setup(b):
     return {"ok": True, "dashboard": u}
 
 
+_stale = {}
+
+
+def stale(u):
+    """저장된 대시보드가 [업데이트]를 받지 못하는 예전 사본(2.0)인지 본다. 알 수 없으면 아니라고 본다.
+
+    새 사본은 '?__gg=1'에 짧은 JSON으로 답하고, 예전 사본은 그 말을 몰라 평소 화면을 내준다.
+    한 번 새 사본으로 확인된 주소는 적어 두고 다시 묻지 않는다.
+    """
+    if not u or conf().get("shellOk") == u:
+        return False
+    if u not in _stale:
+        try:
+            body, last = fetch(u.split("?")[0] + "?__gg=1")
+        except Bad:
+            return False                      # 인터넷이 안 될 때는 판단하지 않는다(다음에 다시 본다)
+        head = body.lstrip()[:400]
+        if head.startswith("{") and '"shell"' in head:
+            save_conf(shellOk=u)
+            return False
+        # 로그인 화면이나 구글의 오류 화면은 예전 사본으로 치지 않는다
+        _stale[u] = last.startswith("https://script.google") and "accounts.google.com" not in last and "글결" in body
+    return _stale[u]
+
+
+def keep_old(b):
+    """예전 사본 안내를 그만 본다. 이 주소에 한해서다."""
+    save_conf(keepOld=conf().get("dashboard", ""))
+    return {"ok": True}
+
+
 _latest = {"at": 0.0, "v": "", "busy": False}
 
 
@@ -421,7 +452,7 @@ def quit_(b):
     return {"ok": True}
 
 
-OPS = {"state": state, "choose": choose, "preview": preview, "generate": generate, "file": read_file, "organize": organize, "dashboard": set_dashboard, "setup": setup, "info": info, "lang": set_lang, "login": login, "update": update, "terminal": open_terminal, "quit": quit_}
+OPS = {"state": state, "choose": choose, "preview": preview, "generate": generate, "file": read_file, "organize": organize, "dashboard": set_dashboard, "setup": setup, "keepold": keep_old, "info": info, "lang": set_lang, "login": login, "update": update, "terminal": open_terminal, "quit": quit_}
 FILES = {"/": ("page.html", "text/html"), "/page.js": ("page.js", "text/javascript"), "/page.css": ("page.css", "text/css"), "/setup": ("setup.html", "text/html"), "/setup.js": ("setup.js", "text/javascript"), "/update.js": ("update.js", "text/javascript")}
 
 
@@ -449,7 +480,11 @@ class H(BaseHTTPRequestHandler):
             # 아이콘을 누르면 여는 주소. 구글 설정을 마쳤으면 대시보드로, 아니면 안내 화면으로 보낸다
             self.send_response(302)
             u = conf().get("dashboard")
-            self.send_header("Location", ("/dash" if frames(u) else u) if u else "/setup")
+            keep = "keep=1" in self.path.partition("?")[2].split("&") or conf().get("keepOld") == u
+            if u and not keep and stale(u):   # 예전 사본이면 바로 열지 않고, 새로 설정하라고 먼저 알린다
+                self.send_header("Location", "/setup?old=1")
+            else:
+                self.send_header("Location", ("/dash" if frames(u) else u) if u else "/setup")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", "0")
             self.end_headers()
