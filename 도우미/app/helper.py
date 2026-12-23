@@ -28,7 +28,7 @@ import prompting  # noqa: E402
 import providers  # noqa: E402
 from privacy import Masker, PrivacyError, assert_clean, unmask, warnings  # noqa: E402
 
-VERSION = "2.3.2"
+VERSION = "2.3.6"
 # 새 버전 번호가 적힌 작은 파일. 읽기만 하고 아무것도 보내지 않는다
 VERSION_URL = "https://leedongjin79.github.io/keulgyeol-studio/version.json"
 DOWNLOAD = "https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-"
@@ -270,18 +270,20 @@ def set_dashboard(b):
 
 
 def fetch(u):
-    """주소를 열어 본문과 마지막에 닿은 주소를 돌려준다. 맥의 파이썬에는 인증서 묶음이 없을 수 있어 curl을 먼저 쓴다."""
+    """주소를 열어 본문과 마지막에 닿은 주소를 돌려준다. 맥의 파이썬에는 인증서 묶음이 없을 수 있어 curl을 먼저 쓴다.
+
+    학교 인터넷에서는 윈도우의 curl이 막히는 일이 있어, curl이 실패하면 파이썬으로 한 번 더 열어 본다.
+    """
     no = Bad("주소를 확인하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.")
     curl = shutil.which("curl", path=None if providers.WIN else "/usr/bin")
     if curl:
         try:
             r = subprocess.run([curl, "-sL", "--max-time", "30", "-w", "\n%{url_effective}", u], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=40, **providers.NOWIN)
         except (OSError, subprocess.TimeoutExpired):
-            raise no
-        if r.returncode:
-            raise no
-        body, _, last = r.stdout.rpartition("\n")
-        return body, last
+            r = None
+        if r and not r.returncode:
+            body, _, last = r.stdout.rpartition("\n")
+            return body, last
     try:
         with urllib.request.urlopen(u, timeout=30) as r:
             return r.read(2_000_000).decode("utf-8", "replace"), r.geturl()
@@ -294,19 +296,25 @@ _frames = {}
 
 def frames(u):
     """이 주소의 화면을 앱 창 안에 넣어 보여 줄 수 있는지. 예전 판의 사본은 구글이 막으므로 그때는 그냥 연다."""
+    if conf().get("shellOk") == u:
+        return True           # 새 사본으로 확인된 주소는 언제나 넣을 수 있다. 인터넷에 다시 묻지 않는다
     if u not in _frames:
-        ok = False
+        ok = None
         try:
             curl = shutil.which("curl", path=None if providers.WIN else "/usr/bin")
             if curl:
                 r = subprocess.run([curl, "-sL", "--max-time", "20", "-o", os.devnull, "-D", "-", u], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30, **providers.NOWIN)
-                last = re.split(r"\r?\n\r?\n", r.stdout.strip())[-1].lower()
-                ok = r.returncode == 0 and last.startswith("http") and " 200" in last.split("\n")[0] and "x-frame-options" not in last
-            else:
+                if r.returncode == 0:
+                    last = re.split(r"\r?\n\r?\n", r.stdout.strip())[-1].lower()
+                    ok = last.startswith("http") and " 200" in last.split("\n")[0] and "x-frame-options" not in last
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+        if ok is None:        # curl이 없거나 막혔으면(학교 인터넷) 파이썬으로 다시 본다
+            try:
                 with urllib.request.urlopen(u, timeout=20) as r:
                     ok = r.status == 200 and not r.headers.get("X-Frame-Options")
-        except (OSError, ValueError, subprocess.TimeoutExpired):
-            return False      # 인터넷이 잠깐 안 된 것일 수 있으니 기억해 두지 않는다
+            except (OSError, ValueError):
+                return False  # 인터넷이 잠깐 안 된 것일 수 있으니 기억해 두지 않는다
         _frames[u] = ok
     return _frames[u]
 

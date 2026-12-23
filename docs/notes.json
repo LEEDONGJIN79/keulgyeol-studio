@@ -1,4 +1,12 @@
 {
+ "2.3.6": {
+  "ko": [
+   "학교 인터넷에서 새 버전 알림이 뜨지 않거나 대시보드가 구글 주소로 바로 열리던 문제를 고쳤습니다. (새 설치 파일 필요)"
+  ],
+  "en": [
+   "Fixed the new-version notice not appearing and the dashboard opening at the Google address on some school networks. (Needs the new installer)"
+  ]
+ },
  "2.3.5": {
   "ko": [
    "글 가져오기가 빨라졌습니다. 네 명씩 함께 가져와 서른 명이면 1분 반쯤 걸립니다."
