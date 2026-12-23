@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keulgyeol Studio v2 説明書 — インストールからすべての機能まで</title>
+<meta name="description" content="Keulgyeol Studio v2 のインストール方法とすべての機能を、画面の写真とあわせて説明します。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f0;--surface:#fdfffc;--subtle:#f4f8f3;--ink:#17231c;--ink2:#43544a;--ink3:#5f7066;
+  --line:#d8e2d8;--line2:#bccbbe;--brick:#1f4a37;--accent:#2f6f52;--soft:#e6f1ea;--cell:rgba(47,111,82,.13);
+  --red:#b91c1c;--red-bg:#fdeaea;--warn:#96440a;--warn-bg:#fdf1d8;
+  --serif:'Noto Serif KR',AppleMyungjo,Batang,serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.78;word-break:keep-all;overflow-wrap:anywhere;
+  background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(253,255,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--brick);text-decoration:none;margin-right:auto}
+.btn{display:inline-block;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+.lang{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--sub,#5e5448)}.lang select{padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
+.cover{max-width:1240px;margin:0 auto;padding:64px 24px 40px}
+.cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:0 0 18px;letter-spacing:-.01em;max-width:16em}
+.cover p{font-size:18px;color:var(--ink2);max-width:40em;margin:0 0 8px}
+.cover .meta{font-size:14px;color:var(--ink3);margin-top:22px}
+.must{max-width:1240px;margin:0 auto 8px;padding:0 24px}
+.must p{margin:0;background:var(--red-bg);border:1px solid #efc4c4;color:#7f1414;border-radius:10px;padding:14px 18px;font-weight:600}
+.lay{max-width:1240px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start}
+.toc{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px 16px 18px;font-size:14.5px}
+.toc b{display:block;font-family:var(--serif);font-size:15px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:1.5em}
+.toc li{margin:5px 0}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--brick);text-decoration:underline}
+main{min-width:0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px clamp(20px,4vw,48px) 34px;margin-bottom:26px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(25px,3.2vw,33px);line-height:1.3;margin:0 0 6px}
+h2 .n{color:var(--accent);margin-right:.4em;font-variant-numeric:tabular-nums}
+.lead{color:var(--ink2);font-size:17.5px;margin:0 0 22px;max-width:44em}
+h3{font-family:var(--serif);font-weight:700;font-size:21px;margin:38px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:24px 0 6px}
+p,li{max-width:46em}
+ul,ol{padding-left:1.35em}
+li{margin:5px 0}
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 2px 44px;margin:12px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-weight:700;font-size:15px;line-height:30px;text-align:center}
+kbd,.k{font-family:var(--sans);font-weight:700;background:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-size:.93em;white-space:nowrap}
+.note,.warn{border-radius:10px;padding:13px 17px;margin:16px 0;max-width:46em;font-size:15.5px}
+.note{background:var(--subtle);border:1px solid var(--line)}
+.warn{background:var(--warn-bg);border:1px solid #ecd49a;color:#5b3306}
+.note b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--ink3);margin-top:7px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:700}
+.scroll{overflow-x:auto}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.map div{border:1px solid var(--line2);border-radius:10px;padding:14px 16px;background:var(--subtle);font-size:15px}
+.map b{display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:4px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;max-width:46em;background:var(--subtle)}
+summary{font-weight:700;cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font-size:14px}
+@media (max-width:980px){.lay{grid-template-columns:1fr;gap:18px}.toc{position:static;max-height:none}.map{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.62}
+  .top,.noprint{display:none!important}
+  .cover{padding:60mm 0 0;page-break-after:always}
+  .cover h1{font-size:34pt}
+  .must{padding:0;margin-bottom:10mm}
+  .lay{display:block;padding:0}
+  .toc{position:static;max-height:none;border:0;padding:0;page-break-after:always;font-size:11pt}
+  .toc b{font-size:18pt;margin-bottom:6mm}
+  section{border:0;padding:0;margin:0;page-break-before:always}
+  .toc+main section:first-child{page-break-before:avoid}
+  h2{font-size:21pt} h3{font-size:14pt;page-break-after:avoid;margin-top:8mm;padding-top:5mm} h4{page-break-after:avoid}
+  figure{page-break-inside:avoid;margin:5mm 0}
+  figure img{max-height:205mm;width:auto;max-width:100%;margin:0 auto}
+  tr,.note,.warn,details,ol.steps>li{page-break-inside:avoid}
+  details{background:none} details>*{display:block!important}
+  a{color:inherit;text-decoration:none}
+  footer{padding:8mm 0 0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Keulgyeol Studio v2</a>
+  <a class="btn" href="./">紹介ページ</a>
+  <label class="lang"><span>言語</span><select id="lang" aria-label="言語" onchange="location.href=this.value+location.hash"><option value="manual.html">한국어</option><option value="manual.en.html">English</option><option value="manual.ja.html" selected>日本語</option><option value="manual.de.html">Deutsch</option><option value="manual.zh.html">中文</option></select></label>
+  <a class="btn" href="manual.ja.pdf" download="Keulgyeol Studio v2 説明書.pdf">PDFをダウンロード</a>
+  <a class="btn main" href="#install">インストールから見る</a>
+</div></header>
+
+<div class="cover">
+  <h1>Keulgyeol Studio v2 説明書</h1>
+  <p>インストールの方法から、課題の作成、生徒の文章の確認、AI のフィードバックと採点、読み合い、共同閲覧、印刷まで、すべての機能を画面の写真とあわせて順に説明します。</p>
+  <p class="meta">2.3.6 時点 · 制作: セミョン高校 イ・ドンジン · お問い合わせ <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a></p>
+</div>
+<div class="must"><p>AI のフィードバックと採点は参考用です。必ず教師が生徒の文章を直接読み、確認してから使ってください。</p></div>
+
+<div class="lay">
+<nav class="toc" aria-label="目次">
+  <b>目次</b>
+  <ol>
+    <li><a href="#about">Keulgyeol Studio とは</a></li>
+    <li><a href="#install">インストールする</a></li>
+    <li><a href="#setup">初回設定</a></li>
+    <li><a href="#assign">課題を作る</a></li>
+    <li><a href="#student">生徒の画面</a></li>
+    <li><a href="#dash">ダッシュボードの見方</a></li>
+    <li><a href="#ai">AI の接続</a></li>
+    <li><a href="#fbset">フィードバックの設定</a></li>
+    <li><a href="#score">採点の設定</a></li>
+    <li><a href="#make">フィードバックを作って返却する</a></li>
+    <li><a href="#revise">書き直しと修正前・後</a></li>
+    <li><a href="#peer">読み合い</a></li>
+    <li><a href="#co">共同閲覧（同僚教師）</a></li>
+    <li><a href="#print">印刷と書き出し</a></li>
+    <li><a href="#privacy">個人情報の保護</a></li>
+    <li><a href="#update">アップデート</a></li>
+    <li><a href="#menu">Google スプレッドシートのメニュー</a></li>
+    <li><a href="#help">困ったとき</a></li>
+    <li><a href="#limits">知っておきたい限界</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="about">
+  <h2><span class="n">1</span>Keulgyeol Studio とは</h2>
+  <p class="lead">生徒が文章を書く過程を記録し、教師がその過程を見返し、教師が決めた基準どおりに AI がフィードバックと採点の下書きを書くようにする無料のプログラムです。</p>
+  <div class="map">
+    <div><b>生徒</b>先生が渡したリンクや QR コードから入り、ブラウザーで文章を書きます。インストールも登録も不要です。</div>
+    <div><b>自分の Google ドライブ</b>生徒の文章と記録はすべてここに保存されます。制作者のサーバーはありません。</div>
+    <div><b>自分のパソコン</b>インストールした Keulgyeol Studio がダッシュボードを開き、名前を隠した文章だけを、自分が契約している AI に送ります。</div>
+  </div>
+  <h3>用意するもの</h3>
+  <table>
+    <tr><th>必要なもの</th><th>説明</th></tr>
+    <tr><td>パソコン</td><td>Mac（macOS 12 以上）、Windows 10・11、Linux（Python 3.8 以上）。Windows 用と Linux 用は試験版です。</td></tr>
+    <tr><td>Google アカウント</td><td>生徒の文章を保存するアカウントです。学校（教育委員会）のアカウントは、設定によっては使えないことがあります。その場合は個人の Google アカウントを使います。</td></tr>
+    <tr><td>AI の契約（任意）</td><td>Claude、ChatGPT、Gemini のうち、すでに使っているもの。なくても、AI 機能以外はすべて使えます。</td></tr>
+    <tr><td>生徒の端末</td><td>ブラウザーが使えるパソコン、タブレット、スマートフォン。</td></tr>
+  </table>
+  <h3>費用</h3>
+  <p>Keulgyeol Studio は無料で、会員登録もありません。AI の利用料を別にいただくことはなく、AI は先生が契約しているサービスの利用上限の範囲で使います。</p>
+</section>
+
+<section id="install">
+  <h2><span class="n">2</span>インストールする</h2>
+  <p class="lead">自分のパソコンに合うインストーラーをダウンロードして開きます。管理者権限や情報担当者の手助けは必要ありません。</p>
+  <div class="warn"><b>学校のアカウントでは使えないことがあります</b>学校や教育委員会から配られた Google アカウントは、管理者が決めた設定によって、コピーの作成、権限の許可、[全員] へのデプロイ、生徒のアクセスのうち一部が止められていることがあります。インストールの途中で進めなくなったら、個人の Google アカウント（@gmail.com）で最初からやり直してみてください。学校のアカウントで使えるかどうかは学校ごとに異なり、前もってはわかりません。</div>
+  <div class="dl noprint">
+    <a class="btn main" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg">Mac 用をダウンロード</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe">Windows 用をダウンロード</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz">Linux 用をダウンロード</a>
+  </div>
+  <p>インストーラーは、紹介ページ（leedongjin79.github.io/keulgyeol-studio）の [インストールする] からもダウンロードできます。</p>
+
+  <h3>Mac</h3>
+  <ol class="steps">
+    <li>ダウンロードした <span class="k">KeulgyeolStudio-v2-mac.pkg</span> をダブルクリックして開きます。</li>
+    <li>最初は「開けませんでした」という警告が出ます。<span class="k">完了</span> を押してウィンドウを閉じます。<span class="k">ゴミ箱に入れる</span> は押しません。</li>
+    <li>左上のアップルメニューから <span class="k">システム設定</span> を開き、<span class="k">プライバシーとセキュリティ</span> を押して下のほうへスクロールします。</li>
+    <li>「“KeulgyeolStudio-v2-mac.pkg”はブロックされました」の横の <span class="k">このまま開く</span> を押します。Mac のパスワードか指紋を入力し、もう一度出るウィンドウで <span class="k">このまま開く</span> をもう一回押します。</li>
+    <li>インストールのウィンドウで <span class="k">続ける</span> を押して最後まで進めます。Mac のパスワードを求められたら入力します。</li>
+    <li>アプリケーションに <span class="k">글결 스튜디오 v2</span>（名前は韓国語で表示されます） ができます。開くと「初回設定」の画面が出ます。</li>
+  </ol>
+  <figure style="max-width:230px"><img src="manual-img/23.jpg" alt="Mac の警告ウィンドウ。「KeulgyeolStudio-v2-mac.pkg は開けませんでした」という見出しの下に、ゴミ箱に入れる、完了のボタンがある" loading="lazy"><figcaption>ダウンロードしたインストーラーを初めて開くと出る警告。[完了] を押します</figcaption></figure>
+  <div class="warn"><b>Mac では最初に必ず止められます</b>インターネットからダウンロードしたインストーラーは、Mac が初めて開くときに止めます。故障ではなく、だれにでも出る画面です。上の手順で一度だけ許可すれば済みます。<span class="k">このまま開く</span> は、止められてから1時間ほどしか表示されません。表示されないときは、インストーラーをもう一度ダブルクリックして警告を出し、<span class="k">完了</span> を押してから設定を開き直します。</div>
+  <div class="note"><b>警告が出る理由</b>Mac 用のインストーラーは、Apple の公証（Apple がファイルを事前に確認する有料の手続き）を受けていません。気が進まなければ、インストールしなくてもかまいません。</div>
+
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li>ダウンロードした <span class="k">KeulgyeolStudio-v2-windows-setup.exe</span> を開きます。</li>
+    <li>「Windows によって PC が保護されました」というウィンドウが出たら、<span class="k">詳細情報</span> を押してから <span class="k">実行</span> を押します。</li>
+    <li>インストールが終わると、デスクトップに <span class="k">글결 스튜디오 v2</span> のアイコンができます。スタートメニューで「글결」と検索してもかまいません。</li>
+  </ol>
+  <p>インストーラーを実行できない環境では、圧縮ファイル（<span class="k">KeulgyeolStudio-v2-windows.zip</span>）をダウンロードし、展開して使います。</p>
+
+  <h3>Linux</h3>
+  <ol class="steps">
+    <li>ダウンロードした圧縮ファイルを展開します。</li>
+    <li>展開したフォルダで <span class="k">bash install.sh</span> を実行します。</li>
+    <li>アプリの一覧から <span class="k">글결 스튜디오 v2</span> を探して開きます。</li>
+  </ol>
+  <div class="warn"><b>試験版について</b>Windows 用と Linux 用は、インストールできて起動するところまでだけを自動テストで確認しました。Linux では、写真と PDF からの文字の読み取りに対応していません。</div>
+</section>
+
+<section id="setup">
+  <h2><span class="n">3</span>初回設定</h2>
+  <p class="lead">インストールのあと、一度だけ行います。自分の Google ドライブにコピーを作り、そのコピーをウェブアプリとしてデプロイしてから、アドレスを貼り付けます。</p>
+  <figure><img src="manual-img/16.jpg" alt="初回設定の画面。枠線で囲んだ「はじめに」の欄と、コピーからデプロイする、アドレスを貼り付けるの各ステップが順に見える" loading="lazy"><figcaption>インストールしたプログラムを初めて開くと出る画面</figcaption></figure>
+
+  <h3>ステップ1. はじめに（自分の Google ドライブにコピーを作成）</h3>
+  <ol class="steps">
+    <li><span class="k">コピー作成ウィンドウを開く</span> を押します。Google のウィンドウが開きます。</li>
+    <li>授業で使う Google アカウントかどうかを確認し、<span class="k">コピーを作成</span> を押します。生徒の文章は、このアカウントのドライブにだけ保存されます。</li>
+    <li>コピーが Google スプレッドシートとして開いたら、左上のタイトルを押し、自分の名前を入れて変えておきます。例: Keulgyeol Studio (山田太郎)。あとでドライブで探しやすくなります。</li>
+  </ol>
+
+  <h3>ステップ2. コピーからデプロイする</h3>
+  <ol class="steps">
+    <li>いま作ったコピー（Google スプレッドシート）の上のメニューで <span class="k">拡張機能</span> &gt; <span class="k">Apps Script</span> を押します。</li>
+    <li>新しく開いたウィンドウの右上で <span class="k">デプロイ</span> &gt; <span class="k">新しいデプロイ</span> を押します。</li>
+    <li>歯車を押して <span class="k">ウェブアプリ</span> を選びます。</li>
+    <li>「次のユーザーとして実行」は <span class="k">自分</span>、「アクセスできるユーザー」は <span class="k">全員</span> にして、<span class="k">デプロイ</span> を押します。</li>
+    <li>権限を求められたら自分のアカウントを選びます。「このアプリは Google で確認されていません」という画面が出たら、下線の付いた <span class="k">글결 스튜디오 v2(安全ではないページ)に移動</span> を押します。このリンクが見えないときは、先に <span class="k">詳細</span> を押します。</li>
+    <li>続く画面で <span class="k">許可</span>（または <span class="k">続行</span>）を押します。</li>
+  </ol>
+  <div class="note"><b>「確認されていません」の画面が出る理由</b>自分のドライブに作ったコピーが Google の審査を受けていないために出ます。画面に表示されるデベロッパーのアドレスは、コピーを作った先生本人のアカウントです。青い [安全なページに戻る] を押すと取り消されるので、押さないでください。</div>
+  <div class="warn"><b>[全員] が表示されないとき</b>学校の Google アカウントで止められている場合です。個人の Google アカウントでやり直してみてください。</div>
+
+  <h3>ステップ3. アドレスを貼り付ける</h3>
+  <ol class="steps">
+    <li>デプロイが終わったウィンドウで、「ウェブアプリ URL」の下の <span class="k">コピー</span> を押します。アドレスは <span class="k">https://script.google.com/macros/s/…/exec</span> の形です。</li>
+    <li>初回設定の画面のアドレス欄に貼り付け、<span class="k">確認して保存</span> を押します。</li>
+    <li><span class="k">ダッシュボードを開く</span> を押します。</li>
+  </ol>
+
+  <h3>教師用パスワードを決める</h3>
+  <p>ダッシュボードを初めて開くと、教師用パスワードを決めます。6文字以上にしてください。次回からダッシュボードに入るときに、このパスワードを入力します。</p>
+  <p>2.1.1 からは、先ほど貼り付けたアドレスがコピーに伝わるので、この画面ではパスワードだけを決めれば済みます。アドレス欄もいっしょに出たときは、同じアドレスをもう一度貼り付けます。</p>
+  <div class="note"><b>パスワードを忘れたとき</b>コピー（Google スプレッドシート）のメニュー <span class="k">Keulgyeol Studio</span> &gt; <span class="k">教師用パスワードの設定・リセット</span> で決め直します。</div>
+
+  <h3>次回からの開き方</h3>
+  <ul>
+    <li><b>Mac</b>: Dock の Keulgyeol Studio のアイコンを右クリックし、<span class="k">オプション</span> &gt; <span class="k">Dockに追加</span> を押しておくと、そのアイコンからいつでもダッシュボードが開きます。</li>
+    <li><b>Windows</b>: デスクトップのアイコンをダブルクリックします。</li>
+    <li><b>Linux</b>: アプリの一覧から探して押します。</li>
+  </ul>
+  <p>使い終わったら、プログラムのウィンドウの <span class="k">Keulgyeol Studioを終了</span> を押します。</p>
+
+  <h3>パソコンを替えたとき、インストールし直したとき</h3>
+  <p>新しく作らないでください。初回設定の画面の <span class="k">以前のダッシュボードにつなぎ直す</span> を押すと、課題と生徒の文章がそのまま引き継がれます。</p>
+  <ol class="steps">
+    <li><span class="k">ドライブで探す</span> を押して <span class="k">글결 스튜디오 v2</span> のシートを開きます。</li>
+    <li>シートのメニューで <span class="k">Keulgyeol Studio</span> &gt; <span class="k">自分のダッシュボードのアドレスを見る</span> を押します。</li>
+    <li>表示されたアドレスをコピーして貼り付け、<span class="k">確認して接続</span> を押します。生徒用リンクを貼り付けてもかまいません。</li>
+  </ol>
+  <h3>「いま接続しているダッシュボードは古いものです」と出るとき</h3>
+  <p>最初に公開されたころ（2.0.x）に作ったコピーに接続していると、アイコンを押したときにこの案内が先に出ます。古いコピーには新しい機能が出ず、<span class="k">アップデート</span> ボタンでも受け取れません。</p>
+  <ul>
+    <li><span class="k">設定し直す</span>: 初回設定の3つのステップをやり直して、新しいコピーを作ります。それ以降はボタン1つでアップデートされます。古いコピーとその中の文章は、ドライブにそのまま残ります。</li>
+    <li><span class="k">いまのものをそのまま開く</span>: 今回だけ古いダッシュボードを開きます。</li>
+    <li><span class="k">この案内を表示しない</span>: 古いダッシュボードを使い続ける場合に押します。</li>
+  </ul>
+  <p>2.3.2 から出ます。</p>
+
+  <p>画面の言語は、初回設定の画面の上のほうで、韓国語、英語、日本語、ドイツ語、中国語の中から選びます。</p>
+</section>
+
+<section id="assign">
+  <h2><span class="n">4</span>課題を作る</h2>
+  <p class="lead">課題名と設問を書くと、自分のドライブに課題フォルダ、生徒文書ボックス、点検シートが作られ、生徒に渡すリンクが出ます。</p>
+  <figure><img src="manual-img/17.jpg" alt="新しい作文課題を開設するウィンドウ。課題名、設問、全画面ロック、外部からの貼り付けの方針、読み合いの選択が見える" loading="lazy"></figure>
+  <ol class="steps">
+    <li>ダッシュボードの右上の <span class="k">新しい課題を開設</span> を押します。</li>
+    <li>課題名を書きます。</li>
+    <li>設問を書きます。<span class="k">+ 設問を追加</span> で設問をいくつも作れ、設問ごとに「作成条件・推奨分量」を添えられます。</li>
+    <li>下の選択項目を決めます。</li>
+    <li><span class="k">フォルダの作成と生徒用リンクの発行</span> を押します。</li>
+  </ol>
+  <table>
+    <tr><th>選択項目</th><th>意味</th></tr>
+    <tr><td>全画面集中ロック</td><td>生徒が書き始めると全画面になります。ウィンドウを離れると原稿がロックされ、そのことが記録されます。</td></tr>
+    <tr><td>外部からの貼り付け</td><td>「許可して記録」は、貼り付けた文章を受け入れたうえで、その部分に印を付けます。「完全ブロック」は貼り付けそのものを止め、試みだけを記録します。</td></tr>
+    <tr><td>読み合い</td><td>書いている間いっしょに見る、書き終えたあと読んでコメント、名前を隠す。選ばなくてもよく、あとで変えられます。<a href="#peer">第12章</a>をご覧ください。</td></tr>
+  </table>
+
+  <div class="warn"><b>課題は1クラスに1つずつ作ってください</b>1つの課題に1クラス（20〜30人）が入るのが適切です。Google スプレッドシートに保存する方式なので、1つの課題に生徒が多いと、画面の読み込みや、作成の許可・締め切りの切り替えに時間がかかります。複数のクラスが同じ課題に取り組むなら、クラスごとに課題を分けて作ってください。</div>
+
+  <h3>課題をコピーする（別のクラスに同じ課題を出す）</h3>
+  <ol class="steps">
+    <li>コピーする課題をダッシュボードに表示し、<span class="k">課題をコピー</span> を押します。</li>
+    <li>設問と選択項目がそのまま入ったウィンドウが出ます。課題名だけを変えます。例: 「学校図書館を変える提案(1-1)」を「学校図書館を変える提案(1-2)」に。</li>
+    <li><span class="k">フォルダの作成と生徒用リンクの発行</span> を押します。新しい課題と新しい生徒用リンクが作られます。</li>
+  </ol>
+  <p>フィードバックの設定と採点の設定もいっしょにコピーされます。生徒と生徒の文章はコピーされません。2.2.2 から使えます。</p>
+
+  <h3>集めた文章で課題を作る（ほかの場所で集めた文章を取り込む）</h3>
+  <p>生徒が Keulgyeol Studio 以外の場所で書いた文章も、取り込んでフィードバックと採点ができます。Google ドライブの1つのフォルダに、Google ドキュメントとして集めておけば済みます。ドキュメント1つが生徒1人の文章です。文章は先生のドライブの中だけで移され、分けるのに AI は使いません。</p>
+  <figure><img src="manual-img/24.jpg" alt="集めた文章で課題を作るウィンドウ。フォルダのアドレス、1つの設問として入れるか分けて入れるかの選択、設問の見出しの選択、プレビュー、生徒の一覧、取り込みボタンが見える" loading="lazy"><figcaption>集めた文章で課題を作るウィンドウ</figcaption></figure>
+  <ol class="steps">
+    <li>課題が1つもなければ、最初の画面の <span class="k">集めた文章で課題を作る</span> を押します。すでに課題があれば、<span class="k">文章を取り込む</span> を押して「新しい課題を作って入れる」を選びます。</li>
+    <li>生徒の文章を集めておいたドライブのフォルダのアドレスを貼り付け、<span class="k">フォルダを読む</span> を押します。このダッシュボードを作った Google アカウントで見られるフォルダでなければなりません。</li>
+    <li>課題名を書き、「文章全体を1つの問いとして入れる」と「ワークシートの欄ごとに問いに分けて入れる」のどちらかを選びます。</li>
+    <li>1つの設問として入れる場合は、生徒に実際に出した問題を設問の欄に書きます。AI はこの設問を基準にフィードバックと採点をします。</li>
+    <li>分けて入れる場合は、複数の生徒のドキュメントに同じように入っている行が一覧で出ます。その中から、設問の見出しとして使う行を選びます。一覧になければ、<span class="k">見出しを追加</span> で自分で書きます。</li>
+    <li><span class="k">最初の生徒の文章でプレビュー</span> を押して、文章が設問ごとにどう分かれるかを確認します。</li>
+    <li>下の一覧で学籍番号と名前を確認します。ファイル名や、ドキュメント内の学籍番号・名前の欄から読み取ったもので、まちがっている欄は直します。</li>
+    <li><span class="k">課題を作って○人を取り込む</span> を押します。4人ずつ同時に取り込み、30人なら1分半ほどかかります。終わるまでウィンドウを閉じません。</li>
+  </ol>
+  <table>
+    <tr><th>分けて入れるときの決まり</th><th>意味</th></tr>
+    <tr><td>設問の見出し</td><td>生徒のドキュメントに書かれた見出しとまったく同じでなければなりません。先頭の番号（1. 2.）と空白はちがっていてもかまいません。見出しと次の見出しの間の文章が、その設問の答えになります。</td></tr>
+    <tr><td>見出しのすぐ下の案内文</td><td>選ばなくても答えから外れ、その設問の作成条件として入ります。</td></tr>
+    <tr><td>最初の見出しより前の文章</td><td>学籍番号と名前の行は除き、最初の設問の答えの前に付きます。</td></tr>
+    <tr><td>見出しが見つからなかったドキュメント</td><td>分けずに文章全体を最初の設問に入れ、「取り込み済み (分けられず)」と知らせます。まちがった分け方で入れることはありません。</td></tr>
+  </table>
+  <ul>
+    <li>すでにある課題に入れるには、その課題を表示し、<span class="k">文章を取り込む</span> で「いま開いている課題に入れる」を選びます。設問が2つ以上ある課題では、その課題の設問の見出しで分けて入れます。</li>
+    <li>ファイル名が「20312 Kim Gasang」「2-3-12 Kim Gasang」のような形なら、学籍番号と名前を読み取ります（韓国語の「2학년 3반 12번 …」の形も読み取ります）。名前はハングルかローマ字のときだけ読み取れます。漢字やかなの名前は空欄になるので、一覧で入力してください。</li>
+    <li>すでにある学籍番号は飛ばします。Google ドキュメント以外のファイル（HWP、Word、PDF）は取り込めないので、Google ドキュメントに変換しておきます。</li>
+    <li>取り込んだ文章は、名簿に「取り込んだ文章」と表示され、提出済みの状態になります。書く過程の記録（貼り付け、ウィンドウ離脱、再生）はありません。</li>
+    <li>取り込んだ生徒のパスワードは、だれも知らない値に決められます。その生徒に続きを書かせるには、<span class="k">パスワードを新しく作る</span> で新しい番号を渡します。</li>
+  </ul>
+  <div class="warn"><b>ほかの先生と共有する文章なら</b>生徒の文章をほかの人に渡す前に、学籍番号と名前を架空のものに変え、文章の中に個人を特定できる内容がないかを確かめてください。</div>
+  <p>[文章を取り込む] は 2.3.2 から、[集めた文章で課題を作る] と設問ごとの分割は 2.3.4 から使えます。</p>
+
+  <h3>終わった課題を保管する</h3>
+  <p>クラスごとに課題を作ると、課題が増えて探しにくくなります。評価をすべて終えた課題は保管します。</p>
+  <ol class="steps">
+    <li>保管する課題をダッシュボードに表示し、<span class="k">課題を保管</span> を押します。</li>
+    <li>課題の選択欄から外れ、作成が締め切られます。ドライブの課題フォルダは <span class="k">글결 스튜디오 보관함</span> フォルダ（保管用フォルダ。名前は韓国語で表示されます）に移されます。</li>
+    <li>もう一度見るには、課題の選択欄の横の <span class="k">保管した課題</span> を押し、<span class="k">元に戻す</span> を押します。</li>
+  </ol>
+  <p>保管しても、生徒の文章、フィードバック、点検シートは消えません。生徒は受け取ったフィードバックを引き続き見られますが、文章を直すことはできません。元に戻した課題は作成が締め切られた状態で戻るので、さらに書かせるには [作成締切(ロック)] を押して開きます。課題を作った先生だけが保管でき、2.2.2 から使えます。</p>
+
+  <h3>生徒にリンクを渡す</h3>
+  <ul>
+    <li><span class="k">リンクをコピー</span>: 「生徒配布用リンク」をコピーして、クラスのチャットや授業資料に貼ります。</li>
+    <li><span class="k">QR コード</span>: 画面に QR コードを大きく表示します。</li>
+    <li><span class="k">生徒画面のプレビュー</span>: 生徒が見ることになる画面を新しいウィンドウで開きます。</li>
+  </ul>
+
+  <h3>課題を作ったあとで変えられるもの</h3>
+  <table>
+    <tr><th>ボタン</th><th>はたらき</th></tr>
+    <tr><td>作成許可中 / 作成締切(ロック)</td><td>生徒が文章を書いて保存できるかどうかを決めます。時間が終わったら押してロックします。</td></tr>
+    <tr><td>全画面ロック</td><td>課題の途中でもオン・オフできます。</td></tr>
+    <tr><td>外部コピペ: 記録モード / ブロックモード</td><td>課題の途中でも変えられます。</td></tr>
+    <tr><td>文章を取り込む</td><td>ドライブのフォルダに集めておいた生徒の文章（Google ドキュメント）を、この課題か新しい課題に取り込みます。</td></tr>
+    <tr><td>設問の設定</td><td>設問の文と条件を直したり、設問を足したり減らしたりします。</td></tr>
+    <tr><td>課題フォルダ · 生徒文書ボックス · 点検スプレッドシート</td><td>自分のドライブの該当するフォルダとシートを開きます。</td></tr>
+    <tr><td>デプロイアドレスの変更</td><td>デプロイをやり直してアドレスが変わったときに、登録し直します。</td></tr>
+  </table>
+  <p>課題がいくつもあるときは、上のほうの課題の選択欄で切り替えながら見ます。</p>
+</section>
+
+<section id="student">
+  <h2><span class="n">5</span>生徒の画面</h2>
+  <p class="lead">生徒はリンクを開き、学籍番号と名前を入力してすぐに書きます。</p>
+  <h3>入る</h3>
+  <figure><img src="manual-img/13.jpg" alt="生徒が入る画面。学年、組、番号、氏名、パスワードの欄がある" loading="lazy"></figure>
+  <ul>
+    <li>学年、組、番号、名前を入力します。</li>
+    <li>パスワードは、生徒が初めて入るときに自分で決める4〜8桁の数字です。退出したあと、同じ番号でもう一度入って続きを書きます。</li>
+    <li>パスワードを忘れた生徒には、先生がダッシュボードでその生徒を押し、<span class="k">パスワードを新しく作る</span> を押して新しい番号を伝えます。</li>
+    <li>生徒がまちがって別の組や番号で入ると、その番号の生徒が入れなくなります。先生がダッシュボードでまちがって入った生徒を押し、<span class="k">学年・組・番号・名前を直す</span> で正します。書いた文章とフィードバック、パスワードはそのまま残り、書いている途中の生徒はそのまま続けて書きます。</li>
+    <li>まったくのまちがいで作られた生徒は、<span class="k">生徒を削除</span> で消します。文章と記録、フィードバックがいっしょに消え、生徒の Google ドキュメントはドライブのゴミ箱に移ります。課題を作った先生だけが削除できます。</li>
+  </ul>
+  <div class="note"><b>点検シートで直接消さないでください</b>シートの名簿の行やドライブのドキュメントを手で消しても、ダッシュボードからは消えません。ダッシュボードの <span class="k">生徒を削除</span> を使ってください。この2つの機能は 2.2.2 から使えます。</div>
+
+  <h3>書く</h3>
+  <figure><img src="manual-img/14.jpg" alt="生徒が書く画面。設問ごとの原稿欄と、上のほうの文字数、保存の状態、ボタン類が見える" loading="lazy"></figure>
+  <table>
+    <tr><th>画面にあるもの</th><th>説明</th></tr>
+    <tr><td>設問ごとの原稿欄</td><td>設問ごとに分けて書きます。設問の横に文字数（空白を除いた文字数を含む）が表示されます。</td></tr>
+    <tr><td>明朝 · バタン体 · ゴシック、あ- · あ+</td><td>書体と文字の大きさを変えます。</td></tr>
+    <tr><td>保存</td><td>文章は書いている間、自動で保存されます。自分で押して保存することもできます。</td></tr>
+    <tr><td>自分の文をコピー</td><td>自分の文章をコピーします。</td></tr>
+    <tr><td>提出</td><td>書き終えたという印です。先生の画面に提出時刻が表示されます。作成が開いていれば、直してもう一度提出できます。</td></tr>
+    <tr><td>退出</td><td>保存してから退出します。</td></tr>
+  </table>
+  <h4>記録されるもの</h4>
+  <ul>
+    <li>1分ごとに書いた量、実際に書いた時間</li>
+    <li>外部から貼り付けた回数と文字数、その部分の位置</li>
+    <li>ほかのウィンドウに移った回数と時間、全画面を離れたこと</li>
+  </ul>
+  <p>全画面ロックがオンのときは、ウィンドウを離れた瞬間に原稿がロックされ、生徒は <span class="k">書き続ける</span> を押して戻ります。</p>
+  <h4>別の端末で続きを書くとき</h4>
+  <p>端末に残っている文章と保存された文章がちがうときは、<span class="k">この端末の文章で続きを書く</span> と <span class="k">保存された文章で続きを書く</span> のどちらかを選ばせます。</p>
+
+  <h3>フィードバックを見る</h3>
+  <figure><img src="manual-img/15.jpg" alt="生徒が見るフィードバック。総評、良い点、伸ばす点と、自分の文章から引いた箇所が見える" loading="lazy"></figure>
+  <ul>
+    <li>先生が返却したフィードバックだけが表示されます。下書きは表示されません。</li>
+    <li>点数と水準は、先生が見せることにしたときだけ「採点」の部分に出ます。</li>
+    <li>フィードバックを何度も受け取った場合は、回ごとに見ます。</li>
+    <li>生徒も <span class="k">フィードバックを印刷</span>、<span class="k">自分の文章を印刷</span>、<span class="k">原稿用紙で印刷</span>、<span class="k">成長記録シートを印刷</span> ができます。</li>
+  </ul>
+</section>
+
+<section id="dash">
+  <h2><span class="n">6</span>ダッシュボードの見方</h2>
+  <p class="lead">1つの課題のすべての生徒を1つの画面で見ます。画面は10秒ごとに更新されます（「リアルタイム更新」をオフにすると止まります）。</p>
+  <figure><img src="manual-img/01.jpg" alt="教師のダッシュボード。生徒配布用リンク、要約カード、生徒の名簿、AIログインとフィードバックの設定のボタンが見える" loading="lazy"></figure>
+
+  <h3>判定の表示</h3>
+  <p>判定は、先に見るべき文章を選び出すための表示です。生徒が不正行為をしたという結論ではありません。記録を見て、生徒と話して確かめてください。</p>
+  <table>
+    <tr><th>表示</th><th>付く条件</th></tr>
+    <tr><td>通常の作成</td><td>下のどれにも当てはまらない</td></tr>
+    <tr><td>確認が必要</td><td>外部からの貼り付け1回、止められた貼り付けの試み1回、全画面からの離脱1回以上、ウィンドウ離脱3回以上のいずれか。または、書いた時間に比べて文章が増えすぎている場合（「記録と文章が一致しません」）</td></tr>
+    <tr><td>コピペの疑い</td><td>外部から貼り付けた文字が30字以上、外部からの貼り付け2回以上、止められた貼り付けの試み2回以上、貼り付けた文字が全体の15%以上のいずれか</td></tr>
+    <tr><td>開始前</td><td>入っただけで、まだ書いていない</td></tr>
+    <tr><td>取り込んだ文章</td><td>判定の横にいっしょに付く表示です。ほかの場所で集めて取り込んだ文章なので、書く過程の記録がないという意味です。</td></tr>
+  </table>
+  <h3>名簿の列</h3>
+  <ul>
+    <li><b>分量</b>: これまでに書いた文字数</li>
+    <li><b>書く流れ</b>: 棒1本が、書いた1分間です。貼り付けた時点は赤い棒で表示されます。</li>
+    <li><b>外部コピペ · 画面離脱</b>: 回数と文字数</li>
+    <li><b>提出 · フィードバック</b>: 作成中、提出時刻、下書き、返却済みと点数</li>
+  </ul>
+  <p>名簿の上の <span class="k">全体</span>、<span class="k">コピペの疑い</span>、<span class="k">確認が必要</span>、<span class="k">通常</span> で絞り込み、検索欄で名前や学籍番号から探します。</p>
+
+  <h3>生徒1人を見る</h3>
+  <p>名簿で生徒を押すと、右側に4つのタブが開きます。</p>
+  <h4>原稿と記録</h4>
+  <figure><img src="manual-img/02.jpg" alt="生徒1人の原稿と記録。分量、実際の執筆時間、外部からの貼り付け、画面離脱の数値と、設問ごとの原稿が見える" loading="lazy"></figure>
+  <p>設問ごとの原稿で、外部から貼り付けた部分には下線が付きます。長い文章は、欄の中でスクロールして最後まで見ます。<span class="k">Google ドキュメントの原文を開く</span> で、自分のドライブに保存されたドキュメントを開きます。</p>
+  <h4>執筆過程の再生</h4>
+  <figure><img src="manual-img/12.jpg" alt="執筆過程の再生。再生ボタン、速さ、文字数が増えていくグラフが見える" loading="lazy"></figure>
+  <p>文章が書かれた過程を2倍、8倍、30倍で再生します。消した文、書き直した箇所、止まっていた時間を見られます。<span class="k">次の貼り付けへ</span> を押すと、貼り付けた時点へすぐ移ります。</p>
+  <p>残りの2つのタブのうち、「フィードバック · 採点」は<a href="#make">第10章</a>、「修正前・後」は<a href="#revise">第11章</a>で説明します。</p>
+
+  <h3>画面の色</h3>
+  <p>上のほうの色の丸で、画面の色を6種類の中から選びます。</p>
+</section>
+
+<section id="ai">
+  <h2><span class="n">7</span>AI の接続</h2>
+  <p class="lead">AI 機能は、先生のパソコンにインストールした Keulgyeol Studio を通して、先生が契約している AI で動きます。</p>
+  <figure><img src="manual-img/06.jpg" alt="AI 接続のウィンドウ。接続するボタンと、Claude、GPT、Antigravity の中から選ぶ欄が見える" loading="lazy"></figure>
+  <ol class="steps">
+    <li>ダッシュボードで <span class="k">AIログイン</span> を押します。小さなウィンドウが出ます。</li>
+    <li><span class="k">接続する</span> を押します。たったいまダッシュボードで [AIログイン] を押したときだけ接続してください。</li>
+    <li>使う AI を選び、その AI の会社の公式ログイン画面でログインします。Keulgyeol はパスワードを見ることも保存することもありません。</li>
+    <li>「自分の文章が AI の学習に使われないように設定しました。」を確認してチェックを入れます。チェックを入れないと使えません。</li>
+    <li>このウィンドウは開いたままにして、ダッシュボードに戻ります。閉じると接続が切れます。</li>
+  </ol>
+  <ul>
+    <li>Claude、GPT、Gemini の中から選びます。Gemini は「Antigravity」という名前で表示されます。</li>
+    <li>選んだ AI の中でモデルを変えられます。</li>
+    <li>利用上限に達したら、<span class="k">この AI を使う</span> で別の AI を選んで続けます。</li>
+    <li>AI の公式プログラムがパソコンにないときは、<span class="k">インストールする</span> が出ます。</li>
+  </ul>
+</section>
+
+<section id="fbset">
+  <h2><span class="n">8</span>フィードバックの設定</h2>
+  <p class="lead">ダッシュボードの <span class="k">フィードバックの設定</span> で、生徒に返す言葉の種類と深さ、口調を決めます。課題ごとに別々に保存されます。</p>
+  <figure><img src="manual-img/03.jpg" alt="フィードバックの設定ウィンドウのフィードバックの部分。フィードバックの種類と説明の深さを選ぶ" loading="lazy"></figure>
+  <h3>フィードバックの種類</h3>
+  <table>
+    <tr><th>種類</th><th>内容</th></tr>
+    <tr><td>良い点 · 伸ばす点</td><td>基本。文章全体を見て、よくできた点と手を入れる点を伝えます。根拠にした箇所があれば、言葉の下に小さく付きます。</td></tr>
+    <tr><td>採点基準別のフィードバック</td><td>アップロードしておいた採点基準表の基準ごとにひと言ずつ（基準表が必要です）</td></tr>
+    <tr><td>次にすること</td><td>書き直すときに最初にすること</td></tr>
+    <tr><td>文ごとのコメント</td><td>赤ペン添削。生徒の文章に下線を引き、横にコメントを付けます。よく書けた箇所は緑の波線、手を入れる箇所は赤い直線の下線です。採点基準表をアップロードしておくと、その基準に照らして線を引き、コメントごとに該当する基準の名前が付きます。</td></tr>
+    <tr><td>考えを開く問い</td><td>答えを与えず、自分で考えさせる問い</td></tr>
+    <tr><td>論理と根拠</td><td>主張と根拠がつながっているか</td></tr>
+    <tr><td>文章の構成</td><td>段落と流れ</td></tr>
+    <tr><td>文と正書法</td><td>文の表現と正書法</td></tr>
+    <tr><td>読者の反応</td><td>読む人がどう受け取るか</td></tr>
+  </table>
+  <div class="warn"><b>2〜3種類だけ選んでください</b>選びすぎると、生徒が読んで直せる量を超え、かえって効果が下がります。4つ以上選ぶと、案内が黄色に変わります。</div>
+  <h3>そのほかの設定</h3>
+  <table>
+    <tr><th>設定</th><th>意味</th></tr>
+    <tr><td>説明の深さ</td><td>かんたんに、ふつう、くわしく。段階を上げても、指摘が厳しくなることはありません。説明がくわしくなり、数が少し増えます。</td></tr>
+    <tr><td>口調</td><td>あたたかく、あっさりと</td></tr>
+    <tr><td>学年</td><td>例: 高校1年。その学年にわかる言葉で書きます。</td></tr>
+    <tr><td>返却時に書き直しを開く</td><td>フィードバックを受け取った生徒が、文章を直してもう一度出せるようにします。</td></tr>
+  </table>
+  <h3>共通で使う資料</h3>
+  <p>フィードバックと採点の両方に使われます。</p>
+  <ul>
+    <li><b>採点基準表</b>: 自分で書くか、ファイルをアップロードします。写真、PDF、Excel（XLSX）、CSV、HWP、HWPX、DOCX をアップロードでき、<span class="k">ファイルをアップロードして AI で整理</span> や <span class="k">書いた文を AI で整理</span> で整えます。写真と PDF は Mac でだけ読み取ります。文字は自分のパソコンで読み取ります。</li>
+    <li><b>模範解答、認められる解答、減点の条件</b>: あれば書きます。</li>
+    <li><b>AI への追加のお願い</b>: 上で選んだ種類や深さ、口調と食いちがうときは、ここに書いた言葉を優先します。採点要素と配点は変えられません。</li>
+    <li><b>あわせて隠す言葉</b>: 生徒の名前と学籍番号、電話番号、学校名は自動で隠します。それ以外に隠す言葉（地域の名前、ほかのクラスの生徒の名前など）を、読点（カンマ）で区切って書きます。</li>
+  </ul>
+  <div class="note"><b>AI にさせないこと</b>生徒の代わりに文章を書き直すこと、だれが書いたかを判定すること、生徒の性格や能力、家庭の事情を推測することはさせません。生徒の文章にない内容をあると言ったり、ない文を引用したりしないように決めてあります。</div>
+</section>
+
+<section id="score">
+  <h2><span class="n">9</span>採点の設定</h2>
+  <p class="lead">同じウィンドウで「記述・論述式採点」をオンにすると、採点方式と採点要素を決める欄が開きます。フィードバックなしで採点だけをしてもかまいません。</p>
+  <figure><img src="manual-img/04.jpg" alt="採点方式の選択。条件確認型、基準答案で採点、2回採点の3つの選択肢と基準答案の欄" loading="lazy"></figure>
+  <h3>3つの採点方式</h3>
+  <p>必要なものだけを選びます。1つも選ばなければ、要素ごとに0点から配点までの部分点を付ける「点数型」で採点します。</p>
+  <table>
+    <tr><th>方式</th><th>はたらき</th><th>こんなとき</th></tr>
+    <tr><td>条件確認型</td><td>書いておいた条件をすべて満たせば配点の全部、1つでも欠ければ0点</td><td>条件を満たしたかどうかで採点する記述式</td></tr>
+    <tr><td>基準答案で採点</td><td>先生が自分で採点した答案と、要素ごとの点数・理由を入れると、その目線に合わせます</td><td>先生の採点の感覚に合わせたいとき</td></tr>
+    <tr><td>2回採点</td><td>AI に2回たずね、点数が分かれた要素は点数を空欄にして「確認が必要」に回します。AI の利用量が1回分多くかかります</td><td>AI の判断がぶれる答案を選び出したいとき</td></tr>
+  </table>
+  <p>基準答案は3編まで入れます。点数の境目のすぐ上とすぐ下に当たる2編を入れることをおすすめします。</p>
+
+  <h3>採点要素</h3>
+  <figure><img src="manual-img/05.jpg" alt="採点要素の表。要素の名前、配点、設問、方式、基準を書く" loading="lazy"></figure>
+  <ul>
+    <li>要素ごとに<b>名前、配点、設問、方式、基準</b>を書きます。</li>
+    <li><b>点数型</b>の要素は、基準の欄に点数ごとの水準を書きます。</li>
+    <li><b>条件確認型</b>の要素は、必ず満たすべき条件を1行に1つずつ書きます。要素ごとに方式を別々に変えられます。</li>
+    <li><span class="k">採点要素を追加</span> で行を増やし、採点基準表をアップロードしてあれば <span class="k">基準表から取り込む</span> で一度に入力します。</li>
+    <li><b>点数と水準を生徒に表示</b>: オフにすると、生徒にはフィードバックだけが表示されます。</li>
+  </ul>
+  <h3>採点結果を検査するしくみ</h3>
+  <ul>
+    <li>採点とフィードバックは、AI に別々にたずねます。口調や説明の深さが点数に影響しないようにするためです。</li>
+    <li>AI は設問の答えを最後まで読んだうえで、要素ごとに<b>満たした条件</b>と<b>満たしていない条件</b>を分けて書き、そのあとで点数を決めます。満点でなければ、1つ上の点数と分かれた点を理由に示します。</li>
+    <li><b>根拠にした箇所</b>は3か所まで出ますが、判断に使った箇所の一部です。1つの文だけを見て採点したわけではありません。</li>
+    <li>AI が挙げた根拠の語句が実際の生徒の文章にあるかどうかを、プログラムが照合します。</li>
+    <li>根拠が文章にないか、点数が配点の範囲を外れると、その要素の点数を空欄にして「確認が必要」と表示します。</li>
+  </ul>
+</section>
+
+<section id="make">
+  <h2><span class="n">10</span>フィードバックを作って返却する</h2>
+  <p class="lead">生徒を選び、AI に送る文章を確認し、下書きを直してから返却します。</p>
+  <h3>作る</h3>
+  <ol class="steps">
+    <li>名簿で生徒にチェックを入れます。<span class="k">新しく提出した生徒を選択</span> を押すと、まだフィードバックを作っていない提出済みの生徒が一度に選ばれます。</li>
+    <li><span class="k">選んだ○名のフィードバックを作成</span> を押します。</li>
+    <li>「AI に送る文章の確認」ウィンドウが出ます。表示されている文字そのままだけが AI に送られます。個人情報が残っていないかを確認して送ります。</li>
+  </ol>
+  <figure><img src="manual-img/07.jpg" alt="AI に送る前の確認ウィンドウ。名前が [名前1] のように隠された文章がそのまま見える" loading="lazy"></figure>
+  <p>生徒1人だけのときは、その生徒の「フィードバック · 採点」タブで <span class="k">AI フィードバックを作成</span> を押します。AI なしで書くには <span class="k">自分で書く</span> を押します。</p>
+
+  <h3>下書きを直す</h3>
+  <figure><img src="manual-img/08.jpg" alt="採点結果。要素ごとの点数と根拠が見え、点数を直せる" loading="lazy"></figure>
+  <figure><img src="manual-img/09.jpg" alt="フィードバックの結果。総評、良い点、伸ばす点を文ごとに直せる" loading="lazy"></figure>
+  <ul>
+    <li>結果は「採点」と「フィードバック」に分かれて出ます。</li>
+    <li>点数の数字と理由、フィードバックの文をその場で直します。直したものは自動で保存されます。</li>
+    <li>採点の欄には理由が先に出て、その下に満たした条件（○）、満たしていない条件（△）、根拠にした箇所が順に出ます。</li>
+    <li>文ごとのコメントを選んだ場合は、生徒の文章の上に下線を引いた姿が先に表示されます。その下で、下線を引く語句、よく書けた箇所か手を入れる箇所か、該当する採点基準、コメントを直したり、足したり消したりします。生徒が受け取る姿と同じです。</li>
+    <li>満たした条件と満たしていない条件、細かい添削は、自分のパソコンの Keulgyeol Studio アプリが 2.3.0 以上のときに出ます。アプリの上のほうに新しいバージョンの案内が出たら、インストーラーを新しくダウンロードしてインストールしてください。</li>
+    <li><span class="k">+ 追加</span> で先生の意見を足し、いらない項目は消します。</li>
+    <li>「確認が必要」が付いた要素は、点数が空欄になっています。文章を読んで自分で入れます。</li>
+    <li>気に入らなければ、<span class="k">作り直す</span> で新しい下書きを受け取ります。</li>
+    <li>フィードバックを作ったあとで生徒が文章をさらに直した場合は、そのことを知らせます。</li>
+  </ul>
+
+  <h3>返却する</h3>
+  <ul>
+    <li><span class="k">返却する</span> を押すまでは、生徒には何も表示されません。</li>
+    <li>何人にもチェックを入れて、まとめて返却できます。</li>
+    <li>返却するときに「点数と水準を表示」と「書き直しを開く」を決めます。あとで <span class="k">設定を変えてもう一度返却</span> で変えます。</li>
+    <li>返却したあとで直すと、生徒の画面にもすぐ反映されます。</li>
+  </ul>
+  <h3>2回目のフィードバック</h3>
+  <p>生徒が書き直した文章にもう一度フィードバックするには、<span class="k">次のフィードバックを自分で書く</span> を押すか、AI で新しく作ります。前に返却したものは「過去のフィードバック」として残り、生徒は回ごとに見ます。</p>
+</section>
+
+<section id="revise">
+  <h2><span class="n">11</span>書き直しと修正前・後</h2>
+  <p class="lead">フィードバックを受け取った生徒が文章を直してもう一度出すと、最初の文章と直した文章を並べて見ます。</p>
+  <figure><img src="manual-img/11.jpg" alt="修正前・後の比較。最初の文章と直した文章が並び、消した言葉と新しく書いた言葉が色で示される" loading="lazy"></figure>
+  <ul>
+    <li>生徒はフィードバックを見たあとで文章を直し、<span class="k">書き直した文章を出す</span> を押します。</li>
+    <li>先生は生徒の「修正前・後」タブで、文字数、文の数、足した文字と削った文字を数字で見て、消した言葉（赤）と新しく書いた言葉（緑）を見ます。</li>
+    <li>生徒も自分の画面で同じ比較を見ます。</li>
+    <li>書き直しを終わらせるには、生徒にチェックを入れて <span class="k">書き直しを締め切る</span> を押します。</li>
+  </ul>
+</section>
+
+<section id="peer">
+  <h2><span class="n">12</span>読み合い</h2>
+  <p class="lead">同じクラスの生徒どうしで、互いの文章を読ませます。「書いている間いっしょに見る」と「書き終えたあと読んでコメント」を別々にオンにします。</p>
+  <h3>オンにする場所</h3>
+  <ul>
+    <li>課題を作るとき: 新しい課題を開設するウィンドウの下のほうのチェック欄</li>
+    <li>すでに作った課題: ダッシュボードの <span class="k">読み合い</span> ボタン。ボタンに「オン」か「オフ」が表示されます。</li>
+  </ul>
+  <figure><img src="manual-img/20.jpg" alt="読み合いの設定ウィンドウ。3つの選択と、生徒が残したコメントの一覧が見える" loading="lazy"></figure>
+  <table>
+    <tr><th>選択</th><th>意味</th></tr>
+    <tr><td>書いている間いっしょに見る</td><td>書く画面の横に、友だちが書いている文章が表示されます。読むことだけができ、コピーは止めます。</td></tr>
+    <tr><td>提出後に読んでコメント</td><td>自分の文章を提出した生徒だけが、友だちが提出した文章を読んでコメントを残します。</td></tr>
+    <tr><td>名前を隠す</td><td>生徒の画面には「書き手 123」のように表示されます。先生には実際の名前が表示されます。初期設定でオンになっています。</td></tr>
+  </table>
+  <p>変えた設定は、生徒が文章を保存するときに生徒の画面に反映されます。すぐに表示されないときは、生徒の画面を再読み込みさせます。</p>
+
+  <h3>書いている間いっしょに見る</h3>
+  <figure><img src="manual-img/18.jpg" alt="生徒が書く画面の横に、友だちの文章をいっしょに見る欄が見える" loading="lazy"></figure>
+  <ul>
+    <li>同じ学年の同じ組で文章を書いた友だちだけが表示されます。ほかの組の文章は表示されません。</li>
+    <li>名札を押すとその友だちの文章に切り替わり、自分が書いている設問と同じ設問の文章が表示されます。</li>
+    <li><span class="k">たたむ</span> でたたんでおけます。</li>
+  </ul>
+
+  <h3>書き終えたあと読んでコメント</h3>
+  <figure><img src="manual-img/19.jpg" alt="友だちの文章を読む画面。友だちの一覧、文章、コメントを書く欄が見える" loading="lazy"></figure>
+  <ul>
+    <li>生徒が提出したあと、上のほうの <span class="k">友だちの文章</span> を押すと開きます。</li>
+    <li>友だちが最後に提出した文章が表示されます。</li>
+    <li>よかった文をドラッグして選ぶと、コメントにいっしょに付きます。書き出しのボタンでコメントを書き始めることもできます。</li>
+    <li>コメントは300字までで、自分の文章には付けられません。自分が書いたコメントは消せます。</li>
+    <li>「自分へのコメント」で、受け取ったコメントを見ます。</li>
+  </ul>
+  <h3>コメントの管理</h3>
+  <p><span class="k">読み合い</span> ウィンドウの下に、生徒が残したコメントが実際の名前ですべて表示されます。不適切なコメントは <span class="k">隠す</span> で生徒の画面から見えなくします。生徒が消したコメントも、先生には「生徒が削除」として残ります。</p>
+  <div class="warn"><b>読むだけにさせるには</b>提出したあとでも、生徒は文章を直してもう一度提出できます。友だちの文章を読んで書き直させるのが目的でなければ、読み始める前に [作成許可中] を押して「作成締切(ロック)」に変えてください。</div>
+</section>
+
+<section id="co">
+  <h2><span class="n">13</span>共同閲覧（同僚教師）</h2>
+  <p class="lead">同僚の先生がリンクとパスワードで自分の課題1つに入り、生徒の文章をいっしょに見て、フィードバックと採点をいっしょに行います。2.2 から使えます。</p>
+  <div class="note"><b>「プログラムを配る」こととはちがいます</b>「同僚教師と共有」ボタンとインストーラーは、ほかの先生が自分のドライブに自分のコピーを作って別々に使うためのものです。「共同閲覧」は、自分の課題の同じ生徒の文章をいっしょに見るものです。</div>
+
+  <h3>招待する（課題を作った先生）</h3>
+  <figure><img src="manual-img/21.jpg" alt="共同閲覧のウィンドウ。オンにするチェック、パスワードの欄、同僚に送るリンク、入った先生の一覧が見える" loading="lazy"></figure>
+  <ol class="steps">
+    <li>ダッシュボードの <span class="k">共同閲覧</span> ボタンを押します。</li>
+    <li>「この課題を同僚の先生と一緒に見る」にチェックを入れます。</li>
+    <li>共同閲覧パスワードを決めます。6文字以上で、自分の教師用パスワードとはちがうものでなければなりません。</li>
+    <li><span class="k">保存</span> を押すとリンクが出ます。<span class="k">リンクをコピー</span> でコピーして、同僚の先生に送ります。</li>
+    <li>パスワードは、リンクとは別の方法で別に伝えます。リンクだけでは入れません。</li>
+  </ol>
+  <ul>
+    <li>チェックを外して保存すると、入っていた先生もすぐに切断されます。</li>
+    <li>パスワードを変えるとリンクも新しく作られ、前に入った先生は新しいリンクで入り直す必要があります。</li>
+    <li>「入った先生」で、だれがいつ入ったかを見ます。</li>
+  </ul>
+
+  <h3>入る（同僚の先生）</h3>
+  <ol class="steps">
+    <li>受け取ったリンクをブラウザーで開きます。</li>
+    <li>名前と共同閲覧パスワードを入力し、<span class="k">入る</span> を押します。名前は、だれがフィードバックを直したかを示すのに使います。</li>
+    <li>AI のフィードバックと採点を作るには、自分のパソコンに Keulgyeol Studio をインストールし、プログラムを起動したままダッシュボードの <span class="k">AIログイン</span> を押します。AI はその先生の契約で動きます。</li>
+  </ol>
+  <p>一度入ると12時間のあいだ有効です。そのあとはパスワードを入力し直します。</p>
+  <figure><img src="manual-img/22.jpg" alt="共同担当の先生のダッシュボード。上のほうに名札があり、課題1つの生徒の名簿とフィードバックが見える" loading="lazy"></figure>
+
+  <h3>できることと、できないこと</h3>
+  <table>
+    <tr><th>できること</th><th>できないこと</th></tr>
+    <tr><td>生徒の文章と書いた記録、執筆過程の再生、修正前・後を見る<br>フィードバックの設定を変える<br>AI のフィードバックと採点を作る、直す、返却する<br>読み合いの設定とコメントを隠すこと<br>印刷と CSV 保存<br>生徒のパスワードを新しく作る</td><td>新しい課題を作る<br>設問、作成の許可、全画面、貼り付けの設定を変える<br>ほかの課題を見る<br>ドライブのフォルダ、シート、Google ドキュメントを開く<br>アップデート、デプロイアドレスの変更<br>共同閲覧の招待を変える</td></tr>
+  </table>
+  <ul>
+    <li>生徒の文章は、課題を作った先生の Google ドライブにだけあります。ドライブは共有しません。</li>
+    <li>共同担当の先生がフィードバックを直したり返却したりすると、その名前がフィードバックに記録されます。</li>
+    <li>2人の先生が同じ生徒のフィードバックを同時に直すと、あとから保存したものが残ります。生徒を分けて受け持つことをおすすめします。</li>
+  </ul>
+  <div class="warn"><b>個人情報についての責任</b>共同担当の先生は、その課題の生徒の名前と文章をすべて見ます。同じ生徒を教えている先生にだけ、リンクとパスワードを渡してください。</div>
+</section>
+
+<section id="print">
+  <h2><span class="n">14</span>印刷と書き出し</h2>
+  <p class="lead">ダッシュボードの <span class="k">印刷</span> で種類と対象を選んでから、印刷するかファイルとして受け取ります。</p>
+  <figure><img src="manual-img/10.jpg" alt="印刷のウィンドウ。フィードバックシート、成長記録シート、採点結果シート、文集、原稿用紙などを選ぶ" loading="lazy"></figure>
+  <table>
+    <tr><th>種類</th><th>内容</th></tr>
+    <tr><td>フィードバックシート</td><td>点数なしでフィードバックだけ。文ごとのコメントがあれば、下線を引いた生徒の文章がいっしょに出ます。</td></tr>
+    <tr><td>添削紙</td><td>生徒の文章に下線と番号を付け、右側にコメントを添えて（文ごとのコメントを作った生徒だけ）</td></tr>
+    <tr><td>採点結果シート</td><td>要素ごとの点数と理由</td></tr>
+    <tr><td>成長記録シート</td><td>最初に書いた文章と書き直した文章を並べ、変わった箇所を表示</td></tr>
+    <tr><td>文集</td><td>生徒の文章だけを文集のように</td></tr>
+    <tr><td>原稿用紙</td><td>生徒の文章を20×20の原稿用紙に写す</td></tr>
+    <tr><td>過程記録シート</td><td>書いた時間と貼り付けの記録</td></tr>
+    <tr><td>クラス得点表</td><td>クラス全体の要素ごとの点数を1つの表に</td></tr>
+  </table>
+  <ul>
+    <li><b>対象</b>: いま開いている生徒、選んだ生徒、いま名簿に表示されている生徒、全生徒</li>
+    <li><b>文章</b>: 最後の文章、または最初に書いた文章</li>
+    <li><b>選択</b>: 名前を除いて学籍番号のみ、点数と水準を除く、教師メモを入れる</li>
+    <li><b>書き出し</b>: <span class="k">印刷 · PDF</span>、<span class="k">Word ファイル</span>、<span class="k">HTML ファイル</span>。クラス得点表は <span class="k">CSV 保存</span> と <span class="k">点検シートに書き込む</span>（点検スプレッドシートの [採点結果] タブ）もできます。</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2><span class="n">15</span>個人情報の保護</h2>
+  <p class="lead">生徒の名前と学籍番号は AI に送りません。</p>
+  <ul>
+    <li><b>保存場所</b>: 生徒の文章と記録は、先生の Google ドライブにだけあります。制作者のサーバーがないので、制作者も見ることができません。</li>
+    <li><b>送る前に隠す</b>: 名簿の名前と学籍番号、学校名、電話番号を [名前1] のような印に置き換えます。この処理は先生のパソコンの中で行われます。</li>
+    <li><b>送る直前の検査</b>: 名簿の名前や学籍番号が1つでも残っていると、送らずに止まります。</li>
+    <li><b>教師の確認</b>: 送る文章をそのまま見せ、確認を押してはじめて送ります。</li>
+    <li><b>元に戻す</b>: AI の答えが届くと、印を元の言葉に戻して見せます。</li>
+    <li><b>AI の学習</b>: 自分の文章が AI の学習に使われないように設定したことを確認しないと、AI 機能は使えません。</li>
+  </ul>
+  <div class="warn"><b>自動では隠せないもの</b>家族の話、あだ名、地域の名前のように、名簿にない言葉は取り除けません。「あわせて隠す言葉」に書いておき、送る前の確認ウィンドウでもう一度読んでください。</div>
+</section>
+
+<section id="update">
+  <h2><span class="n">16</span>アップデート</h2>
+  <p class="lead">新しいバージョンが出ると、ダッシュボードに案内の帯が出ます。押すまでは何も変わりません。</p>
+  <table>
+    <tr><th>変わった場所</th><th>アップデートの方法</th></tr>
+    <tr><td>Google 側（ダッシュボード、生徒の画面、フィードバック・採点の設定、読み合い、共同閲覧、印刷）</td><td>案内の帯の <span class="k">アップデート</span> を押します。コピーを新しく作ったり、デプロイをやり直したりする必要はありません。</td></tr>
+    <tr><td>パソコン側（インストールしたプログラム、AI に送る指示文、AI の接続）</td><td>プログラムが「新しいバージョンが出ました。」と知らせたら、<span class="k">新しいインストーラーを入手</span> でダウンロードしてインストールし直します。課題と生徒の文章はそのまま残ります。</td></tr>
+  </table>
+  <ul>
+    <li>コピーは新しいバージョンを1時間に1回確認します。そのため、出たばかりのバージョンは、長ければ1時間後に案内が出ます。すぐに確認するには、ダッシュボードのいちばん下のバージョン番号の横の <span class="k">新しいバージョンを確認</span> を押します（2.3.3 から）。シートのメニューの <span class="k">アップデートを確認</span> も同じはたらきをします。</li>
+    <li>アップデートしたあとで問題が起きたら、<span class="k">前のバージョンに戻す</span> を押します。</li>
+    <li>バージョン番号は、ダッシュボードの画面の下のほうにあります。</li>
+  </ul>
+  <div class="note"><b>プログラムの新しいバージョンの通知が出ないパソコン</b>学校のインターネットのように、プログラムのバージョン確認が止められている場所では、通知が出ないことがあります。紹介ページから新しいインストーラーを自分でダウンロードして、一度インストールしてください。2.3.6 からは、止められたときに別の方法でもう一度確認します。</div>
+  <div class="note"><b>2.0.2 以下を使っている場合</b>そのバージョンにはアップデートのボタンがありません。新しいインストーラーで一度インストールし直し、コピーを新しく作る必要があります。古いコピーとその中の文章はそのまま残ります。</div>
+</section>
+
+<section id="menu">
+  <h2><span class="n">17</span>Google スプレッドシートのメニュー</h2>
+  <p class="lead">コピー（Google スプレッドシート）を開くと、上のほうに <span class="k">Keulgyeol Studio</span> メニューがあります。ダッシュボードが開かないときも、ここから操作できます。</p>
+  <table>
+    <tr><th>メニュー</th><th>はたらき</th></tr>
+    <tr><td>ダッシュボード · 課題の管理</td><td>シートの中でダッシュボードを開きます。</td></tr>
+    <tr><td>現在の課題リンクを見る</td><td>生徒用リンクと QR コードを見ます。</td></tr>
+    <tr><td>自分のダッシュボードのアドレスを見る</td><td>ダッシュボードのアドレスを見ます。パソコンを替えたときに、つなぎ直すのに使います。</td></tr>
+    <tr><td>現在の課題の作成を許可 / 現在の課題の作成をロック</td><td>生徒の書き込みを開いたり閉じたりします。</td></tr>
+    <tr><td>他の先生に配る共有用コピーを作る</td><td>ほかの先生が自分のドライブに空のコピーを受け取るためのリンクを作ります。自分の課題と生徒の文章は入りません。</td></tr>
+    <tr><td>教師用パスワードの設定・リセット</td><td>教師用パスワードを決め直します。</td></tr>
+    <tr><td>アップデートを確認</td><td>新しいバージョンがあるかをすぐに確認し、アップデートするか元に戻します。</td></tr>
+  </table>
+  <h3>ドライブにできるもの</h3>
+  <ul>
+    <li><b>課題フォルダ</b>: 課題ごとに1つ</li>
+    <li><b>生徒文書ボックス</b>: 生徒ごとに Google ドキュメント1つ</li>
+    <li><b>点検スプレッドシート</b>: 生徒ごとの要約、貼り付けの詳しい記録、採点結果</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2><span class="n">18</span>困ったとき</h2>
+  <details><summary>Mac でインストーラーが「開けませんでした」と出ます</summary><p>ダウンロードしたファイルを初めて開くときに、だれにでも出る画面です。[完了] を押し（ゴミ箱に入れるは押しません）、[システム設定] &gt; [プライバシーとセキュリティ] の下のほうの [このまま開く] を押します。その行が表示されないときは、インストーラーをもう一度開いて警告を出してから、設定を開き直します。</p></details>
+  <details><summary>Windows で「Windows によって PC が保護されました」と出ます</summary><p>[詳細情報] を押すと [実行] ボタンが出ます。</p></details>
+  <details><summary>「このアプリは Google で確認されていません」と出ます</summary><p>自分のドライブのコピーが Google の審査を受けていないために出ます。[詳細] を押してから、下線の付いた [글결 스튜디오 v2(安全ではないページ)に移動] を押し、[許可] を押します。</p></details>
+  <details><summary>学校のアカウントでインストールしたら、途中で進めなくなります</summary><p>学校や教育委員会のアカウントは、管理者の設定によって、コピーの作成、権限の許可、[全員] へのデプロイが止められていることがあります。[全員] が表示されない、または「管理者がブロックした」という案内が出るなら、この場合です。個人の Google アカウント（@gmail.com）でコピーを新しく作ってデプロイします。</p></details>
+  <details><summary>学校のアカウントで使えるのに、生徒が入れません</summary><p>学校のアカウントでデプロイすると、同じ学校のアカウントでログインした人だけが開けるように制限されることがあります。個人の Google アカウントでコピーを作り、[全員] でデプロイします。</p></details>
+  <details><summary>アドレスを貼り付けたのに、正しくないと出ます</summary><p>アドレスが /exec で終わっているかを確認します。/dev で終わるテスト用のアドレスは使えません。別のコピーのアドレスを貼り付けていないかも確認します。</p></details>
+  <details><summary>生徒がリンクを開くと、Google へのログインを求められます</summary><p>デプロイのときに、アクセスできるユーザーを [全員] にしなかった場合です。Apps Script の [デプロイ] &gt; [デプロイを管理] で直します。</p></details>
+  <details><summary>生徒がほかの人の番号で入ってしまい、その番号の生徒が入れません</summary><p>ダッシュボードでまちがって入った生徒を押し、[学年・組・番号・名前を直す] で番号を正します。そうするとその番号が空き、本来の生徒が入れるようになります。移す先の番号にすでに別の生徒がいるときは、その生徒から先に直します。</p></details>
+  <details><summary>シートで生徒を消したのに、ダッシュボードにそのまま残っています</summary><p>ダッシュボードはシートの非表示のタブを読むので、見えている名簿を消しても残ります。ダッシュボードでその生徒を押し、[生徒を削除] を押します。</p></details>
+  <details><summary>作成の許可を切り替えたり、画面を読み込んだりするのに時間がかかります</summary><p>1つの課題に生徒が多いとそうなります。課題は1クラス（20〜30人）に1つずつ作り、ほかのクラスは [課題をコピー] で別に作ります。</p></details>
+  <details><summary>課題が多すぎて探しにくいです</summary><p>評価を終えた課題を表示して [課題を保管] を押すと、選択欄から外れます。消えることはなく、[保管した課題] から元に戻せます。</p></details>
+  <details><summary>生徒がパスワードを忘れました</summary><p>ダッシュボードでその生徒を押し、[パスワードを新しく作る] を押して、出た番号を伝えます。</p></details>
+  <details><summary>パスワードを何度もまちがえて、入れなくなりました</summary><p>10回まちがえると、しばらく入れなくなります。3分後にやり直します。</p></details>
+  <details><summary>[AIログイン] を押してもウィンドウが出ない、または接続されません</summary><p>パソコンにインストールした Keulgyeol Studio が起動している必要があります。アイコンを押して起動してから、もう一度押します。ブラウザーがポップアップウィンドウをブロックしていないかも確認します。</p></details>
+  <details><summary>AI が利用上限に達したと出ます</summary><p>AI 接続のウィンドウで別の AI を選んで続けるか、上限が解除されてからやり直します。</p></details>
+  <details><summary>送信が止められました（隠せなかった言葉が残っている）</summary><p>文章の中に、名簿の名前や学籍番号が残っています。フィードバックの設定の「あわせて隠す言葉」にその言葉を足して、もう一度送ります。</p></details>
+  <details><summary>読み合いをオンにしたのに、生徒の画面に表示されません</summary><p>設定は、生徒が文章を保存するときに反映されます。生徒の画面を再読み込みさせます。「書き終えたあと読む」は、その生徒が提出すると開きます。</p></details>
+  <details><summary>共同閲覧のリンクが「もう使えない」と出ます</summary><p>課題を作った先生が共同閲覧をオフにしたか、パスワードを変えています。新しいリンクを受け取ります。</p></details>
+  <details><summary>アップデートの案内が出ません</summary><p>1時間に1回確認します。ダッシュボードのいちばん下の [新しいバージョンを確認] か、シートのメニューの [アップデートを確認] を押すと、すぐに確認されます。2.0.2 以下はインストールし直す必要があります。</p></details>
+  <details><summary>アイコンを押すと古いダッシュボードが開く、または Google のアドレスに変わって、いちばん上に報告の案内の行が表示されます</summary><p>プログラムが古いコピーのアドレスを覚えているか、学校のインターネットでアドレスの確認が止められている場合です。紹介ページから新しいインストーラー（2.3.6 以上）をダウンロードしてインストールし直します。「いま接続しているダッシュボードは古いものです」と出たら、[設定し直す] を押します。</p></details>
+  <details><summary>[文章を取り込む] ボタンが表示されません</summary><p>バージョンが 2.3.2 以上かどうかを、画面の下のほうで確認します。課題が1つもないときは、最初の画面の [集めた文章で課題を作る] を押します（2.3.4 から）。</p></details>
+  <details><summary>文章を取り込んだら「取り込み済み (分けられず)」と出ます</summary><p>その生徒のドキュメントで、設問の見出しが見つからなかったということです。生徒が見出しを消したか、書き換えた場合です。文章全体が最初の設問に入っているので、そのまま読んで採点すれば済みます。</p></details>
+  <details><summary>文章の取り込みで、フォルダを開けなかったと出ます</summary><p>このダッシュボードを作った Google アカウントで見られるフォルダでなければなりません。フォルダの持ち主に共有してもらうか、「リンクを知っている全員」が見られるようにしてから、やり直します。アドレスに /folders/ が入っているかも確認します。</p></details>
+  <details><summary>ダッシュボードのアドレスをなくしました</summary><p>自分のドライブの [글결 스튜디오 v2] シートを開き、メニュー [Keulgyeol Studio] &gt; [自分のダッシュボードのアドレスを見る] を押します。</p></details>
+</section>
+
+<section id="limits">
+  <h2><span class="n">19</span>知っておきたい限界</h2>
+  <ul>
+    <li>AI は文章を読みまちがえたり、点数を付けまちがえたりすることがあります。返却したり成績に反映したりする前に、先生が直接読んで確認しなければなりません。</li>
+    <li>判定の表示（確認が必要、コピペの疑い）は、記録にもとづく表示にすぎません。生徒と話して確かめてください。</li>
+    <li>学校（教育委員会）の Google アカウントでは、管理者の設定によって、インストールやデプロイ、生徒のアクセスができないことがあります。そのときは個人の Google アカウントを使う必要があります。</li>
+    <li>Windows 用と Linux 用は試験版です。</li>
+    <li>写真と PDF から文字を読み取る機能は、Mac でだけ使えます。</li>
+    <li>英語、日本語、ドイツ語、中国語の画面と、この説明書の翻訳は、人がすべてを確認できていません。翻訳版の画面の写真は、韓国語の画面のままです。</li>
+    <li>1人で作っているため、返事が遅れることがあります。お問い合わせとご提案は、<a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a> か GitHub の Issues にお送りください。</li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer>Keulgyeol Studio v2 説明書 · 制作: セミョン高校 イ・ドンジン · 画面の写真はすべて、架空の生徒（生徒A〜生徒H）と架空の文章で撮影しました。</footer>
+</body>
+</html>

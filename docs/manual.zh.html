@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keulgyeol Studio v2 说明书 — 从安装到全部功能</title>
+<meta name="description" content="配合画面截图，说明 Keulgyeol Studio v2 的安装方法和全部功能。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f0;--surface:#fdfffc;--subtle:#f4f8f3;--ink:#17231c;--ink2:#43544a;--ink3:#5f7066;
+  --line:#d8e2d8;--line2:#bccbbe;--brick:#1f4a37;--accent:#2f6f52;--soft:#e6f1ea;--cell:rgba(47,111,82,.13);
+  --red:#b91c1c;--red-bg:#fdeaea;--warn:#96440a;--warn-bg:#fdf1d8;
+  --serif:'Noto Serif KR',AppleMyungjo,Batang,serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.78;word-break:keep-all;overflow-wrap:anywhere;
+  background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(253,255,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--brick);text-decoration:none;margin-right:auto}
+.btn{display:inline-block;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+.lang{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--sub,#5e5448)}.lang select{padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
+.cover{max-width:1240px;margin:0 auto;padding:64px 24px 40px}
+.cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:0 0 18px;letter-spacing:-.01em;max-width:16em}
+.cover p{font-size:18px;color:var(--ink2);max-width:40em;margin:0 0 8px}
+.cover .meta{font-size:14px;color:var(--ink3);margin-top:22px}
+.must{max-width:1240px;margin:0 auto 8px;padding:0 24px}
+.must p{margin:0;background:var(--red-bg);border:1px solid #efc4c4;color:#7f1414;border-radius:10px;padding:14px 18px;font-weight:600}
+.lay{max-width:1240px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start}
+.toc{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px 16px 18px;font-size:14.5px}
+.toc b{display:block;font-family:var(--serif);font-size:15px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:1.5em}
+.toc li{margin:5px 0}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--brick);text-decoration:underline}
+main{min-width:0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px clamp(20px,4vw,48px) 34px;margin-bottom:26px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(25px,3.2vw,33px);line-height:1.3;margin:0 0 6px}
+h2 .n{color:var(--accent);margin-right:.4em;font-variant-numeric:tabular-nums}
+.lead{color:var(--ink2);font-size:17.5px;margin:0 0 22px;max-width:44em}
+h3{font-family:var(--serif);font-weight:700;font-size:21px;margin:38px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:24px 0 6px}
+p,li{max-width:46em}
+ul,ol{padding-left:1.35em}
+li{margin:5px 0}
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 2px 44px;margin:12px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-weight:700;font-size:15px;line-height:30px;text-align:center}
+kbd,.k{font-family:var(--sans);font-weight:700;background:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-size:.93em;white-space:nowrap}
+.note,.warn{border-radius:10px;padding:13px 17px;margin:16px 0;max-width:46em;font-size:15.5px}
+.note{background:var(--subtle);border:1px solid var(--line)}
+.warn{background:var(--warn-bg);border:1px solid #ecd49a;color:#5b3306}
+.note b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--ink3);margin-top:7px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:700}
+.scroll{overflow-x:auto}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.map div{border:1px solid var(--line2);border-radius:10px;padding:14px 16px;background:var(--subtle);font-size:15px}
+.map b{display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:4px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;max-width:46em;background:var(--subtle)}
+summary{font-weight:700;cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font-size:14px}
+@media (max-width:980px){.lay{grid-template-columns:1fr;gap:18px}.toc{position:static;max-height:none}.map{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.62}
+  .top,.noprint{display:none!important}
+  .cover{padding:60mm 0 0;page-break-after:always}
+  .cover h1{font-size:34pt}
+  .must{padding:0;margin-bottom:10mm}
+  .lay{display:block;padding:0}
+  .toc{position:static;max-height:none;border:0;padding:0;page-break-after:always;font-size:11pt}
+  .toc b{font-size:18pt;margin-bottom:6mm}
+  section{border:0;padding:0;margin:0;page-break-before:always}
+  .toc+main section:first-child{page-break-before:avoid}
+  h2{font-size:21pt} h3{font-size:14pt;page-break-after:avoid;margin-top:8mm;padding-top:5mm} h4{page-break-after:avoid}
+  figure{page-break-inside:avoid;margin:5mm 0}
+  figure img{max-height:205mm;width:auto;max-width:100%;margin:0 auto}
+  tr,.note,.warn,details,ol.steps>li{page-break-inside:avoid}
+  details{background:none} details>*{display:block!important}
+  a{color:inherit;text-decoration:none}
+  footer{padding:8mm 0 0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Keulgyeol Studio v2</a>
+  <a class="btn" href="./">介绍页面</a>
+  <label class="lang"><span>语言</span><select id="lang" aria-label="语言" onchange="location.href=this.value+location.hash"><option value="manual.html">한국어</option><option value="manual.en.html">English</option><option value="manual.ja.html">日本語</option><option value="manual.de.html">Deutsch</option><option value="manual.zh.html" selected>中文</option></select></label>
+  <a class="btn" href="manual.zh.pdf" download="Keulgyeol Studio v2 说明书.pdf">下载 PDF</a>
+  <a class="btn main" href="#install">从安装开始看</a>
+</div></header>
+
+<div class="cover">
+  <h1>Keulgyeol Studio v2 说明书</h1>
+  <p>从安装方法到创建作业、查看学生文章、AI 反馈和评分、互相阅读、协作查看、打印，配合画面截图依次说明全部功能。</p>
+  <p class="meta">以 2.3.6 为准 · 制作：世明高中 李东镇 · 咨询 <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a></p>
+</div>
+<div class="must"><p>AI 反馈和评分仅供参考。教师必须亲自阅读并确认学生的文章后再使用。</p></div>
+
+<div class="lay">
+<nav class="toc" aria-label="目录">
+  <b>目录</b>
+  <ol>
+    <li><a href="#about">什么是 Keulgyeol Studio</a></li>
+    <li><a href="#install">安装</a></li>
+    <li><a href="#setup">初次设置</a></li>
+    <li><a href="#assign">创建作业</a></li>
+    <li><a href="#student">学生页面</a></li>
+    <li><a href="#dash">看懂控制台</a></li>
+    <li><a href="#ai">连接 AI</a></li>
+    <li><a href="#fbset">反馈设置</a></li>
+    <li><a href="#score">评分设置</a></li>
+    <li><a href="#make">生成并发还反馈</a></li>
+    <li><a href="#revise">修改文章与修改前·后</a></li>
+    <li><a href="#peer">互相阅读</a></li>
+    <li><a href="#co">协作查看（同事教师）</a></li>
+    <li><a href="#print">打印与导出</a></li>
+    <li><a href="#privacy">个人信息保护</a></li>
+    <li><a href="#update">更新</a></li>
+    <li><a href="#menu">Google 表格菜单</a></li>
+    <li><a href="#help">遇到问题时</a></li>
+    <li><a href="#limits">需要了解的局限</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="about">
+  <h2><span class="n">1</span>什么是 Keulgyeol Studio</h2>
+  <p class="lead">这是一款免费程序：记录学生写作的过程，让教师可以回看这一过程，并让 AI 按教师设定的标准写出反馈和评分的草稿。</p>
+  <div class="map">
+    <div><b>学生</b>通过老师给的链接或 QR 码进入，在浏览器里写作。不需要安装，也不需要注册。</div>
+    <div><b>自己的 Google 云端硬盘</b>学生的文章和记录全部保存在这里。制作者没有服务器。</div>
+    <div><b>自己的电脑</b>安装好的 Keulgyeol Studio 负责打开控制台，并且只把遮盖了姓名的文章发送给自己订阅的 AI。</div>
+  </div>
+  <h3>需要准备的东西</h3>
+  <table>
+    <tr><th>需要的东西</th><th>说明</th></tr>
+    <tr><td>电脑</td><td>Mac（macOS 12 或以上）、Windows 10·11、Linux（Python 3.8 或以上）。Windows 版和 Linux 版为试用版。</td></tr>
+    <tr><td>Google 账号</td><td>用来保存学生文章的账号。学校（教育厅）账号视设置不同，有时无法使用。这种情况下请使用个人 Google 账号。</td></tr>
+    <tr><td>AI 订阅（可选）</td><td>Claude、ChatGPT、Gemini 中已经在用的那一个。没有的话，除 AI 功能之外其余功能都可以使用。</td></tr>
+    <tr><td>学生设备</td><td>能使用浏览器的电脑、平板电脑、手机。</td></tr>
+  </table>
+  <h3>费用</h3>
+  <p>Keulgyeol Studio 是免费的，也不需要注册会员。不另外收取 AI 使用费，AI 在老师所订阅服务的使用额度之内运行。</p>
+</section>
+
+<section id="install">
+  <h2><span class="n">2</span>安装</h2>
+  <p class="lead">下载适合自己电脑的安装文件并打开。不需要管理员权限，也不需要信息技术负责人的帮助。</p>
+  <div class="warn"><b>学校账号有时无法使用</b>学校或教育厅发放的 Google 账号，视管理员的设置不同，创建副本、授予权限、以 [任何人] 部署、学生访问当中的某些步骤可能被禁止。安装途中受阻时，请用个人 Google 账号（@gmail.com）从头再做一遍。学校账号能否使用因学校而异，无法事先知道。</div>
+  <div class="dl noprint">
+    <a class="btn main" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg">下载 Mac 版</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe">下载 Windows 版</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz">下载 Linux 版</a>
+  </div>
+  <p>安装文件也可以在介绍页面（leedongjin79.github.io/keulgyeol-studio）的 [安装] 中下载。</p>
+
+  <h3>Mac</h3>
+  <ol class="steps">
+    <li>双击下载的 <span class="k">KeulgyeolStudio-v2-mac.pkg</span> 打开。</li>
+    <li>第一次会出现“未打开”的警告。点击 <span class="k">完成</span> 关闭窗口。不要点击 <span class="k">移到废纸篓</span>。</li>
+    <li>在左上角的苹果菜单中打开 <span class="k">系统设置</span>，点击 <span class="k">隐私与安全性</span>，然后向下滚动。</li>
+    <li>点击“已阻止 KeulgyeolStudio-v2-mac.pkg”旁边的 <span class="k">仍要打开</span>。输入 Mac 密码或使用指纹，在再次出现的窗口中再点击一次 <span class="k">仍要打开</span>。</li>
+    <li>在安装窗口中点击 <span class="k">继续</span>，一直进行到最后。询问 Mac 密码时请输入。</li>
+    <li>“应用程序”中会出现 <span class="k">글결 스튜디오 v2</span>（名称以韩语显示）。打开后会显示“初次设置”页面。</li>
+  </ol>
+  <figure style="max-width:230px"><img src="manual-img/23.jpg" alt="Mac 的警告窗口。标题为“未打开 KeulgyeolStudio-v2-mac.pkg”，下方有“移到废纸篓”和“完成”按钮" loading="lazy"><figcaption>第一次打开下载的安装文件时出现的警告。请点击 [完成]</figcaption></figure>
+  <div class="warn"><b>在 Mac 上第一次一定会被拦住</b>从互联网下载的安装文件，Mac 在第一次打开时会拦截。这不是故障，每个人都会看到这个画面。按上面的顺序允许一次即可。<span class="k">仍要打开</span> 只在被拦截后的一小时左右内显示。如果看不到，请再次双击安装文件让警告出现，点击 <span class="k">完成</span> 后重新打开设置。</div>
+  <div class="note"><b>出现警告的原因</b>Mac 版安装文件没有经过苹果的公证（由苹果事先检查文件的收费程序）。如果不放心，可以不安装。</div>
+
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li>打开下载的 <span class="k">KeulgyeolStudio-v2-windows-setup.exe</span>。</li>
+    <li>出现“Windows 已保护你的电脑”窗口时，点击 <span class="k">更多信息</span>，然后点击 <span class="k">仍要运行</span>。</li>
+    <li>安装结束后，桌面上会出现 <span class="k">글결 스튜디오 v2</span> 图标。也可以在开始菜单中用“글결”查找。</li>
+  </ol>
+  <p>如果所处环境无法运行安装文件，请下载压缩文件（<span class="k">KeulgyeolStudio-v2-windows.zip</span>），解压后使用。</p>
+
+  <h3>Linux</h3>
+  <ol class="steps">
+    <li>解压下载的压缩文件。</li>
+    <li>在解压出的文件夹中运行 <span class="k">bash install.sh</span>。</li>
+    <li>在应用列表中找到 <span class="k">글결 스튜디오 v2</span> 并打开。</li>
+  </ol>
+  <div class="warn"><b>试用版说明</b>Windows 版和 Linux 版目前只通过自动测试确认了能够安装和启动。在 Linux 上不支持从照片和 PDF 中识别文字。</div>
+</section>
+
+<section id="setup">
+  <h2><span class="n">3</span>初次设置</h2>
+  <p class="lead">安装之后只需做一次。在自己的 Google 云端硬盘中创建副本，把这个副本部署为 Web 应用，然后粘贴网址。</p>
+  <figure><img src="manual-img/16.jpg" alt="初次设置页面。依次显示带边框的“开始使用”一栏，以及“在副本中部署”“粘贴网址”两个步骤" loading="lazy"><figcaption>第一次打开安装好的程序时出现的页面</figcaption></figure>
+
+  <h3>第 1 步. 开始使用（在自己的 Google 云端硬盘中创建副本）</h3>
+  <ol class="steps">
+    <li>点击 <span class="k">打开创建副本窗口</span>。会打开 Google 的窗口。</li>
+    <li>确认是上课要用的 Google 账号，然后点击 <span class="k">创建副本</span>。学生的文章只保存在这个账号的云端硬盘中。</li>
+    <li>副本以 Google 表格打开后，点击左上角的标题，改成带有自己姓名的名称。例：Keulgyeol Studio (李四)。以后在云端硬盘中容易找到。</li>
+  </ol>
+
+  <h3>第 2 步. 在副本中部署</h3>
+  <ol class="steps">
+    <li>在刚创建的副本（Google 表格）的顶部菜单中点击 <span class="k">扩展程序</span> &gt; <span class="k">Apps Script</span>。</li>
+    <li>在新打开的窗口右上角点击 <span class="k">部署</span> &gt; <span class="k">新建部署</span>。</li>
+    <li>点击齿轮图标，选择 <span class="k">Web 应用</span>。</li>
+    <li>“执行身份”设为 <span class="k">我</span>，“有权访问的人员”设为 <span class="k">任何人</span>，然后点击 <span class="k">部署</span>。</li>
+    <li>询问权限时选择自己的账号。出现“Google 尚未验证此应用”页面时，点击带下划线的 <span class="k">转到 글결 스튜디오 v2(不安全)</span>。如果看不到这个链接，请先点击 <span class="k">高级</span>。</li>
+    <li>在接下来的页面中点击 <span class="k">允许</span>（或 <span class="k">继续</span>）。</li>
+  </ol>
+  <div class="note"><b>出现“尚未验证此应用”页面的原因</b>因为在自己云端硬盘中创建的副本没有经过 Google 审核。页面上显示的开发者地址是创建副本的老师本人的账号。点击蓝色的 [返回安全页面] 会取消操作，请不要点击。</div>
+  <div class="warn"><b>看不到 [任何人] 时</b>这是学校 Google 账号禁止了该选项的情况。请用个人 Google 账号重新操作。</div>
+
+  <h3>第 3 步. 粘贴网址</h3>
+  <ol class="steps">
+    <li>在部署完成的窗口中，点击“Web 应用网址”下方的 <span class="k">复制</span>。网址的形式是 <span class="k">https://script.google.com/macros/s/…/exec</span>。</li>
+    <li>粘贴到初次设置页面的网址栏中，点击 <span class="k">确认并保存</span>。</li>
+    <li>点击 <span class="k">打开控制台</span>。</li>
+  </ol>
+
+  <h3>设定教师用密码</h3>
+  <p>第一次打开控制台时要设定教师用密码。请设为 6 位以上。以后进入控制台时输入这个密码。</p>
+  <p>从 2.1.1 起，前面粘贴的网址会传给副本，所以在这个页面只需设定密码。如果同时出现网址栏，请把同一个网址再粘贴一次。</p>
+  <div class="note"><b>忘记密码时</b>在副本（Google 表格）的菜单 <span class="k">Keulgyeol Studio</span> &gt; <span class="k">设置或重置教师密码</span> 中重新设定。</div>
+
+  <h3>以后的打开方法</h3>
+  <ul>
+    <li><b>Mac</b>：右键点击程序坞中的 Keulgyeol Studio 图标，点击 <span class="k">选项</span> &gt; <span class="k">在程序坞中保留</span>，以后随时可以用这个图标打开控制台。</li>
+    <li><b>Windows</b>：双击桌面上的图标。</li>
+    <li><b>Linux</b>：在应用列表中找到并点击。</li>
+  </ul>
+  <p>用完之后，点击程序窗口中的 <span class="k">关闭 Keulgyeol Studio</span>。</p>
+
+  <h3>更换了电脑或重新安装时</h3>
+  <p>请不要重新创建。点击初次设置页面的 <span class="k">重新连接以前的控制台</span>，作业和学生文章就会原样接续下来。</p>
+  <ol class="steps">
+    <li>点击 <span class="k">在我的云端硬盘中查找</span>，打开 <span class="k">글결 스튜디오 v2</span> 表格。</li>
+    <li>在表格菜单中点击 <span class="k">Keulgyeol Studio</span> &gt; <span class="k">查看我的控制台地址</span>。</li>
+    <li>复制显示的网址并粘贴，然后点击 <span class="k">确认并连接</span>。粘贴学生链接也可以。</li>
+  </ol>
+  <h3>提示“当前连接的仪表板是旧版”时</h3>
+  <p>如果连接的是最初发布时（2.0.x）创建的副本，点击图标时会先出现这个提示。旧副本不会出现新功能，也无法用 <span class="k">更新</span> 按钮获取。</p>
+  <ul>
+    <li><span class="k">重新设置</span>：把初次设置的三个步骤重新做一遍，创建新副本。此后只需一个按钮就能更新。旧副本和其中的文章会原样留在云端硬盘中。</li>
+    <li><span class="k">照旧打开当前的</span>：仅这一次打开旧控制台。</li>
+    <li><span class="k">不再显示此提示</span>：打算继续使用旧控制台时点击。</li>
+  </ul>
+  <p>从 2.3.2 起出现。</p>
+
+  <p>界面语言在初次设置页面的上方选择：韩语、英语、日语、德语、中文。</p>
+</section>
+
+<section id="assign">
+  <h2><span class="n">4</span>创建作业</h2>
+  <p class="lead">填写作业名称和题目后，会在自己的云端硬盘中创建作业文件夹、学生文档库和检查表，并给出发给学生的链接。</p>
+  <figure><img src="manual-img/17.jpg" alt="新建写作作业窗口。可以看到作业名称、题目、全屏锁定、外部粘贴策略、互相阅读选项" loading="lazy"></figure>
+  <ol class="steps">
+    <li>点击控制台右上角的 <span class="k">新建作业</span>。</li>
+    <li>填写作业名称。</li>
+    <li>填写题目。可以用 <span class="k">+ 添加题目</span> 创建多个题目，每个题目还可以附上“书写要求·建议篇幅”。</li>
+    <li>设定下面的选项。</li>
+    <li>点击 <span class="k">创建文件夹并发放学生用链接</span>。</li>
+  </ol>
+  <table>
+    <tr><th>选项</th><th>含义</th></tr>
+    <tr><td>全屏专注锁定</td><td>学生开始写作后进入全屏。离开窗口时稿件会被锁定，并记录这件事。</td></tr>
+    <tr><td>外部粘贴</td><td>“允许并记录”会接受粘贴的文字，但标出那一部分。“彻底拦截”会禁止粘贴本身，只记录尝试。</td></tr>
+    <tr><td>互相阅读</td><td>写作时一起看、写完后阅读并留言、隐藏姓名。可以不选，以后也能更改。请参见<a href="#peer">第 12 章</a>。</td></tr>
+  </table>
+
+  <div class="warn"><b>请每个班创建一个作业</b>一个作业由一个班（20~30 人）进入比较合适。由于采用保存到 Google 表格的方式，一个作业中学生过多时，加载页面或开放、关闭书写会花很长时间。如果多个班做同一个作业，请为每个班分别创建作业。</div>
+
+  <h3>复制作业（给其他班布置同样的作业）</h3>
+  <ol class="steps">
+    <li>在控制台中打开要复制的作业，点击 <span class="k">复制作业</span>。</li>
+    <li>会出现已原样填好题目和选项的窗口。只需更改作业名称。例：把“改变学校图书馆的提案(1-1)”改为“改变学校图书馆的提案(1-2)”。</li>
+    <li>点击 <span class="k">创建文件夹并发放学生用链接</span>。会创建新作业和新的学生用链接。</li>
+  </ol>
+  <p>反馈设置和评分设置也会一并复制。学生和学生的文章不会被复制。从 2.2.2 起可以使用。</p>
+
+  <h3>用收集的文章创建作业（导入在别处收到的文章）</h3>
+  <p>学生在 Keulgyeol Studio 以外的地方写的文章也可以导入，进行反馈和评分。只要以 Google 文档的形式集中放在 Google 云端硬盘的一个文件夹里即可。一个文档就是一名学生的文章。文章只在老师的云端硬盘内部移动，拆分时不使用 AI。</p>
+  <figure><img src="manual-img/24.jpg" alt="用收集的文章创建作业窗口。可以看到文件夹网址、选择作为一题放入还是拆分放入、选择题目标题、预览、学生列表、导入按钮" loading="lazy"><figcaption>用收集的文章创建作业窗口</figcaption></figure>
+  <ol class="steps">
+    <li>如果一个作业也没有，点击首页的 <span class="k">用收集的文章创建作业</span>。如果已有作业，点击 <span class="k">导入文章</span>，选择“创建新作业并放入”。</li>
+    <li>粘贴存放学生文章的云端硬盘文件夹的网址，点击 <span class="k">读取文件夹</span>。必须是创建这个控制台的 Google 账号能够查看的文件夹。</li>
+    <li>填写作业名称，在“整篇文章作为一题”和“按活动单的各栏分成题目”中选择一个。</li>
+    <li>如果作为一题放入，请把实际布置给学生的题目写在题目栏中。AI 会以这道题目为准进行反馈和评分。</li>
+    <li>如果拆分放入，多份学生文档中内容相同的行会以列表显示。从中选择要用作题目标题的行。列表中没有时，用 <span class="k">添加标题</span> 直接填写。</li>
+    <li>点击 <span class="k">用第一名学生的文章预览</span>，确认文章是怎样按题目拆分的。</li>
+    <li>在下方的列表中确认学号和姓名。这些是从文件名或文档内的学号·姓名栏读取的，有错的栏请改正。</li>
+    <li>点击 <span class="k">创建作业并导入○人</span>。每次四人一起导入，三十人大约需要一分半钟。结束之前不要关闭窗口。</li>
+  </ol>
+  <table>
+    <tr><th>拆分放入时的规则</th><th>含义</th></tr>
+    <tr><td>题目标题</td><td>必须与学生文档中写的标题完全相同。前面的编号（1. 2.）和空格可以不同。一个标题与下一个标题之间的文字就是那道题的答案。</td></tr>
+    <tr><td>标题正下方的说明句</td><td>即使不选，也会从答案中去掉，并作为那道题的书写要求放入。</td></tr>
+    <tr><td>第一个标题之前的文字</td><td>去掉学号和姓名所在的行，接在第一题答案的前面。</td></tr>
+    <tr><td>找不到标题的文档</td><td>不拆分，把整篇文章放入第一题，并提示“已导入（未能拆分）”。不会错误地拆分放入。</td></tr>
+  </table>
+  <ul>
+    <li>要放入已有的作业，请打开那个作业，在 <span class="k">导入文章</span> 中选择“放入当前打开的作业”。有两道以上题目的作业，按那个作业的题目标题拆分放入。</li>
+    <li>文件名如果是“20312 Kim Gasang”“2-3-12 Kim Gasang”这样的形式，就能识别学号和姓名（也能识别韩语的“2학년 3반 12번 …”形式）。姓名只有是韩文或拉丁字母时才能识别。汉字姓名会留空，请在列表中填写。</li>
+    <li>已有的学号会跳过。不是 Google 文档的文件（Hangul、Word、PDF）无法导入，请先转换为 Google 文档。</li>
+    <li>导入的文章在名单中标为“导入的文章”，并处于已提交状态。没有写作过程的记录（粘贴、离开窗口、回放）。</li>
+    <li>导入的学生的密码被设为谁也不知道的值。要让该学生接着写，请用 <span class="k">新建密码</span> 给一个新密码。</li>
+  </ul>
+  <div class="warn"><b>如果是要与其他老师分享的文章</b>把学生文章交给别人之前，请把学号和姓名换成虚构的，并检查文章中是否有能认出某个人的内容。</div>
+  <p>[导入文章] 从 2.3.2 起可以使用，[用收集的文章创建作业] 和按题目拆分从 2.3.4 起可以使用。</p>
+
+  <h3>归档已结束的作业</h3>
+  <p>每个班都创建作业，作业就会变多，不容易找。全部评价完的作业可以归档。</p>
+  <ol class="steps">
+    <li>在控制台中打开要归档的作业，点击 <span class="k">归档作业</span>。</li>
+    <li>它会从作业选择框中移除，书写也会截止。云端硬盘中的作业文件夹会移到 <span class="k">글결 스튜디오 보관함</span> 文件夹（归档文件夹，名称以韩语显示）。</li>
+    <li>要再次查看，点击作业选择框旁边的 <span class="k">已归档的作业</span>，然后点击 <span class="k">取回</span>。</li>
+  </ol>
+  <p>归档后，学生文章、反馈和检查表都不会被删除。学生可以继续查看收到的反馈，但不能修改文章。取回的作业会以书写已截止的状态回来，要让学生继续写，请点击 [截止书写(锁定)] 来开放。只有创建作业的老师可以归档，从 2.2.2 起可以使用。</p>
+
+  <h3>把链接发给学生</h3>
+  <ul>
+    <li><span class="k">复制链接</span>：复制“发给学生的链接”，贴到班级聊天群或课堂资料中。</li>
+    <li><span class="k">QR 码</span>：在屏幕上放大显示 QR 码。</li>
+    <li><span class="k">学生页面预览</span>：在新窗口中打开学生将看到的页面。</li>
+  </ul>
+
+  <h3>创建作业之后可以更改的内容</h3>
+  <table>
+    <tr><th>按钮</th><th>作用</th></tr>
+    <tr><td>允许书写中 / 截止书写(锁定)</td><td>决定学生能否写作和保存。时间结束后点击锁定。</td></tr>
+    <tr><td>全屏锁定</td><td>作业进行中也可以打开和关闭。</td></tr>
+    <tr><td>外部复制粘贴：记录模式 / 拦截模式</td><td>作业进行中也可以更改。</td></tr>
+    <tr><td>导入文章</td><td>把集中放在云端硬盘文件夹里的学生文章（Google 文档）导入这个作业或新作业。</td></tr>
+    <tr><td>题目设置</td><td>修改题目的文字和要求，或增加、删除题目。</td></tr>
+    <tr><td>作业文件夹 · 学生文档库 · 检查电子表格</td><td>打开自己云端硬盘中相应的文件夹和表格。</td></tr>
+    <tr><td>更改部署网址</td><td>重新部署导致网址改变时，重新登记。</td></tr>
+  </table>
+  <p>有多个作业时，在上方的作业选择栏中切换查看。</p>
+</section>
+
+<section id="student">
+  <h2><span class="n">5</span>学生页面</h2>
+  <p class="lead">学生打开链接，填写学号和姓名后就可以直接写。</p>
+  <h3>进入</h3>
+  <figure><img src="manual-img/13.jpg" alt="学生进入页面。有年级、班、号、姓名、密码栏" loading="lazy"></figure>
+  <ul>
+    <li>填写年级、班、号、姓名。</li>
+    <li>密码是学生第一次进入时自己设定的 4~8 位数字。退出后用同一个密码再次进入，接着写。</li>
+    <li>学生忘记密码时，老师在控制台中点击该学生，再点击 <span class="k">新建密码</span>，把新密码告诉学生。</li>
+    <li>如果学生误用别的班或号进入，那个号的学生就进不来。老师在控制台中点击进错的学生，用 <span class="k">修改学号或姓名</span> 改正。写好的文章、反馈和密码都原样保留，正在写作的学生可以照常接着写。</li>
+    <li>完全建错的学生用 <span class="k">删除学生</span> 删除。文章、记录和反馈会一并删除，学生的 Google 文档会进入云端硬盘的回收站。只有创建作业的老师可以删除。</li>
+  </ul>
+  <div class="note"><b>请不要在检查表中直接删除</b>即使手动删除表格中的名单行或云端硬盘中的文档，在控制台中也不会消失。请使用控制台的 <span class="k">删除学生</span>。这两项功能从 2.2.2 起可以使用。</div>
+
+  <h3>写作</h3>
+  <figure><img src="manual-img/14.jpg" alt="学生写作页面。可以看到各题的稿件栏和上方的字数、保存状态、各个按钮" loading="lazy"></figure>
+  <table>
+    <tr><th>页面上的内容</th><th>说明</th></tr>
+    <tr><td>各题的稿件栏</td><td>每道题分开写。题目旁边显示字数（包括不含空格的字数）。</td></tr>
+    <tr><td>明朝体 · 宋体 · 黑体，字- · 字+</td><td>更改字体和字号。</td></tr>
+    <tr><td>保存</td><td>写作过程中文章会自动保存。也可以自己点击保存。</td></tr>
+    <tr><td>复制我的文章</td><td>复制自己的文章。</td></tr>
+    <tr><td>提交</td><td>表示已经写完。老师的页面上会显示提交时间。书写开放期间可以修改后重新提交。</td></tr>
+    <tr><td>退出</td><td>保存后退出。</td></tr>
+  </table>
+  <h4>被记录的内容</h4>
+  <ul>
+    <li>每分钟写的量、实际写作的时间</li>
+    <li>从外部粘贴的次数和字数、那一部分的位置</li>
+    <li>切到其他窗口的次数和时间、离开全屏的情况</li>
+  </ul>
+  <p>全屏锁定打开时，离开窗口的瞬间稿件就会被锁定，学生点击 <span class="k">继续写</span> 返回。</p>
+  <h4>在其他设备上接着写时</h4>
+  <p>如果设备上留存的文章与已保存的文章不同，会让学生在 <span class="k">用这台设备上的文章继续写</span> 和 <span class="k">用已保存的文章继续写</span> 之间选择。</p>
+
+  <h3>查看反馈</h3>
+  <figure><img src="manual-img/15.jpg" alt="学生看到的反馈。可以看到总评、优点、待提高之处以及从自己文章中摘出的语句" loading="lazy"></figure>
+  <ul>
+    <li>只显示老师已发还的反馈。草稿不会显示。</li>
+    <li>分数和等级只有在老师决定显示时才会出现在“评分”部分。</li>
+    <li>收到多次反馈时，按次数分别查看。</li>
+    <li>学生也可以使用 <span class="k">打印反馈</span>、<span class="k">打印我的文章</span>、<span class="k">打印稿纸</span>、<span class="k">打印成长记录表</span>。</li>
+  </ul>
+</section>
+
+<section id="dash">
+  <h2><span class="n">6</span>看懂控制台</h2>
+  <p class="lead">在一个页面上查看一个作业的全部学生。页面每 10 秒刷新一次（关闭“实时更新”则停止）。</p>
+  <figure><img src="manual-img/01.jpg" alt="教师控制台。可以看到发给学生的链接、摘要卡片、学生名单、AI 登录和反馈设置按钮" loading="lazy"></figure>
+
+  <h3>判定标记</h3>
+  <p>判定是帮您挑出应先查看的文章的标记。它不是学生有不当行为的结论。请查看记录，并与学生交谈确认。</p>
+  <table>
+    <tr><th>标记</th><th>出现的条件</th></tr>
+    <tr><td>正常书写</td><td>不符合下面任何一项</td></tr>
+    <tr><td>需要确认</td><td>外部粘贴 1 次、被拦截的粘贴尝试 1 次、离开全屏 1 次以上、离开窗口 3 次以上，符合其中之一。或者与写作时间相比，文字增加得过多（“记录与文章不符”）</td></tr>
+    <tr><td>疑似复制粘贴</td><td>从外部粘贴的文字达 30 字以上、外部粘贴 2 次以上、被拦截的粘贴尝试 2 次以上、粘贴的文字占全文 15% 以上，符合其中之一</td></tr>
+    <tr><td>开始前</td><td>只是进入，还没有写</td></tr>
+    <tr><td>导入的文章</td><td>与判定并排显示的标记。表示这是从别处收到后导入的文章，没有写作过程的记录。</td></tr>
+  </table>
+  <h3>名单的各列</h3>
+  <ul>
+    <li><b>篇幅</b>：到目前为止写的字数</li>
+    <li><b>写作节奏</b>：一根柱表示写作的 1 分钟。粘贴的时刻显示为红色柱。</li>
+    <li><b>外部复制粘贴 · 离开画面</b>：次数和字数</li>
+    <li><b>提交 · 反馈</b>：书写中、提交时间、草稿、已发还和分数</li>
+  </ul>
+  <p>用名单上方的 <span class="k">全部</span>、<span class="k">疑似复制粘贴</span>、<span class="k">需要确认</span>、<span class="k">正常</span> 筛选查看，在搜索栏中按姓名或学号查找。</p>
+
+  <h3>查看一名学生</h3>
+  <p>在名单中点击学生，右侧会打开四个标签页。</p>
+  <h4>稿件与记录</h4>
+  <figure><img src="manual-img/02.jpg" alt="一名学生的稿件与记录。可以看到篇幅、实际写作时间、外部粘贴、离开画面的数值和各题的稿件" loading="lazy"></figure>
+  <p>在各题的稿件中，从外部粘贴的部分用下划线标出。长文章可以在栏内滚动看到末尾。用 <span class="k">打开 Google 文档原文</span> 打开保存在自己云端硬盘中的文档。</p>
+  <h4>写作过程回放</h4>
+  <figure><img src="manual-img/12.jpg" alt="写作过程回放。可以看到播放按钮、速度、字数增长的图表" loading="lazy"></figure>
+  <p>以 2 倍、8 倍、30 倍播放文章的写作过程。可以看到删掉的句子、修改过的地方、停顿的时间。点击 <span class="k">下一处粘贴</span> 可直接跳到粘贴的时刻。</p>
+  <p>其余两个标签页中，“反馈 · 评分”在<a href="#make">第 10 章</a>说明，“修改前·后”在<a href="#revise">第 11 章</a>说明。</p>
+
+  <h3>界面颜色</h3>
+  <p>用上方的彩色圆点在六种界面颜色中选择。</p>
+</section>
+
+<section id="ai">
+  <h2><span class="n">7</span>连接 AI</h2>
+  <p class="lead">AI 功能经由安装在老师电脑上的 Keulgyeol Studio，用老师订阅的 AI 运行。</p>
+  <figure><img src="manual-img/06.jpg" alt="AI 连接窗口。可以看到连接按钮，以及在 Claude、GPT、Antigravity 中选择的栏" loading="lazy"></figure>
+  <ol class="steps">
+    <li>在控制台中点击 <span class="k">AI 登录</span>。会弹出一个小窗口。</li>
+    <li>点击 <span class="k">连接</span>。只有在刚刚在控制台中点击了 [AI 登录] 时才连接。</li>
+    <li>选择要用的 AI，在该 AI 公司的官方登录页面登录。Keulgyeol 不会查看或保存密码。</li>
+    <li>确认“已设置为不将我的文章用于 AI 训练”并勾选。勾选后才能使用。</li>
+    <li>让这个窗口保持打开，回到控制台。关闭它连接就会断开。</li>
+  </ol>
+  <ul>
+    <li>在 Claude、GPT、Gemini 中选择。Gemini 以“Antigravity”这个名称显示。</li>
+    <li>在所选的 AI 中可以更换模型。</li>
+    <li>达到使用额度时，用 <span class="k">使用此 AI</span> 选择其他 AI 继续。</li>
+    <li>电脑上没有该 AI 的官方程序时，会出现 <span class="k">安装</span>。</li>
+  </ul>
+</section>
+
+<section id="fbset">
+  <h2><span class="n">8</span>反馈设置</h2>
+  <p class="lead">在控制台的 <span class="k">反馈设置</span> 中设定发还给学生的评语的类型、深度和语气。每个作业分别保存。</p>
+  <figure><img src="manual-img/03.jpg" alt="反馈设置窗口的反馈部分。选择反馈类型和说明的深度" loading="lazy"></figure>
+  <h3>反馈类型</h3>
+  <table>
+    <tr><th>类型</th><th>内容</th></tr>
+    <tr><td>优点 · 待提高之处</td><td>默认。通看全文，指出写得好的地方和需要修改的地方。如果有作为依据的语句，会以小字附在评语下方。</td></tr>
+    <tr><td>按评分标准反馈</td><td>对上传的评分标准表中的每条标准各说一句（需要有标准表）</td></tr>
+    <tr><td>接下来要做的事</td><td>修改时首先要做的事</td></tr>
+    <tr><td>逐句评语</td><td>红笔批改。在学生文章上画线，并在旁边写评语。写得好的地方用绿色波浪线，需要修改的地方用红色直线。上传了评分标准表时，会对照那些标准画线，每条评语都附上相应标准的名称。</td></tr>
+    <tr><td>启发思考的问题</td><td>不给答案、让学生自己思考的问题</td></tr>
+    <tr><td>逻辑与依据</td><td>主张与依据是否衔接</td></tr>
+    <tr><td>文章结构</td><td>段落与行文</td></tr>
+    <tr><td>句子与拼写</td><td>句子表达与拼写</td></tr>
+    <tr><td>读者的反应</td><td>读的人会怎样理解</td></tr>
+  </table>
+  <div class="warn"><b>请只选两三种</b>选得太多，会超出学生能读完并修改的量，效果反而下降。选四种以上时，提示会变成黄色。</div>
+  <h3>其他设置</h3>
+  <table>
+    <tr><th>设置</th><th>含义</th></tr>
+    <tr><td>说明的深度</td><td>简要、普通、详细。提高级别并不会使指正更严格。说明会更详细，条数略有增加。</td></tr>
+    <tr><td>语气</td><td>亲切地、平实地</td></tr>
+    <tr><td>年级</td><td>例：高中一年级。用该年级听得懂的话来写。</td></tr>
+    <tr><td>发还时开放修改</td><td>让收到反馈的学生可以修改文章后重新提交。</td></tr>
+  </table>
+  <h3>共用资料</h3>
+  <p>反馈和评分都会用到。</p>
+  <ul>
+    <li><b>评分标准表</b>：直接填写或上传文件。可以上传照片、PDF、Excel（XLSX）、CSV、HWP、HWPX、DOCX，并用 <span class="k">上传文件并用 AI 整理</span> 或 <span class="k">用 AI 整理填写的文字</span> 加以整理。照片和 PDF 只能在 Mac 上读取。文字在自己的电脑上识别。</li>
+    <li><b>参考答案、认可的答案、扣分条件</b>：有的话请填写。</li>
+    <li><b>对 AI 的补充要求</b>：与上面所选的类型、深度或语气不一致时，优先遵循这里填写的内容。评分要素和分值无法更改。</li>
+    <li><b>一并遮盖的词</b>：学生姓名和学号、电话号码、学校名称会自动遮盖。其他要遮盖的词（街区名称、其他班学生的姓名等）请用逗号分隔填写。</li>
+  </ul>
+  <div class="note"><b>不让 AI 做的事</b>不让 AI 替学生改写文章，不让它判定是谁写的，也不让它推测学生的性格、能力或家庭境况。并已设定为：不把学生文章中没有的内容说成有，也不引用不存在的句子。</div>
+</section>
+
+<section id="score">
+  <h2><span class="n">9</span>评分设置</h2>
+  <p class="lead">在同一个窗口中打开“论述题评分”，就会展开设定评分方式和评分要素的栏。也可以不做反馈只评分。</p>
+  <figure><img src="manual-img/04.jpg" alt="选择评分方式。条件确认型、基准答卷评分、评分两次三个选项和基准答卷栏" loading="lazy"></figure>
+  <h3>三种评分方式</h3>
+  <p>按需选择。一个也不选时，以“分数型”评分，即每个要素从 0 分到满分值之间给部分分数。</p>
+  <table>
+    <tr><th>方式</th><th>作用</th><th>适用情况</th></tr>
+    <tr><td>条件确认型</td><td>写下的条件全部满足则得全部分值，缺少任何一条则为 0 分</td><td>按条件是否满足来评分的论述题</td></tr>
+    <tr><td>基准答卷评分</td><td>放入老师亲自评过分的答卷以及各要素的分数·理由，AI 就会向这个尺度看齐</td><td>想让评分符合老师自己的评分尺度时</td></tr>
+    <tr><td>评分两次</td><td>向 AI 询问两次，分数不一致的要素留空分数，转为“需要确认”。AI 使用量会多耗一次的量</td><td>想挑出 AI 拿不准的答卷时</td></tr>
+  </table>
+  <p>基准答卷最多放三篇。建议放入正好位于分数界线之上和之下的两篇。</p>
+
+  <h3>评分要素</h3>
+  <figure><img src="manual-img/05.jpg" alt="评分要素表。填写要素名称、分值、题目、方式、标准" loading="lazy"></figure>
+  <ul>
+    <li>每个要素填写<b>名称、分值、题目、方式、标准</b>。</li>
+    <li><b>分数型</b>要素在标准栏中填写各分数对应的水平。</li>
+    <li><b>条件确认型</b>要素把必须满足的条件一行写一条。每个要素可以分别更改方式。</li>
+    <li>用 <span class="k">添加评分要素</span> 增加行；如果已上传评分标准表，用 <span class="k">从标准表导入</span> 一次填好。</li>
+    <li><b>向学生显示分数和等级</b>：关闭后，学生只能看到反馈。</li>
+  </ul>
+  <h3>检查评分结果的机制</h3>
+  <ul>
+    <li>评分和反馈分别向 AI 询问。这是为了不让语气或说明的深度影响分数。</li>
+    <li>AI 把题目的答案读到最后，然后对每个要素分别写出<b>已满足的条件</b>和<b>未满足的条件</b>，之后再确定分数。不是满分时，会在理由中说明与上一档分数的分界点。</li>
+    <li><b>作为依据的语句</b>最多显示三处，只是判断时所用内容的一部分。并不是只看一句话就评分。</li>
+    <li>程序会核对 AI 举出的依据语句是否真的在学生文章中。</li>
+    <li>依据不在文章中，或分数超出分值时，会把该要素的分数留空，并标为“需要确认”。</li>
+  </ul>
+</section>
+
+<section id="make">
+  <h2><span class="n">10</span>生成并发还反馈</h2>
+  <p class="lead">选择学生，确认要发送给 AI 的文章，修改草稿后发还。</p>
+  <h3>生成</h3>
+  <ol class="steps">
+    <li>在名单中勾选学生。点击 <span class="k">选择新提交的学生</span>，可以一次选中已提交但尚未生成反馈的学生。</li>
+    <li>点击 <span class="k">为所选○人生成反馈</span>。</li>
+    <li>会弹出“确认要发送给 AI 的文章”窗口。只有看到的这些文字会原样发给 AI。确认没有残留的个人信息后再发送。</li>
+  </ol>
+  <figure><img src="manual-img/07.jpg" alt="发送给 AI 之前的确认窗口。原样显示姓名被遮盖成 [姓名1] 这类标记的文章" loading="lazy"></figure>
+  <p>只处理一名学生时，在该学生的“反馈 · 评分”标签页中点击 <span class="k">生成 AI 反馈</span>。不用 AI 时，点击 <span class="k">亲自写</span>。</p>
+
+  <h3>修改草稿</h3>
+  <figure><img src="manual-img/08.jpg" alt="评分结果。显示各要素的分数和依据，可以修改分数" loading="lazy"></figure>
+  <figure><img src="manual-img/09.jpg" alt="反馈结果。总评、优点、待提高之处可以逐句修改" loading="lazy"></figure>
+  <ul>
+    <li>结果分为“评分”和“反馈”两部分显示。</li>
+    <li>可以直接修改分数、理由和反馈的句子。修改的内容会自动保存。</li>
+    <li>评分栏中先显示理由，其下依次显示已满足的条件（○）、未满足的条件（△）、作为依据的语句。</li>
+    <li>如果选择了逐句评语，会先显示在学生文章上画好线的样子。在它下面可以修改、添加或删除要画线的语句、是写得好还是需要修改、相应的评分标准、评语。这与学生收到的样子相同。</li>
+    <li>已满足和未满足的条件、细致的批改，要在自己电脑上的 Keulgyeol Studio 应用为 2.3.0 或以上时才会出现。应用上方出现新版本提示时，请重新下载安装文件并安装。</li>
+    <li>用 <span class="k">+ 添加</span> 补充老师的意见，不需要的项目可以删除。</li>
+    <li>标有“需要确认”的要素，分数是空的。请阅读文章后亲自填入。</li>
+    <li>不满意时，用 <span class="k">重新生成</span> 获取新的草稿。</li>
+    <li>生成反馈之后学生又修改了文章的话，会告知这一情况。</li>
+  </ul>
+
+  <h3>发还</h3>
+  <ul>
+    <li>在点击 <span class="k">发还</span> 之前，学生什么也看不到。</li>
+    <li>可以勾选多人一次发还。</li>
+    <li>发还时设定“显示分数和等级”和“开放修改”。以后可以用 <span class="k">更改设置后重新发还</span> 更改。</li>
+    <li>发还之后再修改，也会立即反映到学生页面。</li>
+  </ul>
+  <h3>第二次反馈</h3>
+  <p>要对学生修改后的文章再次反馈，点击 <span class="k">亲自写下一次反馈</span>，或用 AI 重新生成。之前发还的内容会作为“以往反馈”保留，学生按次数分别查看。</p>
+</section>
+
+<section id="revise">
+  <h2><span class="n">11</span>修改文章与修改前·后</h2>
+  <p class="lead">收到反馈的学生修改文章并重新提交后，可以把最初的文章和修改后的文章并排查看。</p>
+  <figure><img src="manual-img/11.jpg" alt="修改前·后对比。最初的文章和修改后的文章并排放置，删掉的词和新写的词用颜色标出" loading="lazy"></figure>
+  <ul>
+    <li>学生看过反馈后修改文章，点击 <span class="k">提交修改后的文章</span>。</li>
+    <li>老师在学生的“修改前·后”标签页中，以数字查看字数、句数、增加的字和删减的字，并查看删掉的词（红色）和新写的词（绿色）。</li>
+    <li>学生在自己的页面上也能看到同样的对比。</li>
+    <li>要结束修改，勾选学生后点击 <span class="k">截止修改</span>。</li>
+  </ul>
+</section>
+
+<section id="peer">
+  <h2><span class="n">12</span>互相阅读</h2>
+  <p class="lead">让同班学生互相阅读彼此的文章。“写作时一起看”和“写完后阅读并留言”分别开启。</p>
+  <h3>在哪里开启</h3>
+  <ul>
+    <li>创建作业时：新建作业窗口下方的勾选框</li>
+    <li>已创建的作业：控制台的 <span class="k">互相阅读</span> 按钮。按钮上会显示“开”或“关”。</li>
+  </ul>
+  <figure><img src="manual-img/20.jpg" alt="互相阅读设置窗口。可以看到三个选项和学生留下的留言列表" loading="lazy"></figure>
+  <table>
+    <tr><th>选项</th><th>含义</th></tr>
+    <tr><td>写作时一起看</td><td>写作页面旁边会显示同学正在写的文章。只能阅读，禁止复制。</td></tr>
+    <tr><td>提交后阅读并留言</td><td>只有提交了自己文章的学生，才能阅读同学提交的文章并留言。</td></tr>
+    <tr><td>隐藏姓名</td><td>学生页面上显示为“作者 123”这样的形式。老师能看到真实姓名。默认开启。</td></tr>
+  </table>
+  <p>更改的设置会在学生保存文章时反映到学生页面。如果没有马上显示，请让学生刷新页面。</p>
+
+  <h3>写作时一起看</h3>
+  <figure><img src="manual-img/18.jpg" alt="学生写作页面旁边显示“一起看同学的文章”一栏" loading="lazy"></figure>
+  <ul>
+    <li>只显示同年级同班中写了文章的同学。看不到其他班的文章。</li>
+    <li>点击姓名标签会切换到那位同学的文章，显示与自己正在写的题目相同的那道题的文章。</li>
+    <li>可以用 <span class="k">收起</span> 把它收起来。</li>
+  </ul>
+
+  <h3>写完后阅读并留言</h3>
+  <figure><img src="manual-img/19.jpg" alt="阅读同学文章的页面。可以看到同学列表、文章、写留言的栏" loading="lazy"></figure>
+  <ul>
+    <li>学生提交之后，点击上方的 <span class="k">同学的文章</span> 即可打开。</li>
+    <li>显示的是同学最后提交的文章。</li>
+    <li>拖动选中喜欢的句子，它会一起附在留言中。可以用开头语按钮开始写留言。</li>
+    <li>留言最多 300 字，不能给自己的文章留言。自己写的留言可以删除。</li>
+    <li>在“我收到的留言”中查看收到的留言。</li>
+  </ul>
+  <h3>留言管理</h3>
+  <p><span class="k">互相阅读</span> 窗口下方会以真实姓名显示学生留下的全部留言。不恰当的留言用 <span class="k">隐藏</span> 从学生页面上隐藏。学生删除的留言，在老师这里也会以“学生已删除”保留。</p>
+  <div class="warn"><b>如果只想让学生阅读</b>提交之后学生仍然可以修改文章并重新提交。如果不是想让学生读了同学的文章后再修改，请在开始阅读之前点击 [允许书写中]，改为“截止书写(锁定)”。</div>
+</section>
+
+<section id="co">
+  <h2><span class="n">13</span>协作查看（同事教师）</h2>
+  <p class="lead">同事老师用链接和密码进入我的一个作业，一起查看学生文章，一起做反馈和评分。从 2.2 起可以使用。</p>
+  <div class="note"><b>与“分发程序”不同</b>“与同事教师分享”按钮和安装文件，是让其他老师在自己的云端硬盘中创建自己的副本、各自使用。“协作查看”则是一起查看我的作业中相同的学生文章。</div>
+
+  <h3>邀请（创建作业的老师）</h3>
+  <figure><img src="manual-img/21.jpg" alt="协作查看窗口。可以看到开启勾选框、密码栏、发给同事的链接、已进入的老师列表" loading="lazy"></figure>
+  <ol class="steps">
+    <li>点击控制台的 <span class="k">协作查看</span> 按钮。</li>
+    <li>勾选“与同事一起查看此作业”。</li>
+    <li>设定协作密码。须为 6 位以上，并且与自己的教师用密码不同。</li>
+    <li>点击 <span class="k">保存</span> 后会出现链接。用 <span class="k">复制链接</span> 复制后发给同事老师。</li>
+    <li>密码请通过与链接不同的途径另行告知。只有链接是进不来的。</li>
+  </ol>
+  <ul>
+    <li>取消勾选并保存后，已经进入的老师也会立即断开。</li>
+    <li>更改密码后链接也会重新生成，之前进入的老师必须用新链接重新进入。</li>
+    <li>在“已进入的老师”中查看谁在什么时候进入过。</li>
+  </ul>
+
+  <h3>进入（同事老师）</h3>
+  <ol class="steps">
+    <li>在浏览器中打开收到的链接。</li>
+    <li>输入姓名和协作密码，点击 <span class="k">进入</span>。姓名用于显示是谁修改了反馈。</li>
+    <li>要生成 AI 反馈和评分，请在自己的电脑上安装 Keulgyeol Studio，在程序保持运行的状态下点击控制台的 <span class="k">AI 登录</span>。AI 用那位老师自己的订阅运行。</li>
+  </ol>
+  <p>进入一次后保持 12 小时。之后需要重新输入密码。</p>
+  <figure><img src="manual-img/22.jpg" alt="协作教师的控制台。上方有姓名标签，可以看到一个作业的学生名单和反馈" loading="lazy"></figure>
+
+  <h3>能做的事和不能做的事</h3>
+  <table>
+    <tr><th>能做的事</th><th>不能做的事</th></tr>
+    <tr><td>查看学生文章和写作记录、写作过程回放、修改前·后<br>更改反馈设置<br>生成、修改、发还 AI 反馈和评分<br>互相阅读设置和隐藏留言<br>打印和保存 CSV<br>为学生新建密码</td><td>创建新作业<br>更改题目、允许书写、全屏、粘贴设置<br>查看其他作业<br>打开云端硬盘中的文件夹、表格、Google 文档<br>更新、更改部署网址<br>更改协作查看的邀请</td></tr>
+  </table>
+  <ul>
+    <li>学生文章只存在于创建作业的老师的 Google 云端硬盘中。不共享云端硬盘。</li>
+    <li>协作教师修改或发还反馈时，其姓名会记录在反馈中。</li>
+    <li>两位老师同时修改同一名学生的反馈时，后保存的内容会留下。建议把学生分开各自负责。</li>
+  </ul>
+  <div class="warn"><b>个人信息责任</b>协作教师能看到该作业全部学生的姓名和文章。请只把链接和密码交给教同一批学生的老师。</div>
+</section>
+
+<section id="print">
+  <h2><span class="n">14</span>打印与导出</h2>
+  <p class="lead">在控制台的 <span class="k">打印</span> 中选择种类和对象，然后打印或保存为文件。</p>
+  <figure><img src="manual-img/10.jpg" alt="打印窗口。选择反馈单、成长记录表、评分结果单、文集、稿纸等" loading="lazy"></figure>
+  <table>
+    <tr><th>种类</th><th>内容</th></tr>
+    <tr><td>反馈单</td><td>不含分数，只有反馈。有逐句评语时，会一并输出画了线的学生文章。</td></tr>
+    <tr><td>批改稿</td><td>在学生文章上画线并编号，右侧附上评语（仅限已生成逐句评语的学生）</td></tr>
+    <tr><td>评分结果单</td><td>各要素的分数与理由</td></tr>
+    <tr><td>成长记录表</td><td>把最初写的文章和修改后的文章并排放置，标出变化的地方</td></tr>
+    <tr><td>文集</td><td>仅学生文章，如同文集</td></tr>
+    <tr><td>稿纸</td><td>把学生文章誊写到 20×20 稿纸上</td></tr>
+    <tr><td>过程记录表</td><td>写作时间与粘贴记录</td></tr>
+    <tr><td>班级分数表</td><td>把全班各要素的分数放在一张表中</td></tr>
+  </table>
+  <ul>
+    <li><b>对象</b>：当前打开的学生、已选学生、当前名单中显示的学生、全部学生</li>
+    <li><b>文章</b>：最后的文章或最初写的文章</li>
+    <li><b>选项</b>：不含姓名，仅学号；不含分数和等级；添加教师备注</li>
+    <li><b>导出</b>：<span class="k">打印 · PDF</span>、<span class="k">Word 文件</span>、<span class="k">HTML 文件</span>。班级分数表还可以 <span class="k">保存 CSV</span> 和 <span class="k">写入检查表</span>（检查电子表格的 [评分结果] 标签页）。</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2><span class="n">15</span>个人信息保护</h2>
+  <p class="lead">学生的姓名和学号不会发送给 AI。</p>
+  <ul>
+    <li><b>保存位置</b>：学生的文章和记录只存在于老师的 Google 云端硬盘中。制作者没有服务器，所以制作者也看不到。</li>
+    <li><b>发送前遮盖</b>：把名单中的姓名和学号、学校名称、电话号码换成 [姓名1] 这样的标记。这一步在老师的电脑内完成。</li>
+    <li><b>发送前一刻的检查</b>：只要名单中的姓名或学号还残留一处，就不发送并停下。</li>
+    <li><b>教师确认</b>：原样显示要发送的文章，点击确认后才发送。</li>
+    <li><b>还原</b>：AI 的回答返回后，把标记还原成原来的词再显示。</li>
+    <li><b>AI 训练</b>：必须确认已设置为不将自己的文章用于 AI 训练，才能使用 AI 功能。</li>
+  </ul>
+  <div class="warn"><b>无法自动遮盖的内容</b>家人的事、绰号、街区名称这类不在名单中的词无法筛除。请填写在“一并遮盖的词”中，并在发送前的确认窗口中再读一遍。</div>
+</section>
+
+<section id="update">
+  <h2><span class="n">16</span>更新</h2>
+  <p class="lead">有新版本时，控制台上会出现提示条。点击之前什么都不会改变。</p>
+  <table>
+    <tr><th>变化的部分</th><th>更新方法</th></tr>
+    <tr><td>Google 一侧（控制台、学生页面、反馈·评分设置、互相阅读、协作查看、打印）</td><td>点击提示条上的 <span class="k">更新</span>。不需要重新创建副本或重新部署。</td></tr>
+    <tr><td>电脑一侧（安装的程序、发送给 AI 的指令、AI 连接）</td><td>程序提示“有新版本了”时，用 <span class="k">下载新安装文件</span> 下载并重新安装。作业和学生文章会原样保留。</td></tr>
+  </table>
+  <ul>
+    <li>副本每小时检查一次新版本。因此刚发布的版本最长要一小时后才出现提示。要立即检查，请点击控制台最下方版本号旁边的 <span class="k">检查新版本</span>（从 2.3.3 起）。表格菜单中的 <span class="k">检查更新</span> 也有同样的作用。</li>
+    <li>更新后出现问题时，点击 <span class="k">恢复到上一个版本</span>。</li>
+    <li>版本号在控制台页面的下方。</li>
+  </ul>
+  <div class="note"><b>不出现程序新版本通知的电脑</b>在学校网络这类程序的版本检查被拦截的地方，可能不会出现通知。请在介绍页面直接下载新的安装文件并安装一次。从 2.3.6 起，被拦截时会用其他方法再检查一次。</div>
+  <div class="note"><b>如果正在使用 2.0.2 或更低版本</b>那个版本没有更新按钮。必须用新的安装文件重新安装一次，并重新创建副本。旧副本和其中的文章会原样保留。</div>
+</section>
+
+<section id="menu">
+  <h2><span class="n">17</span>Google 表格菜单</h2>
+  <p class="lead">打开副本（Google 表格）后，上方有 <span class="k">Keulgyeol Studio</span> 菜单。控制台打不开时也可以在这里操作。</p>
+  <table>
+    <tr><th>菜单</th><th>作用</th></tr>
+    <tr><td>控制台 · 作业管理</td><td>在表格内打开控制台。</td></tr>
+    <tr><td>查看当前作业链接</td><td>查看学生用链接和 QR 码。</td></tr>
+    <tr><td>查看我的控制台地址</td><td>查看控制台地址。更换电脑后重新连接时使用。</td></tr>
+    <tr><td>允许写作(当前作业) / 锁定写作(当前作业)</td><td>开放和关闭学生的写作。</td></tr>
+    <tr><td>制作分享给其他教师的副本</td><td>创建一个链接，让其他老师在自己的云端硬盘中获取空白副本。不包含我的作业和学生文章。</td></tr>
+    <tr><td>设置或重置教师密码</td><td>重新设定教师用密码。</td></tr>
+    <tr><td>检查更新</td><td>立即检查是否有新版本，并进行更新或恢复。</td></tr>
+  </table>
+  <h3>云端硬盘中生成的内容</h3>
+  <ul>
+    <li><b>作业文件夹</b>：每个作业一个</li>
+    <li><b>学生文档库</b>：每名学生一个 Google 文档</li>
+    <li><b>检查电子表格</b>：各学生的摘要、粘贴的详细记录、评分结果</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2><span class="n">18</span>遇到问题时</h2>
+  <details><summary>在 Mac 上安装文件提示“未打开”</summary><p>这是第一次打开下载的文件时每个人都会看到的画面。点击 [完成]（不要点击“移到废纸篓”），然后点击 [系统设置] &gt; [隐私与安全性] 下方的 [仍要打开]。如果看不到那一行，请再次打开安装文件让警告出现，然后重新打开设置。</p></details>
+  <details><summary>在 Windows 上出现“Windows 已保护你的电脑”</summary><p>点击 [更多信息]，会出现 [仍要运行] 按钮。</p></details>
+  <details><summary>提示“Google 尚未验证此应用”</summary><p>因为自己云端硬盘中的副本没有经过 Google 审核。点击 [高级]，再点击带下划线的 [转到 글결 스튜디오 v2]，然后点击 [允许]。</p></details>
+  <details><summary>用学校账号安装，中途被拦住</summary><p>学校或教育厅的账号，视管理员设置不同，创建副本、授予权限、以 [任何人] 部署可能被禁止。看不到 [任何人]，或者出现“管理员已阻止”之类的提示，就属于这种情况。请用个人 Google 账号（@gmail.com）重新创建副本并部署。</p></details>
+  <details><summary>用学校账号可以用，但学生进不来</summary><p>用学校账号部署时，有时会被限定为只有用同一学校的账号登录的人才能打开。请用个人 Google 账号创建副本，并以 [任何人] 部署。</p></details>
+  <details><summary>粘贴了网址，却提示不正确</summary><p>请确认网址是否以 /exec 结尾。以 /dev 结尾的测试用网址不能使用。也请确认粘贴的是不是其他副本的网址。</p></details>
+  <details><summary>学生打开链接时要求登录 Google</summary><p>这是部署时没有把访问权限设为 [任何人] 的情况。在 Apps Script 的 [部署] &gt; [管理部署] 中修改。</p></details>
+  <details><summary>学生用别人的号进入，导致那个号的学生进不来</summary><p>在控制台中点击进错的学生，用 [修改学号或姓名] 把号改正。这样那个号就空出来，原来的学生可以进入。如果要改到的号上已有其他学生，请先修改那名学生。</p></details>
+  <details><summary>在表格中删除了学生，但控制台中仍然保留着</summary><p>控制台读取的是表格中隐藏的标签页，所以即使删除可见的名单也仍会保留。请在控制台中点击该学生，再点击 [删除学生]。</p></details>
+  <details><summary>更改允许书写或加载页面要花很长时间</summary><p>一个作业中学生很多时会这样。作业请每个班（20~30 人）创建一个，其他班用 [复制作业] 另行创建。</p></details>
+  <details><summary>作业太多，不容易找</summary><p>打开已评价完的作业，点击 [归档作业]，它就会从选择框中移除。不会被删除，可以在 [已归档的作业] 中取回。</p></details>
+  <details><summary>学生忘记了密码</summary><p>在控制台中点击该学生，再点击 [新建密码]，把显示的密码告诉学生。</p></details>
+  <details><summary>多次输错密码后被拦住</summary><p>输错 10 次会暂时被拦住。请 3 分钟后再试。</p></details>
+  <details><summary>点击 [AI 登录] 后窗口不弹出或连接不上</summary><p>安装在电脑上的 Keulgyeol Studio 必须处于运行状态。点击图标启动后再点击一次。也请确认浏览器是否拦截了弹出窗口。</p></details>
+  <details><summary>提示 AI 已达到使用额度</summary><p>在 AI 连接窗口中选择其他 AI 继续，或等额度恢复后再做。</p></details>
+  <details><summary>发送被拦住（还残留未能遮盖的词）</summary><p>这是文章中还残留着名单中的姓名或学号。请把那个词加到反馈设置的“一并遮盖的词”中，然后重新发送。</p></details>
+  <details><summary>开启了互相阅读，但学生页面上看不到</summary><p>设置在学生保存文章时才会反映。请让学生刷新页面。“写完后阅读”要在该学生提交之后才会开放。</p></details>
+  <details><summary>协作查看链接提示“已无法再使用”</summary><p>这是创建作业的老师关闭了协作查看或更改了密码。请索取新链接。</p></details>
+  <details><summary>不出现更新提示</summary><p>每小时检查一次。点击控制台最下方的 [检查新版本] 或表格菜单中的 [检查更新] 即可立即检查。2.0.2 或更低版本必须重新安装。</p></details>
+  <details><summary>点击图标后打开的是旧控制台，或者变成 Google 网址，并在最上方显示一行举报提示</summary><p>这是程序还记着旧副本的网址，或者在学校网络中网址检查被拦截的情况。请在介绍页面下载新的安装文件（2.3.6 或以上）并重新安装。提示“当前连接的仪表板是旧版”时，点击 [重新设置]。</p></details>
+  <details><summary>看不到 [导入文章] 按钮</summary><p>请在页面下方确认版本是否为 2.3.2 或以上。一个作业也没有时，点击首页的 [用收集的文章创建作业]（从 2.3.4 起）。</p></details>
+  <details><summary>导入了文章，却提示“已导入（未能拆分）”</summary><p>这是在该学生的文档中找不到题目标题。可能是学生删掉或改动了标题。整篇文章已放入第一题，照此阅读并评分即可。</p></details>
+  <details><summary>导入文章时提示无法打开文件夹</summary><p>必须是创建这个控制台的 Google 账号能够查看的文件夹。请让文件夹所有者共享给您，或设为“知道链接的任何人”都可以查看，然后再试。也请确认网址中是否包含 /folders/ 。</p></details>
+  <details><summary>弄丢了控制台地址</summary><p>打开自己云端硬盘中的 [글결 스튜디오 v2] 表格，点击菜单 [Keulgyeol Studio] &gt; [查看我的控制台地址]。</p></details>
+</section>
+
+<section id="limits">
+  <h2><span class="n">19</span>需要了解的局限</h2>
+  <ul>
+    <li>AI 可能读错文章或打错分数。在发还或计入成绩之前，老师必须亲自阅读并确认。</li>
+    <li>判定标记（需要确认、疑似复制粘贴）只是依据记录给出的标记。请与学生交谈确认。</li>
+    <li>学校（教育厅）的 Google 账号，视管理员设置不同，有时无法安装、部署或让学生访问。这时必须使用个人 Google 账号。</li>
+    <li>Windows 版和 Linux 版为试用版。</li>
+    <li>从照片和 PDF 中识别文字的功能只能在 Mac 上使用。</li>
+    <li>英语、日语、德语、中文的界面以及本说明书的翻译，未能全部经过人工审阅。译本中的画面截图仍是韩语界面的原样。</li>
+    <li>由一个人制作，回复可能较慢。咨询和建议请发送到 <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a> 或 GitHub 的 Issues。</li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer>Keulgyeol Studio v2 说明书 · 制作：世明高中 李东镇 · 画面截图全部使用虚构的学生（“가상일”~“가상팔”）和虚构的文章拍摄。</footer>
+</body>
+</html>

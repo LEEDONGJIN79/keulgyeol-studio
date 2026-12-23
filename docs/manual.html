@@ -28,6 +28,8 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var
 .brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--brick);text-decoration:none;margin-right:auto}
 .btn{display:inline-block;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
 .btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+.lang{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--sub,#5e5448)}.lang select{padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
 .cover{max-width:1240px;margin:0 auto;padding:64px 24px 40px}
 .cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:0 0 18px;letter-spacing:-.01em;max-width:16em}
 .cover p{font-size:18px;color:var(--ink2);max-width:40em;margin:0 0 8px}
@@ -101,6 +103,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font
 <header class="top"><div class="in">
   <a class="brand" href="./">글결 스튜디오 v2</a>
   <a class="btn" href="./">소개 페이지</a>
+  <label class="lang"><span>언어</span><select id="lang" aria-label="언어" onchange="location.href=this.value+location.hash"><option value="manual.html" selected>한국어</option><option value="manual.en.html">English</option><option value="manual.ja.html">日本語</option><option value="manual.de.html">Deutsch</option><option value="manual.zh.html">中文</option></select></label>
   <a class="btn" href="manual.pdf" download="글결 스튜디오 v2 설명서.pdf">PDF로 받기</a>
   <a class="btn main" href="#install">설치부터 보기</a>
 </div></header>
@@ -766,7 +769,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font
     <li>학교(교육청) 구글 계정에서는 관리자 설정에 따라 설치나 배포, 학생 접속이 안 되는 경우가 있습니다. 그때는 개인 구글 계정을 써야 합니다.</li>
     <li>윈도우용과 리눅스용은 시험판입니다.</li>
     <li>사진과 PDF에서 글자를 읽는 기능은 맥에서만 됩니다.</li>
-    <li>영어, 일본어, 독일어, 중국어 화면의 번역은 사람이 다 검토하지 못했습니다. 이 설명서는 한국어로만 있습니다.</li>
+    <li>영어, 일본어, 독일어, 중국어 화면과 이 설명서의 번역은 사람이 다 검토하지 못했습니다. 번역본의 화면 사진은 한국어 화면 그대로입니다.</li>
     <li>한 사람이 만들고 있어 답이 늦을 수 있습니다. 문의와 제안은 <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a>이나 깃허브의 Issues로 보내 주세요.</li>
   </ul>
 </section>

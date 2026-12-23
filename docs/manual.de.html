@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keulgyeol Studio v2 Handbuch — von der Installation bis zu allen Funktionen</title>
+<meta name="description" content="Das Handbuch erklärt die Installation und alle Funktionen von Keulgyeol Studio v2 mit Bildschirmfotos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f0;--surface:#fdfffc;--subtle:#f4f8f3;--ink:#17231c;--ink2:#43544a;--ink3:#5f7066;
+  --line:#d8e2d8;--line2:#bccbbe;--brick:#1f4a37;--accent:#2f6f52;--soft:#e6f1ea;--cell:rgba(47,111,82,.13);
+  --red:#b91c1c;--red-bg:#fdeaea;--warn:#96440a;--warn-bg:#fdf1d8;
+  --serif:'Noto Serif KR',AppleMyungjo,Batang,serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.78;word-break:keep-all;overflow-wrap:anywhere;
+  background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(253,255,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--brick);text-decoration:none;margin-right:auto}
+.btn{display:inline-block;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+.lang{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--sub,#5e5448)}.lang select{padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
+.cover{max-width:1240px;margin:0 auto;padding:64px 24px 40px}
+.cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:0 0 18px;letter-spacing:-.01em;max-width:16em}
+.cover p{font-size:18px;color:var(--ink2);max-width:40em;margin:0 0 8px}
+.cover .meta{font-size:14px;color:var(--ink3);margin-top:22px}
+.must{max-width:1240px;margin:0 auto 8px;padding:0 24px}
+.must p{margin:0;background:var(--red-bg);border:1px solid #efc4c4;color:#7f1414;border-radius:10px;padding:14px 18px;font-weight:600}
+.lay{max-width:1240px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start}
+.toc{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px 16px 18px;font-size:14.5px}
+.toc b{display:block;font-family:var(--serif);font-size:15px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:1.5em}
+.toc li{margin:5px 0}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--brick);text-decoration:underline}
+main{min-width:0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px clamp(20px,4vw,48px) 34px;margin-bottom:26px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(25px,3.2vw,33px);line-height:1.3;margin:0 0 6px}
+h2 .n{color:var(--accent);margin-right:.4em;font-variant-numeric:tabular-nums}
+.lead{color:var(--ink2);font-size:17.5px;margin:0 0 22px;max-width:44em}
+h3{font-family:var(--serif);font-weight:700;font-size:21px;margin:38px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:24px 0 6px}
+p,li{max-width:46em}
+ul,ol{padding-left:1.35em}
+li{margin:5px 0}
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 2px 44px;margin:12px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-weight:700;font-size:15px;line-height:30px;text-align:center}
+kbd,.k{font-family:var(--sans);font-weight:700;background:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-size:.93em;white-space:nowrap}
+.note,.warn{border-radius:10px;padding:13px 17px;margin:16px 0;max-width:46em;font-size:15.5px}
+.note{background:var(--subtle);border:1px solid var(--line)}
+.warn{background:var(--warn-bg);border:1px solid #ecd49a;color:#5b3306}
+.note b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--ink3);margin-top:7px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:700}
+.scroll{overflow-x:auto}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.map div{border:1px solid var(--line2);border-radius:10px;padding:14px 16px;background:var(--subtle);font-size:15px}
+.map b{display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:4px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;max-width:46em;background:var(--subtle)}
+summary{font-weight:700;cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font-size:14px}
+@media (max-width:980px){.lay{grid-template-columns:1fr;gap:18px}.toc{position:static;max-height:none}.map{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.62}
+  .top,.noprint{display:none!important}
+  .cover{padding:60mm 0 0;page-break-after:always}
+  .cover h1{font-size:34pt}
+  .must{padding:0;margin-bottom:10mm}
+  .lay{display:block;padding:0}
+  .toc{position:static;max-height:none;border:0;padding:0;page-break-after:always;font-size:11pt}
+  .toc b{font-size:18pt;margin-bottom:6mm}
+  section{border:0;padding:0;margin:0;page-break-before:always}
+  .toc+main section:first-child{page-break-before:avoid}
+  h2{font-size:21pt} h3{font-size:14pt;page-break-after:avoid;margin-top:8mm;padding-top:5mm} h4{page-break-after:avoid}
+  figure{page-break-inside:avoid;margin:5mm 0}
+  figure img{max-height:205mm;width:auto;max-width:100%;margin:0 auto}
+  tr,.note,.warn,details,ol.steps>li{page-break-inside:avoid}
+  details{background:none} details>*{display:block!important}
+  a{color:inherit;text-decoration:none}
+  footer{padding:8mm 0 0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Keulgyeol Studio v2</a>
+  <a class="btn" href="./">Vorstellungsseite</a>
+  <label class="lang"><span>Sprache</span><select id="lang" aria-label="Sprache" onchange="location.href=this.value+location.hash"><option value="manual.html">한국어</option><option value="manual.en.html">English</option><option value="manual.ja.html">日本語</option><option value="manual.de.html" selected>Deutsch</option><option value="manual.zh.html">中文</option></select></label>
+  <a class="btn" href="manual.de.pdf" download="Keulgyeol Studio v2 Handbuch.pdf">Als PDF laden</a>
+  <a class="btn main" href="#install">Zur Installation</a>
+</div></header>
+
+<div class="cover">
+  <h1>Keulgyeol Studio v2 Handbuch</h1>
+  <p>Dieses Handbuch erklärt der Reihe nach und mit Bildschirmfotos alle Funktionen: von der Installation über das Anlegen von Aufgaben, das Ansehen der Schülertexte, KI-Feedback und Bewertung, gegenseitiges Lesen und die gemeinsame Ansicht bis zum Drucken.</p>
+  <p class="meta">Stand 2.3.6 · Erstellt von Lee Dongjin, Semyeong High School · Kontakt <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a></p>
+</div>
+<div class="must"><p>KI-Feedback und Bewertung dienen nur als Orientierung. Die Lehrkraft muss jeden Text selbst lesen und prüfen, bevor sie verwendet werden.</p></div>
+
+<div class="lay">
+<nav class="toc" aria-label="Inhalt">
+  <b>Inhalt</b>
+  <ol>
+    <li><a href="#about">Was ist Keulgyeol Studio?</a></li>
+    <li><a href="#install">Installieren</a></li>
+    <li><a href="#setup">Ersteinrichtung</a></li>
+    <li><a href="#assign">Aufgabe anlegen</a></li>
+    <li><a href="#student">Schüleransicht</a></li>
+    <li><a href="#dash">Das Dashboard lesen</a></li>
+    <li><a href="#ai">KI verbinden</a></li>
+    <li><a href="#fbset">Feedback-Einstellungen</a></li>
+    <li><a href="#score">Bewertungseinstellungen</a></li>
+    <li><a href="#make">Feedback erstellen und zurückgeben</a></li>
+    <li><a href="#revise">Überarbeiten und Vorher · Nachher</a></li>
+    <li><a href="#peer">Gegenseitiges Lesen</a></li>
+    <li><a href="#co">Gemeinsame Ansicht (Kollegium)</a></li>
+    <li><a href="#print">Drucken und Exportieren</a></li>
+    <li><a href="#privacy">Datenschutz</a></li>
+    <li><a href="#update">Aktualisieren</a></li>
+    <li><a href="#menu">Menü in Google Sheets</a></li>
+    <li><a href="#help">Wenn etwas nicht klappt</a></li>
+    <li><a href="#limits">Grenzen, die Sie kennen sollten</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="about">
+  <h2><span class="n">1</span>Was ist Keulgyeol Studio?</h2>
+  <p class="lead">Ein kostenloses Programm, das aufzeichnet, wie Lernende schreiben, der Lehrkraft diesen Schreibprozess noch einmal zeigt und eine KI nach den Vorgaben der Lehrkraft Entwürfe für Feedback und Bewertung schreiben lässt.</p>
+  <div class="map">
+    <div><b>Lernende</b>Sie öffnen den Link oder QR-Code der Lehrkraft und schreiben im Browser. Keine Installation, keine Registrierung.</div>
+    <div><b>Ihr Google Drive</b>Alle Schülertexte und Protokolle werden hier gespeichert. Der Entwickler betreibt keinen Server.</div>
+    <div><b>Ihr Computer</b>Das installierte Keulgyeol Studio öffnet das Dashboard und sendet nur Texte mit verborgenen Namen an die KI, die Sie abonniert haben.</div>
+  </div>
+  <h3>Was Sie brauchen</h3>
+  <table>
+    <tr><th>Voraussetzung</th><th>Erläuterung</th></tr>
+    <tr><td>Computer</td><td>Mac (macOS 12 oder neuer), Windows 10·11, Linux (Python 3.8 oder neuer). Die Versionen für Windows und Linux sind Vorabversionen.</td></tr>
+    <tr><td>Google-Konto</td><td>Das Konto, in dem die Schülertexte gespeichert werden. Mit einem Schulkonto (Konto der Schulbehörde) klappt es je nach Einstellung manchmal nicht. Verwenden Sie dann ein privates Google-Konto.</td></tr>
+    <tr><td>KI-Abo (optional)</td><td>Claude, ChatGPT oder Gemini, je nachdem, was Sie bereits nutzen. Ohne Abo können Sie alles außer den KI-Funktionen verwenden.</td></tr>
+    <tr><td>Geräte der Lernenden</td><td>Computer, Tablet oder Smartphone mit Browser.</td></tr>
+  </table>
+  <h3>Kosten</h3>
+  <p>Keulgyeol Studio ist kostenlos, eine Registrierung gibt es nicht. Für die KI-Nutzung wird nichts gesondert berechnet; die KI läuft innerhalb des Nutzungslimits des Dienstes, den Sie abonniert haben.</p>
+</section>
+
+<section id="install">
+  <h2><span class="n">2</span>Installieren</h2>
+  <p class="lead">Laden Sie die Installationsdatei für Ihren Computer und öffnen Sie sie. Administratorrechte oder die Hilfe der IT-Betreuung brauchen Sie nicht.</p>
+  <div class="warn"><b>Mit einem Schulkonto klappt es manchmal nicht</b>Bei Google-Konten von der Schule oder der Schulbehörde kann je nach Einstellung des Administrators ein Teil davon gesperrt sein: Kopie erstellen, Berechtigungen zulassen, Bereitstellung für [Jeder], Zugang der Lernenden. Wenn Sie bei der Installation nicht weiterkommen, beginnen Sie mit einem privaten Google-Konto (@gmail.com) noch einmal von vorn. Ob es mit dem Schulkonto klappt, ist von Schule zu Schule verschieden und lässt sich vorher nicht sagen.</div>
+  <div class="dl noprint">
+    <a class="btn main" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg">Für Mac laden</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe">Für Windows laden</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz">Für Linux laden</a>
+  </div>
+  <p>Die Installationsdateien erhalten Sie auch auf der Vorstellungsseite (leedongjin79.github.io/keulgyeol-studio) unter [Installieren].</p>
+
+  <h3>Mac</h3>
+  <ol class="steps">
+    <li>Öffnen Sie die geladene Datei <span class="k">KeulgyeolStudio-v2-mac.pkg</span> per Doppelklick.</li>
+    <li>Beim ersten Mal erscheint die Warnung „wurde nicht geöffnet“. Klicken Sie auf <span class="k">Fertig</span>, um das Fenster zu schließen. Klicken Sie nicht auf <span class="k">In den Papierkorb legen</span>.</li>
+    <li>Öffnen Sie im Apple-Menü oben links die <span class="k">Systemeinstellungen</span>, klicken Sie auf <span class="k">Datenschutz &amp; Sicherheit</span> und scrollen Sie nach unten.</li>
+    <li>Klicken Sie neben „KeulgyeolStudio-v2-mac.pkg wurde blockiert“ auf <span class="k">Dennoch öffnen</span>. Geben Sie Ihr Mac-Passwort ein oder verwenden Sie den Fingerabdruck und klicken Sie im nächsten Fenster noch einmal auf <span class="k">Dennoch öffnen</span>.</li>
+    <li>Klicken Sie im Installationsfenster auf <span class="k">Fortfahren</span> und gehen Sie bis zum Ende durch. Geben Sie Ihr Mac-Passwort ein, wenn danach gefragt wird.</li>
+    <li>Unter Programme erscheint <span class="k">글결 스튜디오 v2</span> (der Name erscheint auf Koreanisch). Beim Öffnen sehen Sie den Bildschirm ‚Ersteinrichtung‘.</li>
+  </ol>
+  <figure style="max-width:230px"><img src="manual-img/23.jpg" alt="Warnfenster des Mac. Unter dem Titel ‚KeulgyeolStudio-v2-mac.pkg wurde nicht geöffnet‘ stehen die Schaltflächen In den Papierkorb legen und Fertig" loading="lazy"><figcaption>Die Warnung beim ersten Öffnen der heruntergeladenen Installationsdatei. Klicken Sie auf [Fertig]</figcaption></figure>
+  <div class="warn"><b>Auf dem Mac wird die Datei beim ersten Mal immer blockiert</b>Der Mac blockiert aus dem Internet geladene Installationsdateien beim ersten Öffnen. Das ist kein Fehler; diesen Bildschirm sehen alle. Sie müssen die Datei nur einmal wie oben beschrieben zulassen. <span class="k">Dennoch öffnen</span> ist nach dem Blockieren nur etwa eine Stunde lang sichtbar. Fehlt die Schaltfläche, öffnen Sie die Installationsdatei erneut per Doppelklick, damit die Warnung erscheint, klicken Sie auf <span class="k">Fertig</span> und öffnen Sie die Einstellungen noch einmal.</div>
+  <div class="note"><b>Warum die Warnung erscheint</b>Die Installationsdatei für den Mac ist nicht von Apple beglaubigt (ein kostenpflichtiges Verfahren, bei dem Apple die Datei vorab prüft). Wenn Ihnen das nicht behagt, müssen Sie das Programm nicht installieren.</div>
+
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li>Öffnen Sie die geladene Datei <span class="k">KeulgyeolStudio-v2-windows-setup.exe</span>.</li>
+    <li>Erscheint das Fenster „Der Computer wurde durch Windows geschützt“, klicken Sie auf <span class="k">Weitere Informationen</span> und dann auf <span class="k">Trotzdem ausführen</span>.</li>
+    <li>Nach der Installation liegt das Symbol <span class="k">글결 스튜디오 v2</span> auf dem Desktop. Sie finden das Programm auch im Startmenü unter „글결“.</li>
+  </ol>
+  <p>Wenn sich die Installationsdatei in Ihrer Umgebung nicht ausführen lässt, laden Sie die ZIP-Datei (<span class="k">KeulgyeolStudio-v2-windows.zip</span>), entpacken Sie sie und verwenden Sie das Programm so.</p>
+
+  <h3>Linux</h3>
+  <ol class="steps">
+    <li>Entpacken Sie das geladene Archiv.</li>
+    <li>Führen Sie im entpackten Ordner <span class="k">bash install.sh</span> aus.</li>
+    <li>Suchen Sie in der Programmliste nach <span class="k">글결 스튜디오 v2</span> und öffnen Sie es.</li>
+  </ol>
+  <div class="warn"><b>Hinweis zu den Vorabversionen</b>Bei den Versionen für Windows und Linux wurde nur mit automatischen Tests geprüft, dass sie sich installieren und starten lassen. Unter Linux wird die Texterkennung aus Fotos und PDFs nicht unterstützt.</div>
+</section>
+
+<section id="setup">
+  <h2><span class="n">3</span>Ersteinrichtung</h2>
+  <p class="lead">Das machen Sie nach der Installation nur einmal. Sie erstellen eine Kopie in Ihrem Google Drive, stellen diese Kopie als Web-App bereit und fügen dann die Adresse ein.</p>
+  <figure><img src="manual-img/16.jpg" alt="Bildschirm Ersteinrichtung. Der umrandete Kasten Erste Schritte und danach die Schritte Aus der Kopie bereitstellen und Adresse einfügen sind der Reihe nach zu sehen" loading="lazy"><figcaption>Der Bildschirm beim ersten Öffnen des installierten Programms</figcaption></figure>
+
+  <h3>Schritt 1. Erste Schritte (Kopie in meinem Google Drive erstellen)</h3>
+  <ol class="steps">
+    <li>Klicken Sie auf <span class="k">Fenster „Kopie erstellen“ öffnen</span>. Ein Google-Fenster öffnet sich.</li>
+    <li>Prüfen Sie, ob es das Google-Konto ist, das Sie im Unterricht verwenden wollen, und klicken Sie auf <span class="k">Kopie erstellen</span>. Die Schülertexte werden nur im Drive dieses Kontos gespeichert.</li>
+    <li>Wenn sich die Kopie als Google-Tabelle öffnet, klicken Sie oben links auf den Titel und ändern Sie ihn, indem Sie Ihren Namen eintragen. Beispiel: Keulgyeol Studio (Anna Müller). So finden Sie die Datei später leichter im Drive.</li>
+  </ol>
+
+  <h3>Schritt 2. Aus der Kopie bereitstellen</h3>
+  <ol class="steps">
+    <li>Klicken Sie im oberen Menü der eben erstellten Kopie (Google-Tabelle) auf <span class="k">Erweiterungen</span> &gt; <span class="k">Apps Script</span>.</li>
+    <li>Klicken Sie im neu geöffneten Fenster oben rechts auf <span class="k">Bereitstellen</span> &gt; <span class="k">Neue Bereitstellung</span>.</li>
+    <li>Klicken Sie auf das Zahnrad und wählen Sie <span class="k">Web-App</span>.</li>
+    <li>Stellen Sie ‚Ausführen als‘ auf <span class="k">Ich</span> und ‚Zugriff‘ auf <span class="k">Jeder</span> und klicken Sie auf <span class="k">Bereitstellen</span>.</li>
+    <li>Wählen Sie bei der Berechtigungsabfrage Ihr Konto. Erscheint der Bildschirm „Google hat diese App nicht überprüft“, klicken Sie auf den unterstrichenen Link <span class="k">Zu 글결 스튜디오 v2 (unsicher)</span>. Ist dieser Link nicht zu sehen, klicken Sie zuerst auf <span class="k">Erweitert</span>.</li>
+    <li>Klicken Sie auf dem folgenden Bildschirm auf <span class="k">Zulassen</span> (oder <span class="k">Weiter</span>).</li>
+  </ol>
+  <div class="note"><b>Warum der Bildschirm „Google hat diese App nicht überprüft“ erscheint</b>Er erscheint, weil die Kopie in Ihrem Drive nicht von Google geprüft wurde. Die angezeigte Entwickleradresse ist Ihr eigenes Konto, mit dem Sie die Kopie erstellt haben. Die blaue Schaltfläche [Zurück zu sicherer Website] bricht den Vorgang ab; klicken Sie nicht darauf.</div>
+  <div class="warn"><b>Wenn [Jeder] nicht zu sehen ist</b>Dann ist das im Google-Konto der Schule gesperrt. Versuchen Sie es noch einmal mit einem privaten Google-Konto.</div>
+
+  <h3>Schritt 3. Adresse einfügen</h3>
+  <ol class="steps">
+    <li>Klicken Sie im Fenster nach der Bereitstellung unter ‚Web-App-URL‘ auf <span class="k">Kopieren</span>. Die Adresse hat die Form <span class="k">https://script.google.com/macros/s/…/exec</span>.</li>
+    <li>Fügen Sie sie in das Adressfeld der Ersteinrichtung ein und klicken Sie auf <span class="k">Prüfen und speichern</span>.</li>
+    <li>Klicken Sie auf <span class="k">Dashboard öffnen</span>.</li>
+  </ol>
+
+  <h3>Lehrerpasswort festlegen</h3>
+  <p>Beim ersten Öffnen des Dashboards legen Sie das Lehrerpasswort fest. Es muss mindestens 6 Zeichen haben. Künftig geben Sie dieses Passwort ein, wenn Sie das Dashboard öffnen.</p>
+  <p>Ab 2.1.1 wird die zuvor eingefügte Adresse an die Kopie übergeben, sodass Sie auf diesem Bildschirm nur das Passwort festlegen müssen. Erscheint zusätzlich ein Adressfeld, fügen Sie dieselbe Adresse noch einmal ein.</p>
+  <div class="note"><b>Wenn Sie das Passwort vergessen haben</b>Legen Sie es im Menü der Kopie (Google-Tabelle) unter <span class="k">Keulgyeol Studio</span> &gt; <span class="k">Passwort für Lehrkräfte setzen oder zurücksetzen</span> neu fest.</div>
+
+  <h3>So öffnen Sie es künftig</h3>
+  <ul>
+    <li><b>Mac</b>: Klicken Sie im Dock mit der rechten Maustaste auf das Symbol von Keulgyeol Studio und wählen Sie <span class="k">Optionen</span> &gt; <span class="k">Im Dock behalten</span>. Dann öffnet dieses Symbol jederzeit das Dashboard.</li>
+    <li><b>Windows</b>: Doppelklicken Sie auf das Symbol auf dem Desktop.</li>
+    <li><b>Linux</b>: Suchen Sie das Programm in der Programmliste und klicken Sie darauf.</li>
+  </ul>
+  <p>Wenn Sie fertig sind, klicken Sie im Programmfenster auf <span class="k">Keulgyeol Studio beenden</span>.</p>
+
+  <h3>Wenn Sie den Computer gewechselt oder neu installiert haben</h3>
+  <p>Erstellen Sie nichts neu. Klicken Sie in der Ersteinrichtung auf <span class="k">Mit meinem bisherigen Dashboard verbinden</span>; dann bleiben Aufgaben und Schülertexte unverändert erhalten.</p>
+  <ol class="steps">
+    <li>Klicken Sie auf <span class="k">In meinem Drive suchen</span> und öffnen Sie die Tabelle <span class="k">글결 스튜디오 v2</span>.</li>
+    <li>Klicken Sie im Menü der Tabelle auf <span class="k">Keulgyeol Studio</span> &gt; <span class="k">Meine Dashboard-Adresse anzeigen</span>.</li>
+    <li>Kopieren Sie die angezeigte Adresse, fügen Sie sie ein und klicken Sie auf <span class="k">Prüfen und verbinden</span>. Sie können auch einen Schülerlink einfügen.</li>
+  </ol>
+  <h3>Wenn „Das verbundene Dashboard ist veraltet“ erscheint</h3>
+  <p>Sind Sie mit einer Kopie aus der ersten Veröffentlichung (2.0.x) verbunden, erscheint dieser Hinweis zuerst, wenn Sie auf das Symbol klicken. Alte Kopien erhalten keine neuen Funktionen und lassen sich auch über die Schaltfläche <span class="k">Aktualisieren</span> nicht aktualisieren.</p>
+  <ul>
+    <li><span class="k">Neu einrichten</span>: Sie durchlaufen die drei Schritte der Ersteinrichtung erneut und erstellen eine neue Kopie. Danach aktualisieren Sie mit einem einzigen Klick. Die alte Kopie und die Texte darin bleiben unverändert im Drive.</li>
+    <li><span class="k">Aktuelles Dashboard öffnen</span>: Öffnet nur dieses eine Mal das alte Dashboard.</li>
+    <li><span class="k">Diesen Hinweis nicht mehr zeigen</span>: Klicken Sie darauf, wenn Sie das alte Dashboard weiter verwenden wollen.</li>
+  </ul>
+  <p>Der Hinweis erscheint ab 2.3.2.</p>
+
+  <p>Die Sprache der Oberfläche wählen Sie oben in der Ersteinrichtung: Koreanisch, Englisch, Japanisch, Deutsch oder Chinesisch.</p>
+</section>
+
+<section id="assign">
+  <h2><span class="n">4</span>Aufgabe anlegen</h2>
+  <p class="lead">Wenn Sie Aufgabentitel und Fragen eingeben, entstehen in Ihrem Drive ein Aufgabenordner, die Schülerdokumente und eine Kontrolltabelle, und Sie erhalten den Link für die Lernenden.</p>
+  <figure><img src="manual-img/17.jpg" alt="Fenster Neue Aufgabe anlegen. Zu sehen sind Aufgabentitel, Fragen, Vollbildsperre, Regel für das Einfügen von außen und die Auswahl für das gegenseitige Lesen" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Klicken Sie oben rechts im Dashboard auf <span class="k">Neue Aufgabe anlegen</span>.</li>
+    <li>Geben Sie den Aufgabentitel ein.</li>
+    <li>Geben Sie die Fragen ein. Mit <span class="k">+ Frage hinzufügen</span> legen Sie mehrere Fragen an; zu jeder Frage können Sie ‚Schreibvorgaben · empfohlener Umfang‘ ergänzen.</li>
+    <li>Legen Sie die Optionen unten fest.</li>
+    <li>Klicken Sie auf <span class="k">Ordner erstellen und Schülerlink ausgeben</span>.</li>
+  </ol>
+  <table>
+    <tr><th>Option</th><th>Bedeutung</th></tr>
+    <tr><td>Vollbild-Fokussperre</td><td>Sobald Lernende mit dem Schreiben beginnen, wechselt die Anzeige in den Vollbildmodus. Wird das Fenster verlassen, wird der Text gesperrt und der Vorfall protokolliert.</td></tr>
+    <tr><td>Einfügen von außen</td><td>‚Zulassen und protokollieren‘ nimmt eingefügten Text an, markiert aber die Stelle. ‚Vollständig sperren‘ verhindert das Einfügen und protokolliert nur den Versuch.</td></tr>
+    <tr><td>Gegenseitiges Lesen</td><td>Beim Schreiben mitlesen, nach dem Schreiben lesen und kommentieren, Namen verbergen. Sie müssen nichts davon wählen und können es später ändern. Siehe <a href="#peer">Kapitel 12</a>.</td></tr>
+  </table>
+
+  <div class="warn"><b>Legen Sie für jede Klasse eine eigene Aufgabe an</b>Passend ist eine Klasse (20–30 Personen) pro Aufgabe. Weil in Google Sheets gespeichert wird, dauern das Laden der Ansicht und das Freigeben oder Sperren des Schreibens lange, wenn viele Lernende in einer Aufgabe sind. Bearbeiten mehrere Klassen dieselbe Aufgabe, legen Sie für jede Klasse eine eigene Aufgabe an.</div>
+
+  <h3>Aufgabe kopieren (dieselbe Aufgabe für eine andere Klasse)</h3>
+  <ol class="steps">
+    <li>Öffnen Sie die zu kopierende Aufgabe im Dashboard und klicken Sie auf <span class="k">Aufgabe kopieren</span>.</li>
+    <li>Es erscheint ein Fenster, in dem Fragen und Optionen bereits ausgefüllt sind. Ändern Sie nur den Aufgabentitel. Beispiel: aus ‚Vorschlag zur Veränderung der Schulbibliothek (1-1)‘ wird ‚Vorschlag zur Veränderung der Schulbibliothek (1-2)‘.</li>
+    <li>Klicken Sie auf <span class="k">Ordner erstellen und Schülerlink ausgeben</span>. Es entstehen eine neue Aufgabe und ein neuer Schülerlink.</li>
+  </ol>
+  <p>Feedback-Einstellungen und Bewertungseinstellungen werden mitkopiert. Lernende und ihre Texte werden nicht kopiert. Verfügbar ab 2.2.2.</p>
+
+  <h3>Aufgabe aus gesammelten Texten erstellen (anderswo gesammelte Texte importieren)</h3>
+  <p>Auch Texte, die Lernende nicht in Keulgyeol Studio geschrieben haben, können Sie importieren, mit Feedback versehen und bewerten. Sammeln Sie sie dazu als Google-Dokumente in einem Ordner in Google Drive. Ein Dokument ist der Text einer Schülerin oder eines Schülers. Die Texte werden nur innerhalb Ihres Drive verschoben; für das Aufteilen wird keine KI verwendet.</p>
+  <figure><img src="manual-img/24.jpg" alt="Fenster Aufgabe aus gesammelten Texten erstellen. Zu sehen sind Ordneradresse, die Wahl zwischen einer Frage und Aufteilen, die Auswahl der Fragetitel, Vorschau, Schülerliste und die Schaltfläche zum Importieren" loading="lazy"><figcaption>Fenster ‚Aufgabe aus gesammelten Texten erstellen‘</figcaption></figure>
+  <ol class="steps">
+    <li>Gibt es noch keine Aufgabe, klicken Sie auf dem Startbildschirm auf <span class="k">Aufgabe aus gesammelten Texten erstellen</span>. Gibt es schon Aufgaben, klicken Sie auf <span class="k">Texte importieren</span> und wählen Sie ‚In eine neue Aufgabe‘.</li>
+    <li>Fügen Sie die Adresse des Drive-Ordners mit den gesammelten Schülertexten ein und klicken Sie auf <span class="k">Ordner lesen</span>. Der Ordner muss für das Google-Konto sichtbar sein, mit dem dieses Dashboard erstellt wurde.</li>
+    <li>Geben Sie den Aufgabentitel ein und wählen Sie entweder ‚Gesamten Text als eine Frage‘ oder ‚Nach Abschnitten des Arbeitsblatts in Fragen aufteilen‘.</li>
+    <li>Wenn Sie den Text als eine Frage einfügen, tragen Sie in das Fragefeld die Aufgabe ein, die Sie den Lernenden tatsächlich gestellt haben. Die KI gibt Feedback und bewertet anhand dieser Frage.</li>
+    <li>Wenn Sie aufteilen, erscheinen die Zeilen, die in mehreren Schülerdokumenten gleich vorkommen, als Liste. Wählen Sie daraus die Zeilen, die als Fragetitel dienen sollen. Fehlt eine in der Liste, tragen Sie sie mit <span class="k">Überschrift hinzufügen</span> selbst ein.</li>
+    <li>Klicken Sie auf <span class="k">Vorschau mit dem ersten Text</span> und prüfen Sie, wie der Text auf die Fragen verteilt wird.</li>
+    <li>Prüfen Sie in der Liste darunter Schülernummer und Namen. Sie wurden aus dem Dateinamen oder aus dem Feld für Nummer und Namen im Dokument gelesen; korrigieren Sie falsche Felder.</li>
+    <li>Klicken Sie auf <span class="k">Aufgabe erstellen und ○ importieren</span>. Es werden jeweils vier Texte gleichzeitig importiert; bei dreißig Personen dauert das etwa anderthalb Minuten. Schließen Sie das Fenster nicht, bevor der Vorgang beendet ist.</li>
+  </ol>
+  <table>
+    <tr><th>Regeln beim Aufteilen</th><th>Bedeutung</th></tr>
+    <tr><td>Fragetitel</td><td>Er muss genau mit der Überschrift im Schülerdokument übereinstimmen. Die Nummer davor (1. 2.) und Leerzeichen dürfen abweichen. Der Text zwischen einer Überschrift und der nächsten wird zur Antwort auf diese Frage.</td></tr>
+    <tr><td>Hinweissatz direkt unter der Überschrift</td><td>Er wird aus der Antwort entfernt, auch wenn Sie ihn nicht auswählen, und als Schreibvorgabe dieser Frage übernommen.</td></tr>
+    <tr><td>Text vor der ersten Überschrift</td><td>Er wird ohne die Zeile mit Nummer und Namen vor die Antwort auf die erste Frage gesetzt.</td></tr>
+    <tr><td>Dokument, in dem keine Überschrift gefunden wurde</td><td>Der Text wird nicht aufgeteilt, sondern vollständig in die erste Frage eingefügt, und es wird ‚Importiert (nicht aufgeteilt)‘ gemeldet. Falsch aufgeteilt wird nicht.</td></tr>
+  </table>
+  <ul>
+    <li>Um Texte in eine vorhandene Aufgabe einzufügen, öffnen Sie diese Aufgabe und wählen Sie unter <span class="k">Texte importieren</span> ‚In die geöffnete Aufgabe‘. Bei Aufgaben mit zwei oder mehr Fragen wird nach den Fragetiteln dieser Aufgabe aufgeteilt.</li>
+    <li>Bei Dateinamen der Form ‚20312 Max Muster‘ oder ‚2-3-12 Max Muster‘ werden Schülernummer und Name erkannt. (Auch die koreanische Form ‚2학년 3반 12번 …‘ wird erkannt.)</li>
+    <li>Bereits vorhandene Schülernummern werden übersprungen. Dateien, die keine Google-Dokumente sind (HWP, Word, PDF), lassen sich nicht importieren; wandeln Sie sie vorher in Google-Dokumente um.</li>
+    <li>Importierte Texte werden in der Liste mit ‚Importiert‘ gekennzeichnet und gelten als abgegeben. Ein Protokoll des Schreibprozesses (Einfügen, Verlassen des Fensters, Wiedergabe) gibt es nicht.</li>
+    <li>Das Passwort importierter Lernender wird auf einen Wert gesetzt, den niemand kennt. Soll jemand weiterschreiben, vergeben Sie mit <span class="k">Neues Passwort erstellen</span> ein neues Passwort.</li>
+  </ul>
+  <div class="warn"><b>Wenn Sie Texte mit anderen Lehrkräften teilen wollen</b>Ersetzen Sie Schülernummer und Namen durch erfundene Angaben, bevor Sie Schülertexte an andere weitergeben, und prüfen Sie, ob der Text nichts enthält, woran sich Personen erkennen lassen.</div>
+  <p>[Texte importieren] ist ab 2.3.2 verfügbar, [Aufgabe aus gesammelten Texten erstellen] und das Aufteilen nach Fragen ab 2.3.4.</p>
+
+  <h3>Abgeschlossene Aufgaben archivieren</h3>
+  <p>Wenn Sie für jede Klasse eine Aufgabe anlegen, werden es viele Aufgaben, und sie sind schwerer zu finden. Archivieren Sie Aufgaben, deren Bewertung vollständig abgeschlossen ist.</p>
+  <ol class="steps">
+    <li>Öffnen Sie die zu archivierende Aufgabe im Dashboard und klicken Sie auf <span class="k">Aufgabe archivieren</span>.</li>
+    <li>Die Aufgabe verschwindet aus der Aufgabenauswahl, und das Schreiben wird beendet. Der Aufgabenordner im Drive wird in den Ordner <span class="k">글결 스튜디오 보관함</span> (Archivordner; der Name erscheint auf Koreanisch) verschoben.</li>
+    <li>Um die Aufgabe wieder anzusehen, klicken Sie neben der Aufgabenauswahl auf <span class="k">Archivierte Aufgaben</span> und dann auf <span class="k">Zurückholen</span>.</li>
+  </ol>
+  <p>Beim Archivieren werden Schülertexte, Feedback und Kontrolltabelle nicht gelöscht. Lernende können erhaltenes Feedback weiterhin ansehen, ihren Text aber nicht mehr ändern. Eine zurückgeholte Aufgabe kommt mit beendetem Schreiben zurück; soll weitergeschrieben werden, klicken Sie auf [Schreiben beenden (sperren)], um es wieder freizugeben. Nur die Lehrkraft, die die Aufgabe erstellt hat, kann archivieren; verfügbar ab 2.2.2.</p>
+
+  <h3>Den Link an die Lernenden weitergeben</h3>
+  <ul>
+    <li><span class="k">Link kopieren</span>: Kopiert den ‚Link für Schüler‘, den Sie in den Klassenchat oder in Unterrichtsmaterial einfügen.</li>
+    <li><span class="k">QR-Code</span>: Zeigt den QR-Code groß auf dem Bildschirm.</li>
+    <li><span class="k">Vorschau der Schüleransicht</span>: Öffnet in einem neuen Fenster die Ansicht, die Lernende sehen werden.</li>
+  </ul>
+
+  <h3>Was Sie nach dem Anlegen einer Aufgabe ändern können</h3>
+  <table>
+    <tr><th>Schaltfläche</th><th>Funktion</th></tr>
+    <tr><td>Schreiben freigegeben / Schreiben beenden (sperren)</td><td>Legt fest, ob Lernende schreiben und speichern können. Klicken Sie darauf, um nach Ablauf der Zeit zu sperren.</td></tr>
+    <tr><td>Vollbildsperre</td><td>Lässt sich auch während der Aufgabe ein- und ausschalten.</td></tr>
+    <tr><td>Copy-and-paste von außen: Protokollmodus / Sperrmodus</td><td>Lässt sich auch während der Aufgabe ändern.</td></tr>
+    <tr><td>Texte importieren</td><td>Importiert in einem Drive-Ordner gesammelte Schülertexte (Google-Dokumente) in diese oder in eine neue Aufgabe.</td></tr>
+    <tr><td>Fragen einrichten</td><td>Fragetext und Vorgaben ändern, Fragen hinzufügen oder entfernen.</td></tr>
+    <tr><td>Aufgabenordner · Schülerdokumente · Kontrolltabelle</td><td>Öffnet den jeweiligen Ordner oder die Tabelle in Ihrem Drive.</td></tr>
+    <tr><td>Bereitstellungsadresse ändern</td><td>Trägt die Adresse neu ein, wenn sie sich durch eine neue Bereitstellung geändert hat.</td></tr>
+  </table>
+  <p>Gibt es mehrere Aufgaben, wechseln Sie oben im Feld für die Aufgabenauswahl zwischen ihnen.</p>
+</section>
+
+<section id="student">
+  <h2><span class="n">5</span>Schüleransicht</h2>
+  <p class="lead">Lernende öffnen den Link, geben Schülernummer und Namen ein und schreiben sofort.</p>
+  <h3>Beitreten</h3>
+  <figure><img src="manual-img/13.jpg" alt="Anmeldebildschirm für Lernende. Es gibt Felder für Jahrgang, Klasse, Nummer, Name und Passwort" loading="lazy"></figure>
+  <ul>
+    <li>Einzugeben sind Jahrgang, Klasse, Nummer und Name.</li>
+    <li>Das Passwort legen Lernende beim ersten Beitreten selbst fest: 4 bis 8 Ziffern. Wer die Seite verlassen hat, tritt mit derselben Nummer wieder bei und schreibt weiter.</li>
+    <li>Hat jemand das Passwort vergessen, klicken Sie im Dashboard auf diese Person und dann auf <span class="k">Neues Passwort erstellen</span> und teilen ihr das neue Passwort mit.</li>
+    <li>Tritt jemand versehentlich mit einer anderen Klasse oder Nummer bei, kann die Person mit dieser Nummer nicht mehr beitreten. Klicken Sie im Dashboard auf die falsch beigetretene Person und berichtigen Sie die Angaben mit <span class="k">Klasse, Nummer oder Name korrigieren</span>. Geschriebener Text, Feedback und Passwort bleiben erhalten, und wer gerade schreibt, schreibt einfach weiter.</li>
+    <li>Ganz falsch angelegte Einträge entfernen Sie mit <span class="k">Schüler entfernen</span>. Text, Protokoll und Feedback werden mitgelöscht, und das Google-Dokument wandert in den Papierkorb von Drive. Nur die Lehrkraft, die die Aufgabe erstellt hat, kann Einträge entfernen.</li>
+  </ul>
+  <div class="note"><b>Löschen Sie nicht direkt in der Kontrolltabelle</b>Auch wenn Sie Zeilen der Liste in der Tabelle oder Dokumente im Drive von Hand löschen, verschwinden sie nicht aus dem Dashboard. Verwenden Sie <span class="k">Schüler entfernen</span> im Dashboard. Beide Funktionen sind ab 2.2.2 verfügbar.</div>
+
+  <h3>Schreiben</h3>
+  <figure><img src="manual-img/14.jpg" alt="Schreibansicht für Lernende. Zu sehen sind die Textfelder je Frage und oben Zeichenzahl, Speicherstatus und Schaltflächen" loading="lazy"></figure>
+  <table>
+    <tr><th>Auf dem Bildschirm</th><th>Erläuterung</th></tr>
+    <tr><td>Textfeld je Frage</td><td>Jede Frage wird getrennt beantwortet. Neben der Frage steht die Zeichenzahl (auch ohne Leerzeichen).</td></tr>
+    <tr><td>Myeongjo · Batang · Gothic, A- · A+</td><td>Ändert Schriftart und Schriftgröße.</td></tr>
+    <tr><td>Speichern</td><td>Der Text wird beim Schreiben automatisch gespeichert. Man kann auch selbst auf Speichern klicken.</td></tr>
+    <tr><td>Meinen Text kopieren</td><td>Kopiert den eigenen Text.</td></tr>
+    <tr><td>Abgeben</td><td>Zeigt an, dass der Text fertig ist. In der Ansicht der Lehrkraft erscheint die Abgabezeit. Solange das Schreiben freigegeben ist, kann man den Text ändern und erneut abgeben.</td></tr>
+    <tr><td>Verlassen</td><td>Speichert und verlässt die Seite.</td></tr>
+  </table>
+  <h4>Was protokolliert wird</h4>
+  <ul>
+    <li>Die geschriebene Menge je Minute und die tatsächliche Schreibzeit</li>
+    <li>Anzahl und Zeichenzahl der Einfügungen von außen sowie die Position dieser Stellen</li>
+    <li>Anzahl und Dauer der Wechsel in andere Fenster und das Verlassen des Vollbildmodus</li>
+  </ul>
+  <p>Ist die Vollbildsperre eingeschaltet, wird der Text in dem Moment gesperrt, in dem das Fenster verlassen wird; mit <span class="k">Weiterschreiben</span> kehrt man zurück.</p>
+  <h4>Auf einem anderen Gerät weiterschreiben</h4>
+  <p>Unterscheiden sich der Text auf dem Gerät und der gespeicherte Text, kann man zwischen <span class="k">Mit dem Text dieses Geräts weiterschreiben</span> und <span class="k">Mit dem gespeicherten Text weiterschreiben</span> wählen.</p>
+
+  <h3>Feedback ansehen</h3>
+  <figure><img src="manual-img/15.jpg" alt="Feedback in der Schüleransicht. Zu sehen sind Gesamtkommentar, Stärken, Entwicklungspunkte und Stellen aus dem eigenen Text" loading="lazy"></figure>
+  <ul>
+    <li>Zu sehen ist nur Feedback, das die Lehrkraft zurückgegeben hat. Entwürfe sind nicht sichtbar.</li>
+    <li>Punkte und Niveau erscheinen nur dann im Abschnitt ‚Bewertung‘, wenn die Lehrkraft sie anzeigen lässt.</li>
+    <li>Wer mehrmals Feedback erhalten hat, sieht es nach Runden getrennt.</li>
+    <li>Auch Lernende können <span class="k">Feedback drucken</span>, <span class="k">Meinen Text drucken</span>, <span class="k">Manuskriptpapier drucken</span> und <span class="k">Entwicklungsbogen drucken</span> verwenden.</li>
+  </ul>
+</section>
+
+<section id="dash">
+  <h2><span class="n">6</span>Das Dashboard lesen</h2>
+  <p class="lead">Sie sehen alle Lernenden einer Aufgabe auf einem Bildschirm. Die Ansicht wird alle 10 Sekunden aktualisiert (wenn Sie ‚Live-Aktualisierung‘ ausschalten, bleibt sie stehen).</p>
+  <figure><img src="manual-img/01.jpg" alt="Dashboard der Lehrkraft. Zu sehen sind der Link für Schüler, Übersichtskarten, die Schülerliste sowie die Schaltflächen KI-Anmeldung und Feedback-Einstellungen" loading="lazy"></figure>
+
+  <h3>Einstufungen</h3>
+  <p>Die Einstufung ist ein Hinweis darauf, welche Texte Sie zuerst ansehen sollten. Sie ist keine Feststellung, dass jemand getäuscht hat. Sehen Sie sich das Protokoll an und klären Sie es im Gespräch mit der Schülerin oder dem Schüler.</p>
+  <table>
+    <tr><th>Anzeige</th><th>Bedingung</th></tr>
+    <tr><td>Normal geschrieben</td><td>Nichts von dem Folgenden trifft zu</td></tr>
+    <tr><td>Prüfung nötig</td><td>Eines davon: Einfügen von außen 1 Mal, blockierter Einfügeversuch 1 Mal, Vollbildmodus mindestens 1 Mal verlassen, Fenster mindestens 3 Mal verlassen. Oder der Text ist im Verhältnis zur Schreibzeit übermäßig stark gewachsen (‚Protokoll und Text passen nicht zusammen‘)</td></tr>
+    <tr><td>Verdacht auf Copy-and-paste</td><td>Eines davon: mindestens 30 von außen eingefügte Zeichen, Einfügen von außen mindestens 2 Mal, mindestens 2 blockierte Einfügeversuche, eingefügte Zeichen machen mindestens 15 % des Ganzen aus</td></tr>
+    <tr><td>Vor dem Start</td><td>Nur beigetreten, noch nichts geschrieben</td></tr>
+    <tr><td>Importiert</td><td>Diese Anzeige steht zusätzlich neben der Einstufung. Sie bedeutet, dass der Text anderswo gesammelt und importiert wurde und es kein Protokoll des Schreibprozesses gibt.</td></tr>
+  </table>
+  <h3>Spalten der Liste</h3>
+  <ul>
+    <li><b>Umfang</b>: bisher geschriebene Zeichenzahl</li>
+    <li><b>Schreibfluss</b>: Ein Balken steht für eine Minute, in der geschrieben wurde. Zeitpunkte, zu denen eingefügt wurde, erscheinen als roter Balken.</li>
+    <li><b>Eingefügt · Verlassen</b>: Anzahl und Zeichenzahl</li>
+    <li><b>Abgabe · Feedback</b>: schreibt, Abgabezeit, Entwurf, zurückgegeben und Punkte</li>
+  </ul>
+  <p>Über der Liste filtern Sie mit <span class="k">Alle</span>, <span class="k">Verdacht auf Copy-and-paste</span>, <span class="k">Prüfung nötig</span> und <span class="k">Normal</span>; im Suchfeld suchen Sie nach Name oder Schülernummer.</p>
+
+  <h3>Eine einzelne Person ansehen</h3>
+  <p>Wenn Sie in der Liste auf eine Person klicken, öffnen sich rechts vier Tabs.</p>
+  <h4>Text und Protokoll</h4>
+  <figure><img src="manual-img/02.jpg" alt="Text und Protokoll einer Person. Zu sehen sind die Werte für Umfang, tatsächliche Schreibzeit, Einfügen von außen und Verlassen sowie der Text je Frage" loading="lazy"></figure>
+  <p>Im Text je Frage sind von außen eingefügte Stellen unterstrichen. Lange Texte lesen Sie durch Scrollen im Feld bis zum Ende. Mit <span class="k">Original in Google Docs öffnen</span> öffnen Sie das in Ihrem Drive gespeicherte Dokument.</p>
+  <h4>Schreibverlauf abspielen</h4>
+  <figure><img src="manual-img/12.jpg" alt="Schreibverlauf abspielen. Zu sehen sind die Wiedergabeschaltfläche, die Geschwindigkeit und ein Diagramm der wachsenden Zeichenzahl" loading="lazy"></figure>
+  <p>Der Schreibverlauf wird mit 2-facher, 8-facher oder 30-facher Geschwindigkeit abgespielt. Sie sehen gelöschte Sätze, überarbeitete Stellen und Pausen. Mit <span class="k">Zum nächsten Einfügen</span> springen Sie direkt zu dem Zeitpunkt, an dem eingefügt wurde.</p>
+  <p>Die beiden übrigen Tabs werden an anderer Stelle erklärt: ‚Feedback · Bewertung‘ in <a href="#make">Kapitel 10</a>, ‚Vorher · Nachher‘ in <a href="#revise">Kapitel 11</a>.</p>
+
+  <h3>Farbe der Oberfläche</h3>
+  <p>Mit den farbigen Kreisen oben wählen Sie eine von sechs Farben für die Oberfläche.</p>
+</section>
+
+<section id="ai">
+  <h2><span class="n">7</span>KI verbinden</h2>
+  <p class="lead">Die KI-Funktionen laufen über das auf Ihrem Computer installierte Keulgyeol Studio mit der KI, die Sie abonniert haben.</p>
+  <figure><img src="manual-img/06.jpg" alt="Fenster KI-Verbindung. Zu sehen sind die Schaltfläche Verbinden und die Auswahl zwischen Claude, GPT und Antigravity" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Klicken Sie im Dashboard auf <span class="k">KI-Anmeldung</span>. Ein kleines Fenster erscheint.</li>
+    <li>Klicken Sie auf <span class="k">Verbinden</span>. Verbinden Sie nur, wenn Sie gerade selbst im Dashboard auf [KI-Anmeldung] geklickt haben.</li>
+    <li>Wählen Sie die KI und melden Sie sich auf der offiziellen Anmeldeseite des jeweiligen KI-Anbieters an. Keulgyeol sieht und speichert Ihr Passwort nicht.</li>
+    <li>Prüfen Sie ‚Ich habe eingestellt, dass meine Texte nicht zum KI-Training verwendet werden‘ und setzen Sie das Häkchen. Erst mit dem Häkchen können Sie die Funktion nutzen.</li>
+    <li>Lassen Sie dieses Fenster geöffnet und kehren Sie zum Dashboard zurück. Wenn Sie es schließen, wird die Verbindung getrennt.</li>
+  </ol>
+  <ul>
+    <li>Zur Wahl stehen Claude, GPT und Gemini. Gemini erscheint unter dem Namen ‚Antigravity‘.</li>
+    <li>Innerhalb der gewählten KI können Sie das Modell wechseln.</li>
+    <li>Ist das Nutzungslimit erreicht, wählen Sie mit <span class="k">Diese KI verwenden</span> eine andere KI und machen damit weiter.</li>
+    <li>Ist das offizielle Programm der KI nicht auf dem Computer vorhanden, erscheint <span class="k">Installieren</span>.</li>
+  </ul>
+</section>
+
+<section id="fbset">
+  <h2><span class="n">8</span>Feedback-Einstellungen</h2>
+  <p class="lead">Unter <span class="k">Feedback-Einstellungen</span> im Dashboard legen Sie Art, Tiefe und Ton der Rückmeldung an die Lernenden fest. Die Einstellungen werden für jede Aufgabe getrennt gespeichert.</p>
+  <figure><img src="manual-img/03.jpg" alt="Feedback-Bereich im Fenster Feedback-Einstellungen. Hier wählt man die Feedback-Arten und die Tiefe der Erklärung" loading="lazy"></figure>
+  <h3>Feedback-Arten</h3>
+  <table>
+    <tr><th>Art</th><th>Inhalt</th></tr>
+    <tr><td>Stärken · Entwicklungspunkte</td><td>Standard. Betrachtet den ganzen Text und nennt Gelungenes und Verbesserungswürdiges. Gibt es eine herangezogene Stelle, steht sie klein unter der Rückmeldung.</td></tr>
+    <tr><td>Feedback je Bewertungskriterium</td><td>Je ein kurzer Kommentar zu jedem Kriterium des hochgeladenen Bewertungsrasters (ein Raster muss vorhanden sein)</td></tr>
+    <tr><td>Nächste Schritte</td><td>Was beim Überarbeiten zuerst zu tun ist</td></tr>
+    <tr><td>Kommentare zu einzelnen Sätzen</td><td>Korrektur wie mit dem Rotstift. Im Schülertext werden Stellen unterstrichen und daneben kommentiert. Gelungene Stellen erhalten eine grüne Wellenlinie, verbesserungswürdige eine rote gerade Linie. Ist ein Bewertungsraster hochgeladen, wird danach unterstrichen, und jeder Kommentar trägt den Namen des betreffenden Kriteriums.</td></tr>
+    <tr><td>Fragen, die zum Denken anregen</td><td>Fragen, die keine Antwort vorgeben, sondern zum eigenen Nachdenken führen</td></tr>
+    <tr><td>Logik und Begründung</td><td>Ob Behauptung und Begründung zusammenhängen</td></tr>
+    <tr><td>Aufbau des Textes</td><td>Absätze und Gedankengang</td></tr>
+    <tr><td>Sätze und Rechtschreibung</td><td>Satzbau, Ausdruck und Rechtschreibung</td></tr>
+    <tr><td>Reaktion der Leser</td><td>Wie der Text beim Lesen ankommt</td></tr>
+  </table>
+  <div class="warn"><b>Wählen Sie nur zwei oder drei</b>Wenn Sie zu viele wählen, übersteigt das die Menge, die Lernende lesen und umsetzen können, und die Wirkung nimmt eher ab. Ab vier gewählten Arten wird der Hinweis gelb.</div>
+  <h3>Weitere Einstellungen</h3>
+  <table>
+    <tr><th>Einstellung</th><th>Bedeutung</th></tr>
+    <tr><td>Tiefe der Erklärung</td><td>Kurz, Mittel, Ausführlich. Eine höhere Stufe macht die Kritik nicht strenger. Die Erklärungen werden ausführlicher, und es werden etwas mehr Punkte genannt.</td></tr>
+    <tr><td>Ton</td><td>Herzlich, Sachlich</td></tr>
+    <tr><td>Jahrgang</td><td>Beispiel: 1. Jahr der Oberstufe. Es wird in einer Sprache geschrieben, die dieser Jahrgang versteht.</td></tr>
+    <tr><td>Beim Zurückgeben Überarbeitung öffnen</td><td>Lernende, die Feedback erhalten haben, können ihren Text überarbeiten und erneut abgeben.</td></tr>
+  </table>
+  <h3>Gemeinsame Unterlagen</h3>
+  <p>Sie werden sowohl für das Feedback als auch für die Bewertung verwendet.</p>
+  <ul>
+    <li><b>Bewertungsraster</b>: Geben Sie es selbst ein oder laden Sie eine Datei hoch. Möglich sind Fotos, PDF, Excel (XLSX), CSV, HWP, HWPX und DOCX; mit <span class="k">Datei hochladen und mit KI aufbereiten</span> oder <span class="k">Eingegebenen Text mit KI aufbereiten</span> bringen Sie es in Form. Fotos und PDFs werden nur auf dem Mac gelesen. Die Texterkennung findet auf Ihrem Computer statt.</li>
+    <li><b>Musterlösung, akzeptierte Antworten, Abzugsregeln</b>: Tragen Sie sie ein, falls vorhanden.</li>
+    <li><b>Weitere Wünsche an die KI</b>: Bei Widerspruch zu den oben gewählten Arten, zur Tiefe oder zum Ton gilt zuerst, was hier steht. Bewertungselemente und Punkte lassen sich damit nicht ändern.</li>
+    <li><b>Zusätzlich zu verbergende Wörter</b>: Namen und Nummern der Lernenden, Telefonnummern und der Schulname werden automatisch verborgen. Weitere zu verbergende Wörter (Ortsteilnamen, Namen von Lernenden anderer Klassen usw.) tragen Sie durch Kommas getrennt ein.</li>
+  </ul>
+  <div class="note"><b>Was die KI nicht tun soll</b>Sie wird nicht beauftragt, den Text anstelle der Lernenden umzuschreiben, zu beurteilen, wer ihn geschrieben hat, oder Vermutungen über Charakter, Fähigkeiten oder familiäre Verhältnisse anzustellen. Es ist festgelegt, dass sie nichts als vorhanden ausgibt, was im Schülertext nicht steht, und keine Sätze zitiert, die es dort nicht gibt.</div>
+</section>
+
+<section id="score">
+  <h2><span class="n">9</span>Bewertungseinstellungen</h2>
+  <p class="lead">Wenn Sie im selben Fenster ‚Bewertung offener Aufgaben‘ einschalten, öffnen sich die Felder für Bewertungsmethode und Bewertungselemente. Sie können auch nur bewerten, ohne Feedback.</p>
+  <figure><img src="manual-img/04.jpg" alt="Auswahl der Bewertungsmethode. Die drei Optionen Bedingungsprüfung, Bewertung mit Ankerantworten und Zweimal bewerten sowie das Feld für Ankerantworten" loading="lazy"></figure>
+  <h3>Drei Bewertungsmethoden</h3>
+  <p>Wählen Sie nur, was Sie brauchen. Wählen Sie keine, wird im Modus ‚Punkte‘ bewertet: Für jedes Element gibt es Teilpunkte von 0 bis zur Höchstpunktzahl.</p>
+  <table>
+    <tr><th>Methode</th><th>Funktion</th><th>Geeignet, wenn</th></tr>
+    <tr><td>Bedingungsprüfung</td><td>Sind alle eingetragenen Bedingungen erfüllt, gibt es die volle Punktzahl; fehlt auch nur eine, gibt es 0 Punkte</td><td>offene Aufgaben danach bewertet werden, ob Bedingungen erfüllt sind</td></tr>
+    <tr><td>Bewertung mit Ankerantworten</td><td>Sie tragen Antworten ein, die Sie selbst bewertet haben, samt Punkten und Begründung je Element; die KI richtet sich nach diesem Maßstab</td><td>die Bewertung Ihrem eigenen Maßstab folgen soll</td></tr>
+    <tr><td>Zweimal bewerten</td><td>Die KI wird zweimal gefragt; bei Elementen mit abweichenden Punkten bleibt die Punktzahl leer, und sie werden als ‚Prüfung nötig‘ an Sie weitergegeben. Der KI-Verbrauch steigt um einen weiteren Durchgang</td><td>Sie Antworten herausfiltern wollen, bei denen die KI schwankt</td></tr>
+  </table>
+  <p>Sie können bis zu drei Ankerantworten eintragen. Empfohlen werden zwei: eine knapp über und eine knapp unter einer Punktgrenze.</p>
+
+  <h3>Bewertungselemente</h3>
+  <figure><img src="manual-img/05.jpg" alt="Tabelle der Bewertungselemente. Einzutragen sind Name des Elements, Höchstpunkte, zugehörige Frage, Methode und Kriterien" loading="lazy"></figure>
+  <ul>
+    <li>Für jedes Element tragen Sie <b>Name, Höchstpunkte, zugehörige Frage, Methode und Kriterien</b> ein.</li>
+    <li>Bei Elementen im Modus <b>Punkte</b> tragen Sie im Feld Kriterien das Niveau je Punktzahl ein.</li>
+    <li>Bei Elementen mit <b>Bedingungsprüfung</b> tragen Sie die Bedingungen, die unbedingt erfüllt sein müssen, einzeln je Zeile ein. Die Methode lässt sich für jedes Element getrennt ändern.</li>
+    <li>Mit <span class="k">Bewertungselement hinzufügen</span> fügen Sie Zeilen hinzu; haben Sie ein Bewertungsraster hochgeladen, füllen Sie mit <span class="k">Aus dem Raster übernehmen</span> alles auf einmal aus.</li>
+    <li><b>Punkte und Niveau den Schülern anzeigen</b>: Ist dies ausgeschaltet, sehen Lernende nur das Feedback.</li>
+  </ul>
+  <h3>Wie das Bewertungsergebnis geprüft wird</h3>
+  <ul>
+    <li>Bewertung und Feedback werden bei der KI getrennt angefragt. So sollen Ton und Tiefe der Erklärung die Punkte nicht beeinflussen.</li>
+    <li>Die KI liest die Antwort auf die Frage bis zum Ende, notiert dann für jedes Element getrennt <b>Erfüllte Bedingungen</b> und <b>Nicht erfüllte Bedingungen</b> und legt erst danach die Punkte fest. Bei weniger als der vollen Punktzahl nennt sie in der Begründung, woran die nächsthöhere Punktzahl gescheitert ist.</li>
+    <li><b>Herangezogene Stellen</b> werden bis zu drei angezeigt; sie sind ein Teil der Stellen, die für das Urteil verwendet wurden. Es wurde nicht anhand eines einzigen Satzes bewertet.</li>
+    <li>Das Programm gleicht ab, ob die von der KI genannten Belegstellen tatsächlich im Schülertext stehen.</li>
+    <li>Steht ein Beleg nicht im Text oder liegen die Punkte außerhalb der Höchstpunktzahl, wird die Punktzahl dieses Elements geleert und es wird als ‚Prüfung nötig‘ markiert.</li>
+  </ul>
+</section>
+
+<section id="make">
+  <h2><span class="n">10</span>Feedback erstellen und zurückgeben</h2>
+  <p class="lead">Sie wählen Lernende aus, prüfen den Text, der an die KI geht, überarbeiten den Entwurf und geben ihn dann zurück.</p>
+  <h3>Erstellen</h3>
+  <ol class="steps">
+    <li>Setzen Sie in der Liste Häkchen bei den gewünschten Personen. Mit <span class="k">Neue Abgaben auswählen</span> werden alle auf einmal ausgewählt, die abgegeben haben und für die noch kein Feedback erstellt wurde.</li>
+    <li>Klicken Sie auf <span class="k">Feedback für ○ Ausgewählte erstellen</span>.</li>
+    <li>Das Fenster ‚Zu sendenden Text prüfen‘ erscheint. An die KI geht genau das, was Sie dort sehen, Zeichen für Zeichen. Prüfen Sie, ob keine personenbezogenen Angaben übrig sind, und senden Sie dann.</li>
+  </ol>
+  <figure><img src="manual-img/07.jpg" alt="Prüffenster vor dem Senden an die KI. Der Text, in dem Namen wie [Name1] verborgen sind, ist unverändert zu sehen" loading="lazy"></figure>
+  <p>Für eine einzelne Person klicken Sie in deren Tab ‚Feedback · Bewertung‘ auf <span class="k">KI-Feedback erstellen</span>. Wollen Sie ohne KI arbeiten, klicken Sie auf <span class="k">Selbst schreiben</span>.</p>
+
+  <h3>Entwurf überarbeiten</h3>
+  <figure><img src="manual-img/08.jpg" alt="Bewertungsergebnis. Punkte und Belege je Element sind zu sehen, die Punkte lassen sich ändern" loading="lazy"></figure>
+  <figure><img src="manual-img/09.jpg" alt="Feedback-Ergebnis. Gesamtkommentar, Stärken und Entwicklungspunkte lassen sich Satz für Satz ändern" loading="lazy"></figure>
+  <ul>
+    <li>Das Ergebnis erscheint getrennt nach ‚Bewertung‘ und ‚Feedback‘.</li>
+    <li>Punktzahlen, Begründungen und Feedback-Sätze ändern Sie direkt. Änderungen werden automatisch gespeichert.</li>
+    <li>Im Bewertungsfeld steht zuerst die Begründung, darunter folgen der Reihe nach erfüllte Bedingungen (○), nicht erfüllte Bedingungen (△) und herangezogene Stellen.</li>
+    <li>Haben Sie Kommentare zu einzelnen Sätzen gewählt, sehen Sie zuerst den Schülertext mit den Unterstreichungen. Darunter ändern, ergänzen oder löschen Sie die zu unterstreichende Stelle, die Angabe, ob sie gelungen oder verbesserungswürdig ist, das zugehörige Bewertungskriterium und den Kommentar. So sieht es auch die Schülerin oder der Schüler.</li>
+    <li>Erfüllte und nicht erfüllte Bedingungen sowie die detaillierte Korrektur erscheinen, wenn die App Keulgyeol Studio auf Ihrem Computer Version 2.3.0 oder neuer ist. Erscheint oben in der App der Hinweis auf eine neue Version, laden Sie die Installationsdatei neu und installieren Sie sie.</li>
+    <li>Mit <span class="k">+ Hinzufügen</span> ergänzen Sie Ihre eigene Einschätzung; nicht benötigte Einträge löschen Sie.</li>
+    <li>Bei Elementen mit ‚Prüfung nötig‘ ist die Punktzahl leer. Lesen Sie den Text und tragen Sie sie selbst ein.</li>
+    <li>Gefällt Ihnen der Entwurf nicht, erhalten Sie mit <span class="k">Neu erstellen</span> einen neuen.</li>
+    <li>Hat die Schülerin oder der Schüler den Text nach dem Erstellen des Feedbacks weiter geändert, werden Sie darauf hingewiesen.</li>
+  </ul>
+
+  <h3>Zurückgeben</h3>
+  <ul>
+    <li>Bevor Sie auf <span class="k">Zurückgeben</span> klicken, sehen Lernende nichts.</li>
+    <li>Sie können mehrere Personen ankreuzen und allen auf einmal zurückgeben.</li>
+    <li>Beim Zurückgeben legen Sie ‚Punkte und Niveau anzeigen‘ und ‚Überarbeitung öffnen‘ fest. Später ändern Sie das mit <span class="k">Einstellungen ändern und erneut zurückgeben</span>.</li>
+    <li>Änderungen nach dem Zurückgeben erscheinen sofort auch in der Schüleransicht.</li>
+  </ul>
+  <h3>Zweites Feedback</h3>
+  <p>Um zu einem überarbeiteten Text erneut Feedback zu geben, klicken Sie auf <span class="k">Nächstes Feedback selbst schreiben</span> oder erstellen es neu mit der KI. Das zuvor Zurückgegebene bleibt als ‚Früheres Feedback‘ erhalten, und Lernende sehen es nach Runden getrennt.</p>
+</section>
+
+<section id="revise">
+  <h2><span class="n">11</span>Überarbeiten und Vorher · Nachher</h2>
+  <p class="lead">Wenn Lernende nach dem Feedback ihren Text überarbeiten und erneut abgeben, sehen Sie die erste und die überarbeitete Fassung nebeneinander.</p>
+  <figure><img src="manual-img/11.jpg" alt="Vergleich Vorher · Nachher. Erste und überarbeitete Fassung stehen nebeneinander, gelöschte und neu geschriebene Wörter sind farbig markiert" loading="lazy"></figure>
+  <ul>
+    <li>Lernende überarbeiten ihren Text, nachdem sie das Feedback gelesen haben, und klicken auf <span class="k">Überarbeiteten Text abgeben</span>.</li>
+    <li>Im Tab ‚Vorher · Nachher‘ der jeweiligen Person sehen Sie Zeichenzahl, Satzzahl sowie hinzugefügte und entfernte Zeichen als Zahlen und dazu die gelöschten (rot) und neu geschriebenen (grün) Wörter.</li>
+    <li>Lernende sehen in ihrer Ansicht denselben Vergleich.</li>
+    <li>Um die Überarbeitung zu beenden, kreuzen Sie die Personen an und klicken auf <span class="k">Überarbeitung schließen</span>.</li>
+  </ul>
+</section>
+
+<section id="peer">
+  <h2><span class="n">12</span>Gegenseitiges Lesen</h2>
+  <p class="lead">Lernende derselben Klasse lesen gegenseitig ihre Texte. ‚Beim Schreiben mitlesen‘ und ‚Nach dem Schreiben lesen und kommentieren‘ schalten Sie getrennt ein.</p>
+  <h3>Wo Sie es einschalten</h3>
+  <ul>
+    <li>Beim Anlegen der Aufgabe: mit den Kontrollkästchen unten im Fenster ‚Neue Aufgabe anlegen‘</li>
+    <li>Bei einer vorhandenen Aufgabe: mit der Schaltfläche <span class="k">Gegenseitiges Lesen</span> im Dashboard. Auf der Schaltfläche steht ‚an‘ oder ‚aus‘.</li>
+  </ul>
+  <figure><img src="manual-img/20.jpg" alt="Einstellungsfenster Gegenseitiges Lesen. Zu sehen sind die drei Optionen und die Liste der Kommentare der Lernenden" loading="lazy"></figure>
+  <table>
+    <tr><th>Option</th><th>Bedeutung</th></tr>
+    <tr><td>Beim Schreiben mitlesen</td><td>Neben dem Schreibfeld erscheinen die entstehenden Texte der Klasse. Nur lesen; Kopieren ist gesperrt.</td></tr>
+    <tr><td>Nach dem Einreichen lesen und kommentieren</td><td>Nur wer eingereicht hat, kann die eingereichten Texte der Klasse lesen und kommentieren.</td></tr>
+    <tr><td>Namen verbergen</td><td>Schülerinnen und Schüler sehen z. B. „Autor/in 123“. Lehrkräfte sehen die echten Namen. Standardmäßig eingeschaltet.</td></tr>
+  </table>
+  <p>Geänderte Einstellungen werden in der Schüleransicht übernommen, wenn die Schülerin oder der Schüler den Text speichert. Ist die Änderung nicht sofort zu sehen, lassen Sie die Schüleransicht neu laden.</p>
+
+  <h3>Beim Schreiben mitlesen</h3>
+  <figure><img src="manual-img/18.jpg" alt="Neben der Schreibansicht ist das Feld Texte der Klasse mitlesen zu sehen" loading="lazy"></figure>
+  <ul>
+    <li>Zu sehen sind nur Mitschülerinnen und Mitschüler desselben Jahrgangs und derselben Klasse, die geschrieben haben. Texte anderer Klassen sind nicht sichtbar.</li>
+    <li>Ein Klick auf ein Namensschild wechselt zum Text dieser Person; angezeigt wird der Text zu derselben Frage, an der man gerade selbst schreibt.</li>
+    <li>Mit <span class="k">Einklappen</span> lässt sich das Feld einklappen.</li>
+  </ul>
+
+  <h3>Nach dem Schreiben lesen und kommentieren</h3>
+  <figure><img src="manual-img/19.jpg" alt="Ansicht Texte der Klasse lesen. Zu sehen sind die Liste der Mitschüler, der Text und das Kommentarfeld" loading="lazy"></figure>
+  <ul>
+    <li>Die Ansicht öffnet sich, wenn Lernende nach der Abgabe oben auf <span class="k">Texte der Klasse</span> klicken.</li>
+    <li>Zu sehen ist die zuletzt abgegebene Fassung.</li>
+    <li>Markiert man einen gelungenen Satz durch Ziehen, wird er an den Kommentar angehängt. Mit den Schaltflächen für Satzanfänge lässt sich ein Kommentar beginnen.</li>
+    <li>Kommentare haben höchstens 300 Zeichen; den eigenen Text kann man nicht kommentieren. Eigene Kommentare kann man löschen.</li>
+    <li>Unter ‚Kommentare zu meinem Text‘ sieht man die erhaltenen Kommentare.</li>
+  </ul>
+  <h3>Kommentare verwalten</h3>
+  <p>Unten im Fenster <span class="k">Gegenseitiges Lesen</span> sehen Sie alle Kommentare der Lernenden mit echten Namen. Unangemessene Kommentare blenden Sie mit <span class="k">Verbergen</span> in der Schüleransicht aus. Auch Kommentare, die Lernende gelöscht haben, bleiben für Sie als ‚von Schüler/in gelöscht‘ sichtbar.</p>
+  <div class="warn"><b>Wenn nur gelesen werden soll</b>Auch nach der Abgabe können Lernende ihren Text ändern und erneut abgeben. Sollen sie nach dem Lesen der anderen Texte nicht überarbeiten, klicken Sie vor Beginn des Lesens auf [Schreiben freigegeben] und stellen Sie so auf ‚Schreiben beenden (sperren)‘ um.</div>
+</section>
+
+<section id="co">
+  <h2><span class="n">13</span>Gemeinsame Ansicht (Kollegium)</h2>
+  <p class="lead">Eine Kollegin oder ein Kollege tritt mit Link und Passwort einer Ihrer Aufgaben bei, sieht die Schülertexte mit Ihnen und gibt mit Ihnen gemeinsam Feedback und Bewertungen. Verfügbar ab 2.2.</p>
+  <div class="note"><b>Das ist etwas anderes als die ‚Weitergabe des Programms‘</b>Die Schaltfläche ‚Mit Kollegium teilen‘ und die Installationsdatei dienen dazu, dass andere Lehrkräfte in ihrem eigenen Drive eine eigene Kopie erstellen und getrennt damit arbeiten. Mit der ‚Gemeinsamen Ansicht‘ sehen Sie gemeinsam dieselben Schülertexte Ihrer Aufgabe.</div>
+
+  <h3>Einladen (Lehrkraft, die die Aufgabe erstellt hat)</h3>
+  <figure><img src="manual-img/21.jpg" alt="Fenster Gemeinsame Ansicht. Zu sehen sind das Kontrollkästchen zum Einschalten, das Passwortfeld, der Link für die Kollegin oder den Kollegen und die Liste der beigetretenen Lehrkräfte" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Klicken Sie im Dashboard auf die Schaltfläche <span class="k">Gemeinsame Ansicht</span>.</li>
+    <li>Setzen Sie das Häkchen bei ‚Diese Aufgabe mit einer Kollegin oder einem Kollegen teilen‘.</li>
+    <li>Legen Sie das Passwort für die gemeinsame Ansicht fest. Es muss mindestens 6 Zeichen haben und sich von Ihrem Lehrerpasswort unterscheiden.</li>
+    <li>Nach einem Klick auf <span class="k">Speichern</span> erscheint der Link. Kopieren Sie ihn mit <span class="k">Link kopieren</span> und senden Sie ihn der Kollegin oder dem Kollegen.</li>
+    <li>Teilen Sie das Passwort getrennt auf einem anderen Weg als den Link mit. Mit dem Link allein kann niemand beitreten.</li>
+  </ol>
+  <ul>
+    <li>Wenn Sie das Häkchen entfernen und speichern, werden auch bereits beigetretene Lehrkräfte sofort getrennt.</li>
+    <li>Wenn Sie das Passwort ändern, wird auch der Link neu erzeugt, und zuvor beigetretene Lehrkräfte müssen mit dem neuen Link erneut beitreten.</li>
+    <li>Unter ‚Beigetretene Lehrkräfte‘ sehen Sie, wer wann beigetreten ist.</li>
+  </ul>
+
+  <h3>Beitreten (Kollegin oder Kollege)</h3>
+  <ol class="steps">
+    <li>Öffnen Sie den erhaltenen Link im Browser.</li>
+    <li>Geben Sie Ihren Namen und das Passwort für die gemeinsame Ansicht ein und klicken Sie auf <span class="k">Beitreten</span>. Der Name dient dazu, anzuzeigen, wer das Feedback geändert hat.</li>
+    <li>Um KI-Feedback und Bewertungen zu erstellen, installieren Sie Keulgyeol Studio auf Ihrem eigenen Computer, lassen das Programm laufen und klicken im Dashboard auf <span class="k">KI-Anmeldung</span>. Die KI läuft dann über das Abo dieser Lehrkraft.</li>
+  </ol>
+  <p>Ein Beitritt bleibt 12 Stunden lang gültig. Danach ist das Passwort erneut einzugeben.</p>
+  <figure><img src="manual-img/22.jpg" alt="Dashboard einer mitlesenden Lehrkraft. Oben steht ein Namensschild, zu sehen sind die Schülerliste und das Feedback einer einzelnen Aufgabe" loading="lazy"></figure>
+
+  <h3>Was möglich ist und was nicht</h3>
+  <table>
+    <tr><th>Möglich</th><th>Nicht möglich</th></tr>
+    <tr><td>Schülertexte und Schreibprotokolle, Schreibverlauf und Vorher · Nachher ansehen<br>Feedback-Einstellungen ändern<br>KI-Feedback und Bewertungen erstellen, ändern und zurückgeben<br>Einstellungen für das gegenseitige Lesen ändern und Kommentare verbergen<br>Drucken und CSV speichern<br>Neues Passwort für Lernende erstellen</td><td>Neue Aufgaben anlegen<br>Fragen sowie die Einstellungen für Schreibfreigabe, Vollbild und Einfügen ändern<br>Andere Aufgaben ansehen<br>Ordner, Tabellen und Google-Dokumente im Drive öffnen<br>Aktualisieren, Bereitstellungsadresse ändern<br>Einladung zur gemeinsamen Ansicht ändern</td></tr>
+  </table>
+  <ul>
+    <li>Die Schülertexte liegen nur im Google Drive der Lehrkraft, die die Aufgabe erstellt hat. Das Drive wird nicht freigegeben.</li>
+    <li>Ändert oder gibt eine mitlesende Lehrkraft Feedback zurück, wird ihr Name im Feedback vermerkt.</li>
+    <li>Ändern zwei Lehrkräfte gleichzeitig das Feedback derselben Person, bleibt die später gespeicherte Fassung erhalten. Es wird empfohlen, die Lernenden untereinander aufzuteilen.</li>
+  </ul>
+  <div class="warn"><b>Verantwortung für personenbezogene Daten</b>Mitlesende Lehrkräfte sehen alle Namen und Texte der Lernenden dieser Aufgabe. Geben Sie Link und Passwort nur an Lehrkräfte, die dieselben Lernenden unterrichten.</div>
+</section>
+
+<section id="print">
+  <h2><span class="n">14</span>Drucken und Exportieren</h2>
+  <p class="lead">Unter <span class="k">Drucken</span> im Dashboard wählen Sie Art und Zielgruppe und drucken dann oder laden eine Datei.</p>
+  <figure><img src="manual-img/10.jpg" alt="Fenster Drucken. Zur Auswahl stehen unter anderem Feedbackbogen, Entwicklungsbogen, Bewertungsbogen, Textsammlung und Manuskriptpapier" loading="lazy"></figure>
+  <table>
+    <tr><th>Art</th><th>Inhalt</th></tr>
+    <tr><td>Feedbackbogen</td><td>Nur Feedback, ohne Punkte. Gibt es Kommentare zu einzelnen Sätzen, wird der unterstrichene Schülertext mit ausgegeben.</td></tr>
+    <tr><td>Korrekturblatt</td><td>Der Schülertext mit Unterstreichungen und Nummern, rechts daneben die Kommentare (nur für Personen, für die Kommentare zu einzelnen Sätzen erstellt wurden)</td></tr>
+    <tr><td>Bewertungsbogen</td><td>Punkte je Element mit Begründung</td></tr>
+    <tr><td>Entwicklungsbogen</td><td>Erste und überarbeitete Fassung nebeneinander, die Änderungen sind markiert</td></tr>
+    <tr><td>Textsammlung</td><td>Nur Schülertexte, wie ein Sammelband</td></tr>
+    <tr><td>Manuskriptpapier</td><td>Überträgt den Schülertext auf Manuskriptpapier mit 20×20 Kästchen</td></tr>
+    <tr><td>Prozessprotokoll</td><td>Schreibzeit und Einfügeprotokoll</td></tr>
+    <tr><td>Klassen-Punktetabelle</td><td>Die Punkte je Element für die ganze Klasse in einer Tabelle</td></tr>
+  </table>
+  <ul>
+    <li><b>Zielgruppe</b>: aktuell geöffnete Person, ausgewählte Schüler, aktuell in der Liste angezeigte Schüler, alle Schüler</li>
+    <li><b>Text</b>: letzte Fassung oder erste Fassung</li>
+    <li><b>Optionen</b>: ohne Namen, nur Schülernummer; Punkte und Stufen weglassen; Lehrernotiz einfügen</li>
+    <li><b>Export</b>: <span class="k">Drucken · PDF</span>, <span class="k">Word-Datei</span>, <span class="k">HTML-Datei</span>. Für die Klassen-Punktetabelle gibt es außerdem <span class="k">CSV speichern</span> und <span class="k">In Kontrolltabelle schreiben</span> (Tab [Bewertungsergebnisse] der Kontrolltabelle).</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2><span class="n">15</span>Datenschutz</h2>
+  <p class="lead">Namen und Schülernummern der Lernenden werden nicht an die KI gesendet.</p>
+  <ul>
+    <li><b>Speicherort</b>: Schülertexte und Protokolle liegen nur in Ihrem Google Drive. Der Entwickler betreibt keinen Server und kann sie daher auch nicht sehen.</li>
+    <li><b>Verbergen vor dem Senden</b>: Namen und Schülernummern aus der Liste, der Schulname und Telefonnummern werden durch Platzhalter wie [Name1] ersetzt. Das geschieht auf Ihrem Computer.</li>
+    <li><b>Prüfung unmittelbar vor dem Senden</b>: Ist auch nur ein Name oder eine Schülernummer aus der Liste übrig, wird nicht gesendet, sondern angehalten.</li>
+    <li><b>Prüfung durch die Lehrkraft</b>: Der zu sendende Text wird unverändert angezeigt; gesendet wird erst, wenn Sie bestätigen.</li>
+    <li><b>Zurücksetzen</b>: Kommt die Antwort der KI, werden die Platzhalter für die Anzeige wieder durch die ursprünglichen Wörter ersetzt.</li>
+    <li><b>KI-Training</b>: Sie müssen bestätigen, dass Sie eingestellt haben, dass Ihre Texte nicht zum KI-Training verwendet werden; erst dann können Sie die KI-Funktionen nutzen.</li>
+  </ul>
+  <div class="warn"><b>Was nicht automatisch verborgen wird</b>Wörter, die nicht in der Liste stehen, etwa Familiengeschichten, Spitznamen oder Ortsteilnamen, werden nicht herausgefiltert. Tragen Sie sie unter ‚Zusätzlich zu verbergende Wörter‘ ein und lesen Sie den Text im Prüffenster vor dem Senden noch einmal.</div>
+</section>
+
+<section id="update">
+  <h2><span class="n">16</span>Aktualisieren</h2>
+  <p class="lead">Gibt es eine neue Version, erscheint im Dashboard eine Hinweisleiste. Solange Sie nicht klicken, ändert sich nichts.</p>
+  <table>
+    <tr><th>Was sich geändert hat</th><th>So aktualisieren Sie</th></tr>
+    <tr><td>Google-Seite (Dashboard, Schüleransicht, Feedback- und Bewertungseinstellungen, gegenseitiges Lesen, gemeinsame Ansicht, Drucken)</td><td>Klicken Sie in der Hinweisleiste auf <span class="k">Aktualisieren</span>. Sie müssen weder eine neue Kopie erstellen noch erneut bereitstellen.</td></tr>
+    <tr><td>Computer-Seite (installiertes Programm, Anweisungen an die KI, KI-Verbindung)</td><td>Meldet das Programm ‚Eine neue Version ist verfügbar‘, laden Sie sie mit <span class="k">Neues Installationsprogramm laden</span> und installieren Sie erneut. Aufgaben und Schülertexte bleiben erhalten.</td></tr>
+  </table>
+  <ul>
+    <li>Die Kopie sucht einmal pro Stunde nach einer neuen Version. Bei einer gerade erschienenen Version erscheint der Hinweis deshalb unter Umständen erst nach bis zu einer Stunde. Um sofort zu prüfen, klicken Sie ganz unten im Dashboard neben der Versionsnummer auf <span class="k">Nach neuer Version suchen</span> (ab 2.3.3). <span class="k">Nach Updates suchen</span> im Menü der Tabelle bewirkt dasselbe.</li>
+    <li>Treten nach dem Aktualisieren Probleme auf, klicken Sie auf <span class="k">Zur vorherigen Version zurück</span>.</li>
+    <li>Die Versionsnummer steht unten im Dashboard.</li>
+  </ul>
+  <div class="note"><b>Computer, auf denen der Hinweis auf eine neue Programmversion nicht erscheint</b>Wo die Versionsprüfung des Programms blockiert wird, etwa im Schulnetz, erscheint der Hinweis möglicherweise nicht. Laden Sie die neue Installationsdatei direkt von der Vorstellungsseite und installieren Sie sie einmal. Ab 2.3.6 wird bei einer Blockade auf einem anderen Weg noch einmal geprüft.</div>
+  <div class="note"><b>Wenn Sie 2.0.2 oder älter verwenden</b>Diese Versionen haben keine Schaltfläche zum Aktualisieren. Sie müssen einmal mit der neuen Installationsdatei neu installieren und eine neue Kopie erstellen. Die alte Kopie und die Texte darin bleiben erhalten.</div>
+</section>
+
+<section id="menu">
+  <h2><span class="n">17</span>Menü in Google Sheets</h2>
+  <p class="lead">Wenn Sie die Kopie (Google-Tabelle) öffnen, finden Sie oben das Menü <span class="k">Keulgyeol Studio</span>. Hier können Sie auch dann arbeiten, wenn sich das Dashboard nicht öffnen lässt.</p>
+  <table>
+    <tr><th>Menüpunkt</th><th>Funktion</th></tr>
+    <tr><td>Dashboard · Aufgaben verwalten</td><td>Öffnet das Dashboard innerhalb der Tabelle.</td></tr>
+    <tr><td>Link der aktuellen Aufgabe anzeigen</td><td>Zeigt den Schülerlink und den QR-Code.</td></tr>
+    <tr><td>Meine Dashboard-Adresse anzeigen</td><td>Zeigt die Adresse des Dashboards. Sie brauchen sie, um nach einem Computerwechsel neu zu verbinden.</td></tr>
+    <tr><td>Schreiben freigeben (aktuelle Aufgabe) / Schreiben sperren (aktuelle Aufgabe)</td><td>Gibt das Schreiben der Lernenden frei oder sperrt es.</td></tr>
+    <tr><td>Kopie zum Weitergeben an Kolleg:innen erstellen</td><td>Erstellt einen Link, über den andere Lehrkräfte eine leere Kopie in ihr eigenes Drive übernehmen. Ihre Aufgaben und Schülertexte sind nicht enthalten.</td></tr>
+    <tr><td>Passwort für Lehrkräfte setzen oder zurücksetzen</td><td>Legt das Lehrerpasswort neu fest.</td></tr>
+    <tr><td>Nach Updates suchen</td><td>Prüft sofort, ob es eine neue Version gibt, und aktualisiert oder setzt zurück.</td></tr>
+  </table>
+  <h3>Was im Drive entsteht</h3>
+  <ul>
+    <li><b>Aufgabenordner</b>: einer je Aufgabe</li>
+    <li><b>Schülerdokumente</b>: ein Google-Dokument je Schülerin oder Schüler</li>
+    <li><b>Kontrolltabelle</b>: Übersicht je Person, detailliertes Einfügeprotokoll, Bewertungsergebnisse</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2><span class="n">18</span>Wenn etwas nicht klappt</h2>
+  <details><summary>Auf dem Mac heißt es, die Installationsdatei „wurde nicht geöffnet“</summary><p>Diesen Bildschirm sehen alle, wenn sie eine heruntergeladene Datei zum ersten Mal öffnen. Klicken Sie auf [Fertig] (nicht auf In den Papierkorb legen) und dann unten unter [Systemeinstellungen] &gt; [Datenschutz &amp; Sicherheit] auf [Dennoch öffnen]. Ist diese Zeile nicht zu sehen, öffnen Sie die Installationsdatei erneut, damit die Warnung erscheint, und öffnen Sie dann die Einstellungen noch einmal.</p></details>
+  <details><summary>Unter Windows erscheint „Der Computer wurde durch Windows geschützt“</summary><p>Wenn Sie auf [Weitere Informationen] klicken, erscheint die Schaltfläche [Trotzdem ausführen].</p></details>
+  <details><summary>Es erscheint „Google hat diese App nicht überprüft“</summary><p>Das erscheint, weil die Kopie in Ihrem Drive nicht von Google geprüft wurde. Klicken Sie auf [Erweitert], dann auf den unterstrichenen Link [Zu 글결 스튜디오 v2 (unsicher)] und dann auf [Zulassen].</p></details>
+  <details><summary>Ich habe mit dem Schulkonto installiert und komme mittendrin nicht weiter</summary><p>Bei Konten der Schule oder der Schulbehörde können je nach Administratoreinstellung das Erstellen einer Kopie, das Zulassen von Berechtigungen und die Bereitstellung für [Jeder] gesperrt sein. Das ist der Fall, wenn [Jeder] nicht zu sehen ist oder ein Hinweis erscheint, dass „der Administrator dies blockiert hat“. Erstellen Sie mit einem privaten Google-Konto (@gmail.com) eine neue Kopie und stellen Sie sie bereit.</p></details>
+  <details><summary>Mit dem Schulkonto funktioniert es, aber die Lernenden können nicht beitreten</summary><p>Bei einer Bereitstellung mit dem Schulkonto kann der Zugriff auf Personen beschränkt sein, die mit einem Konto derselben Schule angemeldet sind. Erstellen Sie mit einem privaten Google-Konto eine Kopie und stellen Sie sie für [Jeder] bereit.</p></details>
+  <details><summary>Ich habe die Adresse eingefügt, aber sie wird als unpassend gemeldet</summary><p>Prüfen Sie, ob die Adresse auf /exec endet. Testadressen, die auf /dev enden, lassen sich nicht verwenden. Prüfen Sie auch, ob Sie nicht die Adresse einer anderen Kopie eingefügt haben.</p></details>
+  <details><summary>Beim Öffnen des Links wird von den Lernenden eine Google-Anmeldung verlangt</summary><p>Dann wurde beim Bereitstellen der Zugriff nicht auf [Jeder] gestellt. Korrigieren Sie das in Apps Script unter [Bereitstellen] &gt; [Bereitstellungen verwalten].</p></details>
+  <details><summary>Jemand ist mit einer fremden Nummer beigetreten, und die Person mit dieser Nummer kann nicht beitreten</summary><p>Klicken Sie im Dashboard auf die falsch beigetretene Person und berichtigen Sie die Nummer mit [Klasse, Nummer oder Name korrigieren]. Dadurch wird die Nummer frei, und die richtige Person kann beitreten. Ist die Zielnummer bereits von jemand anderem belegt, korrigieren Sie zuerst diese Person.</p></details>
+  <details><summary>Ich habe eine Person in der Tabelle gelöscht, aber sie steht weiter im Dashboard</summary><p>Das Dashboard liest einen ausgeblendeten Tab der Tabelle; deshalb bleibt die Person erhalten, auch wenn Sie die sichtbare Liste löschen. Klicken Sie im Dashboard auf die Person und dann auf [Schüler entfernen].</p></details>
+  <details><summary>Das Ändern der Schreibfreigabe oder das Laden der Ansicht dauert lange</summary><p>Das geschieht, wenn viele Lernende in einer Aufgabe sind. Legen Sie eine Aufgabe je Klasse (20–30 Personen) an und erstellen Sie die Aufgabe für andere Klassen getrennt mit [Aufgabe kopieren].</p></details>
+  <details><summary>Es gibt so viele Aufgaben, dass ich sie schwer finde</summary><p>Öffnen Sie eine fertig bewertete Aufgabe und klicken Sie auf [Aufgabe archivieren]; dann verschwindet sie aus der Auswahl. Sie wird nicht gelöscht und lässt sich unter [Archivierte Aufgaben] zurückholen.</p></details>
+  <details><summary>Eine Schülerin oder ein Schüler hat das Passwort vergessen</summary><p>Klicken Sie im Dashboard auf die Person und dann auf [Neues Passwort erstellen] und teilen Sie ihr das angezeigte Passwort mit.</p></details>
+  <details><summary>Nach mehreren falschen Passworteingaben ist der Zugang gesperrt</summary><p>Nach 10 falschen Eingaben ist der Zugang vorübergehend gesperrt. Versuchen Sie es nach 3 Minuten erneut.</p></details>
+  <details><summary>Nach einem Klick auf [KI-Anmeldung] erscheint kein Fenster oder es wird keine Verbindung hergestellt</summary><p>Das auf dem Computer installierte Keulgyeol Studio muss laufen. Starten Sie es über das Symbol und klicken Sie erneut. Prüfen Sie auch, ob der Browser das Pop-up-Fenster blockiert hat.</p></details>
+  <details><summary>Es heißt, die KI habe das Nutzungslimit erreicht</summary><p>Wählen Sie im Fenster KI-Verbindung eine andere KI und machen Sie damit weiter, oder versuchen Sie es erneut, wenn das Limit wieder frei ist.</p></details>
+  <details><summary>Das Senden wurde blockiert (nicht verborgene Wörter sind übrig)</summary><p>Im Text sind Namen oder Schülernummern aus der Liste übrig. Ergänzen Sie diese Wörter in den Feedback-Einstellungen unter ‚Zusätzlich zu verbergende Wörter‘ und senden Sie erneut.</p></details>
+  <details><summary>Gegenseitiges Lesen ist eingeschaltet, erscheint aber nicht in der Schüleransicht</summary><p>Die Einstellung wird übernommen, wenn die Schülerin oder der Schüler den Text speichert. Lassen Sie die Schüleransicht neu laden. ‚Nach dem Schreiben lesen‘ öffnet sich erst, wenn die Person abgegeben hat.</p></details>
+  <details><summary>Beim Link zur gemeinsamen Ansicht heißt es, er sei „nicht mehr gültig“</summary><p>Die Lehrkraft, die die Aufgabe erstellt hat, hat die gemeinsame Ansicht ausgeschaltet oder das Passwort geändert. Lassen Sie sich einen neuen Link geben.</p></details>
+  <details><summary>Der Hinweis auf eine Aktualisierung erscheint nicht</summary><p>Geprüft wird einmal pro Stunde. Mit [Nach neuer Version suchen] ganz unten im Dashboard oder [Nach Updates suchen] im Menü der Tabelle wird sofort geprüft. Version 2.0.2 und älter müssen Sie neu installieren.</p></details>
+  <details><summary>Beim Klick auf das Symbol öffnet sich das alte Dashboard, oder die Adresse wechselt zu einer Google-Adresse und ganz oben erscheint eine Zeile mit einem Hinweis zum Melden</summary><p>Das Programm hat sich die Adresse der alten Kopie gemerkt, oder die Adressprüfung wird im Schulnetz blockiert. Laden Sie die neue Installationsdatei (2.3.6 oder neuer) von der Vorstellungsseite und installieren Sie erneut. Erscheint „Das verbundene Dashboard ist veraltet“, klicken Sie auf [Neu einrichten].</p></details>
+  <details><summary>Die Schaltfläche [Texte importieren] ist nicht zu sehen</summary><p>Prüfen Sie unten auf dem Bildschirm, ob die Version 2.3.2 oder neuer ist. Gibt es noch keine Aufgabe, klicken Sie auf dem Startbildschirm auf [Aufgabe aus gesammelten Texten erstellen] (ab 2.3.4).</p></details>
+  <details><summary>Nach dem Importieren erscheint ‚Importiert (nicht aufgeteilt)‘</summary><p>Im Dokument dieser Person wurden die Fragetitel nicht gefunden. Die Person hat die Überschriften gelöscht oder geändert. Der gesamte Text steht in der ersten Frage; Sie können ihn so lesen und bewerten.</p></details>
+  <details><summary>Beim Importieren heißt es, der Ordner konnte nicht geöffnet werden</summary><p>Der Ordner muss für das Google-Konto sichtbar sein, mit dem dieses Dashboard erstellt wurde. Lassen Sie ihn von der Eigentümerin oder dem Eigentümer für sich freigeben oder stellen Sie ihn so ein, dass ‚Jeder, der über den Link verfügt‘ ihn ansehen kann, und versuchen Sie es erneut. Prüfen Sie auch, ob die Adresse /folders/ enthält.</p></details>
+  <details><summary>Ich habe die Adresse des Dashboards verloren</summary><p>Öffnen Sie in Ihrem Drive die Tabelle [글결 스튜디오 v2] und klicken Sie im Menü auf [Keulgyeol Studio] &gt; [Meine Dashboard-Adresse anzeigen].</p></details>
+</section>
+
+<section id="limits">
+  <h2><span class="n">19</span>Grenzen, die Sie kennen sollten</h2>
+  <ul>
+    <li>Die KI kann Texte falsch lesen oder falsch bepunkten. Bevor Sie etwas zurückgeben oder in die Note einfließen lassen, müssen Sie den Text selbst lesen und prüfen.</li>
+    <li>Die Einstufungen (Prüfung nötig, Verdacht auf Copy-and-paste) sind lediglich Anzeigen auf Grundlage des Protokolls. Klären Sie es im Gespräch mit der Schülerin oder dem Schüler.</li>
+    <li>Mit Google-Konten der Schule (der Schulbehörde) sind Installation, Bereitstellung oder der Zugang der Lernenden je nach Administratoreinstellung manchmal nicht möglich. Dann müssen Sie ein privates Google-Konto verwenden.</li>
+    <li>Die Versionen für Windows und Linux sind Vorabversionen.</li>
+    <li>Die Texterkennung aus Fotos und PDFs funktioniert nur auf dem Mac.</li>
+    <li>Die Oberflächen auf Englisch, Japanisch, Deutsch und Chinesisch sowie die Übersetzungen dieses Handbuchs wurden nicht vollständig von Menschen geprüft. Die Bildschirmfotos in den übersetzten Fassungen zeigen unverändert die koreanische Oberfläche.</li>
+    <li>Das Programm wird von einer einzelnen Person entwickelt; Antworten können daher auf sich warten lassen. Fragen und Vorschläge senden Sie bitte an <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a> oder über die Issues auf GitHub.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer>Keulgyeol Studio v2 Handbuch · Erstellt von Lee Dongjin, Semyeong High School · Alle Bildschirmfotos wurden mit erfundenen Schülern (Gasang-il bis Gasang-pal) und erfundenen Texten aufgenommen.</footer>
+</body>
+</html>

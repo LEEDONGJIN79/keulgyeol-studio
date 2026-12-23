@@ -1121,11 +1121,13 @@ document.addEventListener('click', function (e) {
   try { k = new URLSearchParams(location.search).get('lang') || (LANGS.indexOf(ASKED) < 0 ? '' : ASKED) || localStorage.getItem('ggIntroLang') || ''; } catch (e) {}
   if (LANGS.indexOf(k) < 0) k = (navigator.language || 'ko').slice(0, 2).toLowerCase();
   if (LANGS.indexOf(k) < 0) k = 'en';
-  LANG = s.value = k; boot();
+  /* 설명서 단추는 고른 언어의 설명서로 간다 */
+  function manual() { [].forEach.call(document.querySelectorAll('a[href*="/manual"]'), function (x) { x.href = x.href.replace(/manual(\.[a-z]{2})?\.(html|pdf)$/, 'manual' + (LANG === 'ko' ? '' : '.' + LANG) + '.$2'); }); }
+  LANG = s.value = k; boot(); manual();
   s.onchange = function () {
     /* 보고 있던 자리를 지킨다 */
     var at = [].filter.call(document.querySelectorAll('section[id]'), function (e) { return e.getBoundingClientRect().top < 120; }).pop(), id = at && at.id, top = at && at.getBoundingClientRect().top;
-    LANG = s.value; boot();
+    LANG = s.value; boot(); manual();
     try { localStorage.setItem('ggIntroLang', LANG); } catch (e) {}
     if (id) scrollTo({ top: document.getElementById(id).getBoundingClientRect().top + scrollY - Math.max(top, 64 - document.getElementById(id).offsetHeight * .6), behavior: 'instant' });
   };

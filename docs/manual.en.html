@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keulgyeol Studio v2 Manual: from installation to every feature</title>
+<meta name="description" content="How to install Keulgyeol Studio v2 and use every feature, explained with screenshots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f5f0;--surface:#fdfffc;--subtle:#f4f8f3;--ink:#17231c;--ink2:#43544a;--ink3:#5f7066;
+  --line:#d8e2d8;--line2:#bccbbe;--brick:#1f4a37;--accent:#2f6f52;--soft:#e6f1ea;--cell:rgba(47,111,82,.13);
+  --red:#b91c1c;--red-bg:#fdeaea;--warn:#96440a;--warn-bg:#fdf1d8;
+  --serif:'Noto Serif KR',AppleMyungjo,Batang,serif;
+  --sans:'Pretendard Variable',Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.78;word-break:keep-all;overflow-wrap:anywhere;
+  background-image:linear-gradient(var(--cell) 1px,transparent 1px),linear-gradient(90deg,var(--cell) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+.top{position:sticky;top:0;z-index:20;background:rgba(253,255,252,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:0 auto;padding:11px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{font-family:var(--serif);font-weight:700;font-size:17px;color:var(--brick);text-decoration:none;margin-right:auto}
+.btn{display:inline-block;padding:8px 15px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}
+.btn.main{background:var(--brick);border-color:var(--brick);color:#fff}
+html[lang=ja] body,html[lang=zh] body{word-break:normal;line-break:strict}
+.lang{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--sub,#5e5448)}.lang select{padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:inherit;font-weight:600}
+.cover{max-width:1240px;margin:0 auto;padding:64px 24px 40px}
+.cover h1{font-family:var(--serif);font-weight:700;font-size:clamp(34px,5.4vw,58px);line-height:1.22;margin:0 0 18px;letter-spacing:-.01em;max-width:16em}
+.cover p{font-size:18px;color:var(--ink2);max-width:40em;margin:0 0 8px}
+.cover .meta{font-size:14px;color:var(--ink3);margin-top:22px}
+.must{max-width:1240px;margin:0 auto 8px;padding:0 24px}
+.must p{margin:0;background:var(--red-bg);border:1px solid #efc4c4;color:#7f1414;border-radius:10px;padding:14px 18px;font-weight:600}
+.lay{max-width:1240px;margin:0 auto;padding:28px 24px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:44px;align-items:start}
+.toc{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 8px 16px 18px;font-size:14.5px}
+.toc b{display:block;font-family:var(--serif);font-size:15px;margin-bottom:8px}
+.toc ol{margin:0;padding-left:1.5em}
+.toc li{margin:5px 0}
+.toc a{color:var(--ink2);text-decoration:none}
+.toc a:hover{color:var(--brick);text-decoration:underline}
+main{min-width:0}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:38px clamp(20px,4vw,48px) 34px;margin-bottom:26px}
+h2{font-family:var(--serif);font-weight:700;font-size:clamp(25px,3.2vw,33px);line-height:1.3;margin:0 0 6px}
+h2 .n{color:var(--accent);margin-right:.4em;font-variant-numeric:tabular-nums}
+.lead{color:var(--ink2);font-size:17.5px;margin:0 0 22px;max-width:44em}
+h3{font-family:var(--serif);font-weight:700;font-size:21px;margin:38px 0 10px;padding-top:22px;border-top:1px solid var(--line)}
+h4{font-size:16.5px;margin:24px 0 6px}
+p,li{max-width:46em}
+ul,ol{padding-left:1.35em}
+li{margin:5px 0}
+ol.steps{list-style:none;padding:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding:2px 0 2px 44px;margin:12px 0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--brick);color:#fff;font-weight:700;font-size:15px;line-height:30px;text-align:center}
+kbd,.k{font-family:var(--sans);font-weight:700;background:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:1px 7px;font-size:.93em;white-space:nowrap}
+.note,.warn{border-radius:10px;padding:13px 17px;margin:16px 0;max-width:46em;font-size:15.5px}
+.note{background:var(--subtle);border:1px solid var(--line)}
+.warn{background:var(--warn-bg);border:1px solid #ecd49a;color:#5b3306}
+.note b:first-child,.warn b:first-child{display:block;margin-bottom:2px}
+figure{margin:22px 0 26px}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px;background:#fff}
+figcaption{font-size:14px;color:var(--ink3);margin-top:7px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:15.5px}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle);font-weight:700}
+.scroll{overflow-x:auto}
+.map{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.map div{border:1px solid var(--line2);border-radius:10px;padding:14px 16px;background:var(--subtle);font-size:15px}
+.map b{display:block;font-family:var(--serif);font-size:16.5px;margin-bottom:4px}
+.dl{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0;max-width:46em;background:var(--subtle)}
+summary{font-weight:700;cursor:pointer}
+footer{max-width:1240px;margin:0 auto;padding:0 24px 60px;color:var(--ink3);font-size:14px}
+@media (max-width:980px){.lay{grid-template-columns:1fr;gap:18px}.toc{position:static;max-height:none}.map{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4;margin:16mm 14mm}
+  body{background:#fff;font-size:10.5pt;line-height:1.62}
+  .top,.noprint{display:none!important}
+  .cover{padding:60mm 0 0;page-break-after:always}
+  .cover h1{font-size:34pt}
+  .must{padding:0;margin-bottom:10mm}
+  .lay{display:block;padding:0}
+  .toc{position:static;max-height:none;border:0;padding:0;page-break-after:always;font-size:11pt}
+  .toc b{font-size:18pt;margin-bottom:6mm}
+  section{border:0;padding:0;margin:0;page-break-before:always}
+  .toc+main section:first-child{page-break-before:avoid}
+  h2{font-size:21pt} h3{font-size:14pt;page-break-after:avoid;margin-top:8mm;padding-top:5mm} h4{page-break-after:avoid}
+  figure{page-break-inside:avoid;margin:5mm 0}
+  figure img{max-height:205mm;width:auto;max-width:100%;margin:0 auto}
+  tr,.note,.warn,details,ol.steps>li{page-break-inside:avoid}
+  details{background:none} details>*{display:block!important}
+  a{color:inherit;text-decoration:none}
+  footer{padding:8mm 0 0}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="./">Keulgyeol Studio v2</a>
+  <a class="btn" href="./">Intro page</a>
+  <label class="lang"><span>Language</span><select id="lang" aria-label="Language" onchange="location.href=this.value+location.hash"><option value="manual.html">한국어</option><option value="manual.en.html" selected>English</option><option value="manual.ja.html">日本語</option><option value="manual.de.html">Deutsch</option><option value="manual.zh.html">中文</option></select></label>
+  <a class="btn" href="manual.en.pdf" download="Keulgyeol Studio v2 Manual.pdf">Download PDF</a>
+  <a class="btn main" href="#install">Start with installation</a>
+</div></header>
+
+<div class="cover">
+  <h1>Keulgyeol Studio v2 Manual</h1>
+  <p>This manual explains every feature in order, with screenshots: installing, creating assignments, looking at student writing, AI feedback and scoring, peer reading, co-teaching, and printing.</p>
+  <p class="meta">Based on version 2.3.6 · Made by Lee Dongjin, Semyeong High School · Contact <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a></p>
+</div>
+<div class="must"><p>AI feedback and scores are for reference only. Teachers must read each student's writing themselves and check the result before using it.</p></div>
+
+<div class="lay">
+<nav class="toc" aria-label="Contents">
+  <b>Contents</b>
+  <ol>
+    <li><a href="#about">What Keulgyeol Studio is</a></li>
+    <li><a href="#install">Install</a></li>
+    <li><a href="#setup">First-time setup</a></li>
+    <li><a href="#assign">Create an assignment</a></li>
+    <li><a href="#student">Student screen</a></li>
+    <li><a href="#dash">Reading the dashboard</a></li>
+    <li><a href="#ai">Connecting the AI</a></li>
+    <li><a href="#fbset">Feedback settings</a></li>
+    <li><a href="#score">Scoring settings</a></li>
+    <li><a href="#make">Creating and returning feedback</a></li>
+    <li><a href="#revise">Revision and before · after</a></li>
+    <li><a href="#peer">Peer reading</a></li>
+    <li><a href="#co">Co-teaching (colleagues)</a></li>
+    <li><a href="#print">Printing and exporting</a></li>
+    <li><a href="#privacy">Privacy</a></li>
+    <li><a href="#update">Updates</a></li>
+    <li><a href="#menu">Google Sheets menu</a></li>
+    <li><a href="#help">Troubleshooting</a></li>
+    <li><a href="#limits">Limits to know</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="about">
+  <h2><span class="n">1</span>What Keulgyeol Studio is</h2>
+  <p class="lead">A free program that records how students write, lets the teacher look back at that process, and has the AI draft feedback and scores according to the criteria the teacher sets.</p>
+  <div class="map">
+    <div><b>Student</b>Students open the link or QR code from the teacher and write in a browser. Nothing to install, no sign-up.</div>
+    <div><b>Your Google Drive</b>All student writing and records are saved here. The maker runs no server.</div>
+    <div><b>Your computer</b>The installed Keulgyeol Studio opens the dashboard and sends only name-masked text to the AI you subscribe to.</div>
+  </div>
+  <h3>What you need</h3>
+  <table>
+    <tr><th>Item</th><th>Description</th></tr>
+    <tr><td>Computer</td><td>Mac (macOS 12 or later), Windows 10 or 11, or Linux (Python 3.8 or later). The Windows and Linux versions are previews.</td></tr>
+    <tr><td>Google account</td><td>The account where student writing is saved. A school (district) account may not work, depending on its settings. In that case use a personal Google account.</td></tr>
+    <tr><td>AI subscription (optional)</td><td>Whichever of Claude, ChatGPT or Gemini you already use. Without one, you can use everything except the AI features.</td></tr>
+    <tr><td>Student devices</td><td>A computer, tablet or phone with a browser.</td></tr>
+  </table>
+  <h3>Cost</h3>
+  <p>Keulgyeol Studio is free and has no sign-up. It does not charge for AI use. The AI runs within the usage limit of the service you subscribe to.</p>
+</section>
+
+<section id="install">
+  <h2><span class="n">2</span>Install</h2>
+  <p class="lead">Download the installer for your computer and open it. You do not need administrator rights or help from IT staff.</p>
+  <div class="warn"><b>School accounts sometimes do not work</b>With a Google account issued by a school or district, the administrator's settings may block some of the following: making a copy, granting permission, deploying to [Anyone], or student access. If you get stuck during installation, start again from the beginning with a personal Google account (@gmail.com). Whether a school account works differs from school to school and cannot be known in advance.</div>
+  <div class="dl noprint">
+    <a class="btn main" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-mac.pkg">Get for Mac</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-windows-setup.exe">Get for Windows</a>
+    <a class="btn" href="https://github.com/LEEDONGJIN79/keulgyeol-studio/releases/latest/download/KeulgyeolStudio-v2-linux.tar.gz">Get for Linux</a>
+  </div>
+  <p>You can also get the installer from [Install] on the intro page (leedongjin79.github.io/keulgyeol-studio).</p>
+
+  <h3>Mac</h3>
+  <ol class="steps">
+    <li>Double-click the downloaded <span class="k">KeulgyeolStudio-v2-mac.pkg</span> to open it.</li>
+    <li>The first time, a “Not Opened” warning appears. Click <span class="k">Done</span> to close the window. Do not click <span class="k">Move to Trash</span>.</li>
+    <li>From the Apple menu at the top left, open <span class="k">System Settings</span>, click <span class="k">Privacy &amp; Security</span>, and scroll down.</li>
+    <li>Next to “KeulgyeolStudio-v2-mac.pkg was blocked”, click <span class="k">Open Anyway</span>. Enter your Mac password or use your fingerprint, then click <span class="k">Open Anyway</span> once more in the window that appears.</li>
+    <li>In the installer window, click <span class="k">Continue</span> and go through to the end. Enter your Mac password if asked.</li>
+    <li><span class="k">글결 스튜디오 v2</span> (the name appears in Korean) appears in Applications. When you open it, the ‘First-time setup’ screen appears.</li>
+  </ol>
+  <figure style="max-width:230px"><img src="manual-img/23.jpg" alt="A Mac warning window. Under the title ‘KeulgyeolStudio-v2-mac.pkg Not Opened’ there are Move to Trash and Done buttons" loading="lazy"><figcaption>The warning shown when you first open the downloaded installer. Click [Done]</figcaption></figure>
+  <div class="warn"><b>On a Mac it is always blocked the first time</b>A Mac blocks an installer downloaded from the internet the first time it is opened. This is not a fault, and everyone sees this screen. Allow it once by following the steps above. <span class="k">Open Anyway</span> is shown only for about an hour after the block. If you do not see it, double-click the installer again to bring up the warning, click <span class="k">Done</span>, and open Settings again.</div>
+  <div class="note"><b>Why the warning appears</b>The Mac installer has not been notarized by Apple (a paid process in which Apple checks the file in advance). If you are not comfortable with that, you do not have to install it.</div>
+
+  <h3>Windows</h3>
+  <ol class="steps">
+    <li>Open the downloaded <span class="k">KeulgyeolStudio-v2-windows-setup.exe</span>.</li>
+    <li>If the “Windows protected your PC” window appears, click <span class="k">More info</span> and then <span class="k">Run anyway</span>.</li>
+    <li>When installation finishes, a <span class="k">글결 스튜디오 v2</span> icon appears on the desktop. You can also find it by searching for “글결” in the Start menu.</li>
+  </ol>
+  <p>If you cannot run the installer in your environment, download the compressed file (<span class="k">KeulgyeolStudio-v2-windows.zip</span>), extract it, and use that.</p>
+
+  <h3>Linux</h3>
+  <ol class="steps">
+    <li>Extract the downloaded archive.</li>
+    <li>In the extracted folder, run <span class="k">bash install.sh</span>.</li>
+    <li>Find <span class="k">글결 스튜디오 v2</span> in the app list and open it.</li>
+  </ol>
+  <div class="warn"><b>About the preview versions</b>For the Windows and Linux versions, automated tests have confirmed only that they install and start. On Linux, reading text from photos and PDFs is not supported.</div>
+</section>
+
+<section id="setup">
+  <h2><span class="n">3</span>First-time setup</h2>
+  <p class="lead">You do this only once after installing. Make a copy in your Google Drive, deploy that copy as a web app, and then paste the address.</p>
+  <figure><img src="manual-img/16.jpg" alt="The first-time setup screen. A bordered Getting started box is followed by the Deploy from the copy and Paste the address steps" loading="lazy"><figcaption>The screen shown when you first open the installed program</figcaption></figure>
+
+  <h3>Step 1. Getting started (make a copy in my Google Drive)</h3>
+  <ol class="steps">
+    <li>Click <span class="k">Open the Make a copy window</span>. A Google window opens.</li>
+    <li>Check that it is the Google account you will use for class, then click <span class="k">Make a copy</span>. Student writing is saved only in this account's Drive.</li>
+    <li>When the copy opens as a Google Sheet, click the title at the top left and change it to include your name. Example: Keulgyeol Studio (Jane Doe). This makes it easy to find in Drive later.</li>
+  </ol>
+
+  <h3>Step 2. Deploy from the copy</h3>
+  <ol class="steps">
+    <li>In the top menu of the copy you just made (the Google Sheet), click <span class="k">Extensions</span> &gt; <span class="k">Apps Script</span>.</li>
+    <li>At the top right of the window that opens, click <span class="k">Deploy</span> &gt; <span class="k">New deployment</span>.</li>
+    <li>Click the gear icon and choose <span class="k">Web app</span>.</li>
+    <li>Set ‘Execute as’ to <span class="k">Me</span> and ‘Who has access’ to <span class="k">Anyone</span>, then click <span class="k">Deploy</span>.</li>
+    <li>When asked for permission, choose your account. If the “Google hasn’t verified this app” screen appears, click the underlined <span class="k">Go to 글결 스튜디오 v2 (unsafe)</span>. If you do not see this link, click <span class="k">Advanced</span> first.</li>
+    <li>On the next screen, click <span class="k">Allow</span> (or <span class="k">Continue</span>).</li>
+  </ol>
+  <div class="note"><b>Why the “hasn’t verified this app” screen appears</b>It appears because the copy made in your Drive has not gone through Google's review. The developer address shown on the screen is your own account, the teacher who made the copy. Clicking the blue [Back to safety] cancels the process, so do not click it.</div>
+  <div class="warn"><b>When [Anyone] is not shown</b>This means your school Google account blocks it. Try again with a personal Google account.</div>
+
+  <h3>Step 3. Paste the address</h3>
+  <ol class="steps">
+    <li>In the window shown when deployment finishes, click <span class="k">Copy</span> under ‘Web app URL’. The address looks like <span class="k">https://script.google.com/macros/s/…/exec</span>.</li>
+    <li>Paste it into the address box on the first-time setup screen and click <span class="k">Check and save</span>.</li>
+    <li>Click <span class="k">Open dashboard</span>.</li>
+  </ol>
+
+  <h3>Setting the teacher password</h3>
+  <p>When you open the dashboard for the first time, you set a teacher password. Make it at least 6 characters. From then on, you enter this password to get into the dashboard.</p>
+  <p>From 2.1.1, the address you pasted earlier is passed on to the copy, so on this screen you only need to set the password. If an address box is also shown, paste the same address once more.</p>
+  <div class="note"><b>If you forget the password</b>Set it again from the copy's (Google Sheet's) menu <span class="k">Keulgyeol Studio</span> &gt; <span class="k">Set or reset the teacher password</span>.</div>
+
+  <h3>How to open it from now on</h3>
+  <ul>
+    <li><b>Mac</b>: Right-click the Keulgyeol Studio icon in the Dock and click <span class="k">Options</span> &gt; <span class="k">Keep in Dock</span>. After that, the icon opens the dashboard at any time.</li>
+    <li><b>Windows</b>: Double-click the icon on the desktop.</li>
+    <li><b>Linux</b>: Find it in the app list and click it.</li>
+  </ul>
+  <p>When you are done, click <span class="k">Quit Keulgyeol Studio</span> in the program window.</p>
+
+  <h3>If you changed computers or reinstalled</h3>
+  <p>Do not create a new one. Click <span class="k">Reconnect to my existing dashboard</span> on the first-time setup screen, and your assignments and student writing carry on as they were.</p>
+  <ol class="steps">
+    <li>Click <span class="k">Find it in my Drive</span> and open the <span class="k">글결 스튜디오 v2</span> sheet.</li>
+    <li>In the sheet menu, click <span class="k">Keulgyeol Studio</span> &gt; <span class="k">Show my dashboard address</span>.</li>
+    <li>Copy the address shown, paste it, and click <span class="k">Check and connect</span>. You can also paste a student link.</li>
+  </ol>
+  <h3>When you see “The connected dashboard is an old one”</h3>
+  <p>If you are connected to a copy made when the program first came out (2.0.x), this notice appears first when you click the icon. An old copy does not get new features and cannot receive them with the <span class="k">Update</span> button either.</p>
+  <ul>
+    <li><span class="k">Set up again</span>: Go through the three steps of first-time setup again to make a new copy. After that, updates take one button. The old copy and the writing in it stay in your Drive.</li>
+    <li><span class="k">Open the current one</span>: Opens the old dashboard this time only.</li>
+    <li><span class="k">Don't show this again</span>: Click this if you want to keep using the old dashboard.</li>
+  </ul>
+  <p>This appears from 2.3.2.</p>
+
+  <p>Choose the screen language at the top of the first-time setup screen: Korean, English, Japanese, German or Chinese.</p>
+</section>
+
+<section id="assign">
+  <h2><span class="n">4</span>Create an assignment</h2>
+  <p class="lead">Enter an assignment name and questions, and an assignment folder, student docs folder and review sheet are created in your Drive, along with a link to give to students.</p>
+  <figure><img src="manual-img/17.jpg" alt="The New assignment window. It shows the assignment name, questions, full-screen lock, external paste policy and peer reading options" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Click <span class="k">New assignment</span> at the top right of the dashboard.</li>
+    <li>Enter the assignment name.</li>
+    <li>Enter the questions. You can make several questions with <span class="k">+ Add question</span>, and add ‘Writing conditions · suggested length’ to each question.</li>
+    <li>Set the options below.</li>
+    <li>Click <span class="k">Create folder and issue student link</span>.</li>
+  </ol>
+  <table>
+    <tr><th>Option</th><th>Meaning</th></tr>
+    <tr><td>Full-screen focus lock</td><td>When a student starts writing, the screen goes full screen. If the student leaves the window, the text is locked and the event is recorded.</td></tr>
+    <tr><td>External paste</td><td>‘Allow and record’ accepts pasted text but marks that part. ‘Block entirely’ prevents pasting itself and records only the attempt.</td></tr>
+    <tr><td>Peer reading</td><td>See while writing, read and comment after finishing, hide names. You do not have to choose any, and you can change them later. See <a href="#peer">chapter 12</a>.</td></tr>
+  </table>
+
+  <div class="warn"><b>Create one assignment per class</b>One class (20 to 30 students) per assignment works well. Because data is saved in Google Sheets, an assignment with many students takes a long time to load the screen or to open and close writing. If several classes do the same assignment, create a separate assignment for each class.</div>
+
+  <h3>Copying an assignment (giving the same assignment to another class)</h3>
+  <ol class="steps">
+    <li>Bring up the assignment to copy on the dashboard and click <span class="k">Copy assignment</span>.</li>
+    <li>A window appears with the questions and options already filled in. Change only the assignment name. Example: change ‘Improving our school library (1-1)’ to ‘Improving our school library (1-2)’.</li>
+    <li>Click <span class="k">Create folder and issue student link</span>. A new assignment and a new student link are created.</li>
+  </ol>
+  <p>Feedback settings and scoring settings are copied too. Students and student writing are not copied. Available from 2.2.2.</p>
+
+  <h3>Make an assignment from collected writing (importing writing received elsewhere)</h3>
+  <p>You can also import writing that students wrote somewhere other than Keulgyeol Studio, then give feedback and score it. Collect it as Google Docs in one Google Drive folder. One document is one student's writing. The writing is moved only within your own Drive, and no AI is used to split it.</p>
+  <figure><img src="manual-img/24.jpg" alt="The Make an assignment from collected writing window. It shows the folder address, the choice between one question and splitting, choosing question titles, the preview, the student list and the import button" loading="lazy"><figcaption>The Make an assignment from collected writing window</figcaption></figure>
+  <ol class="steps">
+    <li>If you have no assignments at all, click <span class="k">Make an assignment from collected writing</span> on the first screen. If you already have assignments, click <span class="k">Import writing</span> and choose ‘Into a new assignment’.</li>
+    <li>Paste the address of the Drive folder where the student writing is collected and click <span class="k">Read folder</span>. The folder must be viewable by the Google account that made this dashboard.</li>
+    <li>Enter the assignment name and choose one of ‘The whole text as one question’ and ‘Split into questions by the worksheet's sections’.</li>
+    <li>If you put it in as one question, enter the question you actually gave the students in the question box. The AI gives feedback and scores based on this question.</li>
+    <li>If you split it, the lines that appear identically in several student documents are listed. From these, choose the lines to use as question titles. If a line is not in the list, enter it yourself with <span class="k">Add heading</span>.</li>
+    <li>Click <span class="k">Preview with the first student</span> to check how the text is split by question.</li>
+    <li>Check the student numbers and names in the list below. They are read from the file name or from the student number and name fields inside the document. Correct any that are wrong.</li>
+    <li>Click <span class="k">Create the assignment and import ○</span>. Four students are imported at a time, and thirty students take about a minute and a half. Do not close the window until it finishes.</li>
+  </ol>
+  <table>
+    <tr><th>Rules when splitting</th><th>Meaning</th></tr>
+    <tr><td>Question title</td><td>It must be exactly the same as the title written in the student document. The leading number (1. 2.) and spacing may differ. The text between one title and the next becomes the answer to that question.</td></tr>
+    <tr><td>Instruction lines right under a title</td><td>They are left out of the answer even if you do not select them, and go in as that question's writing conditions.</td></tr>
+    <tr><td>Text before the first title</td><td>Except for the student number and name line, it is added to the front of the first question's answer.</td></tr>
+    <tr><td>Documents where no title was found</td><td>The whole text goes into the first question without splitting, and you are told ‘Imported (not split)’. It is never split wrongly.</td></tr>
+  </table>
+  <ul>
+    <li>To import into an existing assignment, bring up that assignment and choose ‘Into the assignment that is open now’ in <span class="k">Import writing</span>. For an assignment with two or more questions, the text is split by that assignment's question titles.</li>
+    <li>File names such as ‘20312 Kim Gasang’ or ‘2-3-12 Kim Gasang’ let the program read the student number and name. (The Korean form ‘2학년 3반 12번 …’ is also read.)</li>
+    <li>Student numbers that already exist are skipped. Files that are not Google Docs (Hangul, Word, PDF) cannot be imported, so convert them to Google Docs first.</li>
+    <li>Imported writing is marked ‘Imported’ in the roster and is set to submitted. There is no record of the writing process (pastes, leaving the window, replay).</li>
+    <li>The password of an imported student is set to a value nobody knows. To let that student continue writing, give them a new one with <span class="k">Create new password</span>.</li>
+  </ul>
+  <div class="warn"><b>If the writing will be shared with another teacher</b>Before handing student writing to someone else, replace student numbers and names with made-up ones, and check that nothing in the text can identify a person.</div>
+  <p>[Import writing] is available from 2.3.2. [Make an assignment from collected writing] and splitting by question are available from 2.3.4.</p>
+
+  <h3>Archiving finished assignments</h3>
+  <p>If you create an assignment for each class, the number of assignments grows and they become hard to find. Archive assignments once all assessment is done.</p>
+  <ol class="steps">
+    <li>Bring up the assignment to archive on the dashboard and click <span class="k">Archive assignment</span>.</li>
+    <li>It is removed from the assignment selector and writing is closed. The assignment folder in Drive is moved to the <span class="k">글결 스튜디오 보관함</span> folder (the archive folder; its name appears in Korean).</li>
+    <li>To see it again, click <span class="k">Archived assignments</span> next to the assignment selector and click <span class="k">Bring back</span>.</li>
+  </ol>
+  <p>Archiving does not delete student writing, feedback or the review sheet. Students can still see the feedback they received, but cannot edit their writing. An assignment that is brought back returns with writing closed, so to let students write more, click [Close writing (lock)] to open it. Only the teacher who created the assignment can archive it. Available from 2.2.2.</p>
+
+  <h3>Giving the link to students</h3>
+  <ul>
+    <li><span class="k">Copy link</span>: Copies the ‘Link for students’ so you can paste it into the class chat or lesson materials.</li>
+    <li><span class="k">QR code</span>: Shows a large QR code on the screen.</li>
+    <li><span class="k">Student screen preview</span>: Opens the screen students will see in a new window.</li>
+  </ul>
+
+  <h3>What you can change after creating an assignment</h3>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td>Writing allowed / Close writing (lock)</td><td>Sets whether students can write and save. Click it to lock when time is up.</td></tr>
+    <tr><td>Full-screen lock</td><td>Can be turned on and off during the assignment as well.</td></tr>
+    <tr><td>External copy-paste: record mode / block mode</td><td>Can be changed during the assignment as well.</td></tr>
+    <tr><td>Import writing</td><td>Imports student writing (Google Docs) collected in a Drive folder into this assignment or a new one.</td></tr>
+    <tr><td>Question settings</td><td>Edit question text and conditions, or add and remove questions.</td></tr>
+    <tr><td>Assignment folder · Student docs · Review spreadsheet</td><td>Opens that folder or sheet in your Drive.</td></tr>
+    <tr><td>Change deployment address</td><td>Registers the address again when it has changed because you made a new deployment.</td></tr>
+  </table>
+  <p>If you have several assignments, switch between them in the assignment selector at the top.</p>
+</section>
+
+<section id="student">
+  <h2><span class="n">5</span>Student screen</h2>
+  <p class="lead">Students open the link, enter their student number and name, and start writing right away.</p>
+  <h3>Entering</h3>
+  <figure><img src="manual-img/13.jpg" alt="The student entry screen. It has grade, class, number, name and password fields" loading="lazy"></figure>
+  <ul>
+    <li>Students enter their grade, class, number and name.</li>
+    <li>The password is a 4 to 8 digit number that students choose themselves the first time they enter. After leaving, they enter again with the same number and continue writing.</li>
+    <li>For a student who forgot the password, the teacher clicks that student on the dashboard, clicks <span class="k">Create new password</span>, and tells the student the new number.</li>
+    <li>If a student enters under the wrong class or number, the student who has that number cannot get in. The teacher clicks the student who entered wrongly on the dashboard and corrects it with <span class="k">Fix student number or name</span>. The writing, feedback and password stay as they are, and a student who was writing simply carries on.</li>
+    <li>Remove a student who was created entirely by mistake with <span class="k">Remove student</span>. The writing, records and feedback are deleted together, and the student's Google Doc goes to the Drive trash. Only the teacher who created the assignment can remove students.</li>
+  </ul>
+  <div class="note"><b>Do not delete directly in the review sheet</b>Deleting roster rows in the sheet or documents in Drive by hand does not remove the student from the dashboard. Use <span class="k">Remove student</span> on the dashboard. Both features are available from 2.2.2.</div>
+
+  <h3>Writing</h3>
+  <figure><img src="manual-img/14.jpg" alt="The student writing screen. It shows a text box for each question and, at the top, the character count, save status and buttons" loading="lazy"></figure>
+  <table>
+    <tr><th>On the screen</th><th>Description</th></tr>
+    <tr><td>Text box for each question</td><td>Each question is written separately. The character count (including the count without spaces) is shown next to the question.</td></tr>
+    <tr><td>Serif · Batang · Sans-serif, A- · A+</td><td>Change the font and the text size.</td></tr>
+    <tr><td>Save</td><td>The text is saved automatically while writing. Students can also click to save.</td></tr>
+    <tr><td>Copy my text</td><td>Copies the student's own text.</td></tr>
+    <tr><td>Submit</td><td>Marks the writing as finished. The submission time appears on the teacher's screen. While writing is open, students can edit and submit again.</td></tr>
+    <tr><td>Exit</td><td>Saves and then leaves.</td></tr>
+  </table>
+  <h4>What is recorded</h4>
+  <ul>
+    <li>The amount written each minute, and the actual writing time</li>
+    <li>The number of pastes from outside, the number of characters, and where that part is</li>
+    <li>The number of times and how long the student went to another window, and any time they left full screen</li>
+  </ul>
+  <p>When the full-screen lock is on, the text is locked the moment the student leaves the window, and the student clicks <span class="k">Keep writing</span> to return.</p>
+  <h4>Continuing on another device</h4>
+  <p>If the text left on the device differs from the saved text, the student is asked to choose between <span class="k">Continue with the text on this device</span> and <span class="k">Continue with the saved text</span>.</p>
+
+  <h3>Viewing feedback</h3>
+  <figure><img src="manual-img/15.jpg" alt="Feedback as the student sees it. It shows the overall comment, strengths, areas to grow, and passages quoted from the student's own text" loading="lazy"></figure>
+  <ul>
+    <li>Students see only the feedback the teacher has returned. Drafts are not shown.</li>
+    <li>Scores and levels appear in the ‘Scoring’ part only when the teacher has chosen to show them.</li>
+    <li>If feedback was given several times, students view it round by round.</li>
+    <li>Students can also use <span class="k">Print feedback</span>, <span class="k">Print my text</span>, <span class="k">Print manuscript grid</span> and <span class="k">Print growth record sheet</span>.</li>
+  </ul>
+</section>
+
+<section id="dash">
+  <h2><span class="n">6</span>Reading the dashboard</h2>
+  <p class="lead">See every student in one assignment on one screen. The screen refreshes every 10 seconds (it stops when you turn off ‘Live updates’).</p>
+  <figure><img src="manual-img/01.jpg" alt="The teacher dashboard. It shows the link for students, summary cards, the student roster, and the AI sign-in and Feedback settings buttons" loading="lazy"></figure>
+
+  <h3>Status flags</h3>
+  <p>A flag points out which writing to look at first. It is not a conclusion that the student cheated. Look at the record and talk with the student to confirm.</p>
+  <table>
+    <tr><th>Flag</th><th>When it is applied</th></tr>
+    <tr><td>Written normally</td><td>None of the cases below apply</td></tr>
+    <tr><td>Needs review</td><td>Any one of: 1 external paste, 1 blocked paste attempt, left full screen 1 or more times, left the window 3 or more times. Or the text grew far too much for the time spent writing (‘record and text don’t match’)</td></tr>
+    <tr><td>Suspected copy-paste</td><td>Any one of: 30 or more characters pasted from outside, 2 or more external pastes, 2 or more blocked paste attempts, pasted characters making up 15% or more of the whole</td></tr>
+    <tr><td>Not started</td><td>Entered but has not written yet</td></tr>
+    <tr><td>Imported</td><td>A mark added next to the flag. It means the writing was received elsewhere and imported, so there is no record of the writing process.</td></tr>
+  </table>
+  <h3>Roster columns</h3>
+  <ul>
+    <li><b>Length</b>: Number of characters written so far</li>
+    <li><b>Writing flow</b>: One bar is one minute of writing. Pastes appear as red bars.</li>
+    <li><b>Pasted · Exits</b>: Number of times and number of characters</li>
+    <li><b>Submission · Feedback</b>: Writing, submission time, draft, returned and the score</li>
+  </ul>
+  <p>Filter with <span class="k">All</span>, <span class="k">Suspected copy-paste</span>, <span class="k">Needs review</span> and <span class="k">Normal</span> above the roster, and search by name or student number in the search box.</p>
+
+  <h3>Viewing one student</h3>
+  <p>Click a student in the roster and four tabs open on the right.</p>
+  <h4>Text and records</h4>
+  <figure><img src="manual-img/02.jpg" alt="One student's text and records. It shows the length, actual writing time, external paste and exit figures, and the text for each question" loading="lazy"></figure>
+  <p>In the text for each question, parts pasted from outside are underlined. Scroll inside the box to read long text to the end. <span class="k">Open original Google Doc</span> opens the document saved in your Drive.</p>
+  <h4>Writing replay</h4>
+  <figure><img src="manual-img/12.jpg" alt="Writing replay. It shows the play button, speed, and a graph of the growing character count" loading="lazy"></figure>
+  <p>Plays back how the text was written at 2x, 8x or 30x speed. You can see deleted sentences, rewritten places and pauses. Click <span class="k">Next paste</span> to jump straight to the moment of a paste.</p>
+  <p>The other two tabs are explained later: ‘Feedback · Scoring’ in <a href="#make">chapter 10</a> and ‘Before · after revision’ in <a href="#revise">chapter 11</a>.</p>
+
+  <h3>Screen color</h3>
+  <p>Choose one of six screen colors with the color circles at the top.</p>
+</section>
+
+<section id="ai">
+  <h2><span class="n">7</span>Connecting the AI</h2>
+  <p class="lead">The AI features run through the Keulgyeol Studio installed on your computer, using the AI you subscribe to.</p>
+  <figure><img src="manual-img/06.jpg" alt="The AI connection window. It shows the Connect button and the choice between Claude, GPT and Antigravity" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Click <span class="k">AI sign-in</span> on the dashboard. A small window opens.</li>
+    <li>Click <span class="k">Connect</span>. Connect only when you have just clicked [AI sign-in] on the dashboard yourself.</li>
+    <li>Choose the AI to use and sign in on that AI company's official sign-in screen. Keulgyeol does not see or store your password.</li>
+    <li>Read ‘I have set my writing not to be used for AI training’ and tick it. You must tick it to use the AI.</li>
+    <li>Leave this window open and go back to the dashboard. Closing it ends the connection.</li>
+  </ol>
+  <ul>
+    <li>Choose from Claude, GPT and Gemini. Gemini appears under the name ‘Antigravity’.</li>
+    <li>You can change the model within the AI you chose.</li>
+    <li>If you reach the usage limit, choose another AI with <span class="k">Use this AI</span> and carry on.</li>
+    <li>If the AI's official program is not on your computer, <span class="k">Install</span> is shown.</li>
+  </ul>
+</section>
+
+<section id="fbset">
+  <h2><span class="n">8</span>Feedback settings</h2>
+  <p class="lead">In <span class="k">Feedback settings</span> on the dashboard, set the type, depth and tone of what is returned to students. Settings are saved separately for each assignment.</p>
+  <figure><img src="manual-img/03.jpg" alt="The feedback part of the Feedback settings window. Choose the feedback types and the depth of explanation" loading="lazy"></figure>
+  <h3>Feedback types</h3>
+  <table>
+    <tr><th>Type</th><th>Content</th></tr>
+    <tr><td>Strengths · Areas to grow</td><td>The default. Looks at the whole text and says what works well and what to improve. If there is a passage it was based on, it is added in small type below the comment.</td></tr>
+    <tr><td>Feedback by scoring criterion</td><td>One comment for each criterion in the uploaded scoring rubric (a rubric is required)</td></tr>
+    <tr><td>What to do next</td><td>What to do first when revising</td></tr>
+    <tr><td>Comments by sentence</td><td>Red-pen marking. Underlines the student's text and adds comments beside it. Well-written places get a green wavy underline, and places to revise get a red straight underline. If you have uploaded a scoring rubric, the marking follows those criteria and each comment is labeled with the criterion name.</td></tr>
+    <tr><td>Questions that open up thinking</td><td>Questions that make students think for themselves without giving the answer</td></tr>
+    <tr><td>Logic and evidence</td><td>Whether claims and evidence connect</td></tr>
+    <tr><td>Structure</td><td>Paragraphs and flow</td></tr>
+    <tr><td>Sentences and spelling</td><td>Sentence expression and spelling</td></tr>
+    <tr><td>Reader’s response</td><td>How a reader takes the text</td></tr>
+  </table>
+  <div class="warn"><b>Choose only two or three</b>If you choose too many, the feedback goes beyond what a student can read and act on, and it becomes less effective. If you choose four or more, the notice turns yellow.</div>
+  <h3>Other settings</h3>
+  <table>
+    <tr><th>Setting</th><th>Meaning</th></tr>
+    <tr><td>Depth of explanation</td><td>Brief, Standard, Detailed. Raising the level does not make the criticism stricter. The explanation becomes more detailed and the number of points grows a little.</td></tr>
+    <tr><td>Tone</td><td>Warm, Plain</td></tr>
+    <tr><td>Grade</td><td>Example: first year of high school. The feedback is written in words that grade can understand.</td></tr>
+    <tr><td>Open revision when returning</td><td>Lets a student who received feedback revise the text and submit it again.</td></tr>
+  </table>
+  <h3>Shared materials</h3>
+  <p>These are used for both feedback and scoring.</p>
+  <ul>
+    <li><b>Scoring rubric</b>: Type it in or upload a file. You can upload photos, PDF, Excel (XLSX), CSV, HWP, HWPX and DOCX, and tidy it up with <span class="k">Upload a file and organize with AI</span> or <span class="k">Organize the typed text with AI</span>. Photos and PDFs are read only on a Mac. The text is read on your own computer.</li>
+    <li><b>Model answer, accepted answers, deduction conditions</b>: Enter them if you have them.</li>
+    <li><b>Extra requests to the AI</b>: If this conflicts with the types, depth or tone chosen above, what you write here comes first. It cannot change scoring elements or points.</li>
+    <li><b>Extra words to mask</b>: Student names and numbers, phone numbers and the school name are masked automatically. Enter any other words to mask (a neighborhood name, the name of a student in another class, and so on), separated by commas.</li>
+  </ul>
+  <div class="note"><b>What the AI is not asked to do</b>It is not asked to rewrite the text for the student, to judge who wrote it, or to guess at the student's personality, ability or family circumstances. It is set not to claim that the text contains something it does not, and not to quote sentences that are not there.</div>
+</section>
+
+<section id="score">
+  <h2><span class="n">9</span>Scoring settings</h2>
+  <p class="lead">Turn on ‘Essay scoring’ in the same window, and the fields for the scoring method and scoring elements open. You can also score without feedback.</p>
+  <figure><img src="manual-img/04.jpg" alt="Choosing the scoring method. Three options, Condition check, Anchor-answer scoring and Score twice, and the anchor answer fields" loading="lazy"></figure>
+  <h3>Three scoring methods</h3>
+  <p>Choose only what you need. If you choose none, scoring uses the ‘Points’ method, which gives partial points from 0 up to the full points for each element.</p>
+  <table>
+    <tr><th>Method</th><th>What it does</th><th>When to use it</th></tr>
+    <tr><td>Condition check</td><td>Full points when every listed condition is met, 0 if even one is missing</td><td>Short written answers scored by whether conditions are met</td></tr>
+    <tr><td>Anchor-answer scoring</td><td>Enter answers you scored yourself, with the scores and reasons for each element, and the AI matches that standard</td><td>When you want the AI to match your own sense of scoring</td></tr>
+    <tr><td>Score twice</td><td>Asks the AI twice. For elements where the scores differ, the score is left blank and passed on as ‘Needs review’. This uses one more round of AI usage</td><td>When you want to pick out the answers the AI is unsure about</td></tr>
+  </table>
+  <p>You can add up to three anchor answers. We recommend adding two: one just above and one just below a score boundary.</p>
+
+  <h3>Scoring elements</h3>
+  <figure><img src="manual-img/05.jpg" alt="The scoring elements table. Enter the element name, points, question, method and criteria" loading="lazy"></figure>
+  <ul>
+    <li>For each element, enter the <b>name, points, question, method and criteria</b>.</li>
+    <li>For a <b>Points</b> element, enter the level for each score in the criteria field.</li>
+    <li>For a <b>Condition check</b> element, enter the conditions that must be met, one per line. You can change the method separately for each element.</li>
+    <li>Add rows with <span class="k">Add scoring element</span>. If you have uploaded a scoring rubric, fill them all in at once with <span class="k">Import from rubric</span>.</li>
+    <li><b>Show scores and levels to students</b>: When this is off, students see only the feedback.</li>
+  </ul>
+  <h3>Checks on the scoring results</h3>
+  <ul>
+    <li>Scoring and feedback are asked of the AI separately. This keeps the tone and the depth of explanation from affecting the score.</li>
+    <li>The AI reads the answer to the question to the end, then for each element writes the <b>Conditions met</b> and the <b>Conditions not met</b> separately, and only then decides the score. If it is not full points, the reason states what separated it from the next score up.</li>
+    <li><b>Passages considered</b> shows up to three places, which are some of the places used in the judgment. The score is not based on a single sentence.</li>
+    <li>The program checks whether the passages the AI cites are actually in the student's text.</li>
+    <li>If a cited passage is not in the text, or the score is outside the allowed points, that element's score is left blank and marked ‘Needs review’.</li>
+  </ul>
+</section>
+
+<section id="make">
+  <h2><span class="n">10</span>Creating and returning feedback</h2>
+  <p class="lead">Select students, check the text to be sent to the AI, edit the draft, and then return it.</p>
+  <h3>Creating</h3>
+  <ol class="steps">
+    <li>Tick students in the roster. Click <span class="k">Select newly submitted students</span> to select, in one go, the submitted students who do not have feedback yet.</li>
+    <li>Click <span class="k">Create feedback for ○ selected</span>.</li>
+    <li>The ‘Check the text to send to the AI’ window opens. Only the characters you see are sent to the AI. Check that no personal information remains, then send.</li>
+  </ol>
+  <figure><img src="manual-img/07.jpg" alt="The check window before sending to the AI. The text is shown as it is, with names masked like [Name1]" loading="lazy"></figure>
+  <p>For a single student, click <span class="k">Create AI feedback</span> in that student's ‘Feedback · Scoring’ tab. To write without the AI, click <span class="k">Write it yourself</span>.</p>
+
+  <h3>Editing the draft</h3>
+  <figure><img src="manual-img/08.jpg" alt="Scoring results. Scores and passages for each element are shown, and the scores can be edited" loading="lazy"></figure>
+  <figure><img src="manual-img/09.jpg" alt="Feedback results. The overall comment, strengths and areas to grow can be edited sentence by sentence" loading="lazy"></figure>
+  <ul>
+    <li>The results come in two parts, ‘Scoring’ and ‘Feedback’.</li>
+    <li>Edit the score numbers, the reasons and the feedback sentences directly. Edits are saved automatically.</li>
+    <li>In the scoring box, the reason comes first, followed in order by the conditions met (○), the conditions not met (△) and the passages considered.</li>
+    <li>If you chose Comments by sentence, the student's text with underlines is shown first. Below it, you can edit, add or delete the phrase to underline, whether it is well written or to revise, the scoring criterion, and the comment. This is the same as what the student receives.</li>
+    <li>Conditions met and not met, and the detailed marking, appear when the Keulgyeol Studio app on your computer is 2.3.0 or later. If a new version notice appears at the top of the app, download the new installer and install it.</li>
+    <li>Add your own comments with <span class="k">+ Add</span>, and delete items you do not need.</li>
+    <li>Elements marked ‘Needs review’ have a blank score. Read the text and enter it yourself.</li>
+    <li>If you are not happy with it, get a new draft with <span class="k">Create again</span>.</li>
+    <li>If the student edited the text further after the feedback was created, you are told so.</li>
+  </ul>
+
+  <h3>Returning</h3>
+  <ul>
+    <li>Students see nothing until you click <span class="k">Return</span>.</li>
+    <li>You can tick several students and return to them all at once.</li>
+    <li>When returning, set ‘Show scores and levels’ and ‘Open revision’. Change them later with <span class="k">Change settings and return again</span>.</li>
+    <li>Edits made after returning appear on the student's screen right away.</li>
+  </ul>
+  <h3>Second feedback</h3>
+  <p>To give feedback again on a student's revised text, click <span class="k">Write next feedback yourself</span> or create a new one with the AI. What you returned before is kept as ‘Past feedback’, and students view it round by round.</p>
+</section>
+
+<section id="revise">
+  <h2><span class="n">11</span>Revision and before · after</h2>
+  <p class="lead">When a student who received feedback revises the text and submits it again, you see the first text and the revised text side by side.</p>
+  <figure><img src="manual-img/11.jpg" alt="Before and after revision compared. The first text and the revised text are side by side, with deleted and newly written words marked in color" loading="lazy"></figure>
+  <ul>
+    <li>After reading the feedback, the student edits the text and clicks <span class="k">Submit revised text</span>.</li>
+    <li>In the student's ‘Before · after revision’ tab, the teacher sees the character count, sentence count, and characters added and removed as numbers, along with deleted words (red) and newly written words (green).</li>
+    <li>Students see the same comparison on their own screen.</li>
+    <li>To end revision, tick the students and click <span class="k">Close revision</span>.</li>
+  </ul>
+</section>
+
+<section id="peer">
+  <h2><span class="n">12</span>Peer reading</h2>
+  <p class="lead">Lets students in the same class read each other's writing. ‘See while writing’ and ‘Read and comment after finishing’ are turned on separately.</p>
+  <h3>Where to turn it on</h3>
+  <ul>
+    <li>When creating an assignment: the checkboxes at the bottom of the New assignment window</li>
+    <li>For an existing assignment: the <span class="k">Peer reading</span> button on the dashboard. The button shows ‘on’ or ‘off’.</li>
+  </ul>
+  <figure><img src="manual-img/20.jpg" alt="The Peer reading settings window. It shows the three options and the list of comments left by students" loading="lazy"></figure>
+  <table>
+    <tr><th>Option</th><th>Meaning</th></tr>
+    <tr><td>See while writing</td><td>Classmates' writing in progress is shown beside the writing screen. It is read-only, and copying is blocked.</td></tr>
+    <tr><td>Read and comment after submitting</td><td>Only students who have submitted can read classmates’ submitted writing and comment.</td></tr>
+    <tr><td>Hide names</td><td>Students see labels like ‘Writer 123’. Teachers see real names. It is on by default.</td></tr>
+  </table>
+  <p>Changed settings reach the student screen when the student saves their text. If they do not show right away, have students refresh their screen.</p>
+
+  <h3>See while writing</h3>
+  <figure><img src="manual-img/18.jpg" alt="The See classmates writing panel is shown beside the student writing screen" loading="lazy"></figure>
+  <ul>
+    <li>Only classmates in the same grade and class who have written are shown. Writing from other classes is not shown.</li>
+    <li>Click a name tag to switch to that classmate's text. The text shown is for the same question the student is working on.</li>
+    <li>It can be folded away with <span class="k">Fold</span>.</li>
+  </ul>
+
+  <h3>Read and comment after finishing</h3>
+  <figure><img src="manual-img/19.jpg" alt="The classmates' writing screen. It shows the classmate list, the text and the comment box" loading="lazy"></figure>
+  <ul>
+    <li>After submitting, the student clicks <span class="k">Classmates’ writing</span> at the top to open it.</li>
+    <li>The text a classmate last submitted is shown.</li>
+    <li>Drag to select a sentence you liked and it is attached to the comment. Students can start a comment with the opening-phrase buttons.</li>
+    <li>Comments can be up to 300 characters, and students cannot comment on their own text. Students can delete comments they wrote.</li>
+    <li>Students see the comments they received in ‘Comments on mine’.</li>
+  </ul>
+  <h3>Managing comments</h3>
+  <p>At the bottom of the <span class="k">Peer reading</span> window, all comments left by students are shown with real names. Hide inappropriate comments from student screens with <span class="k">Hide</span>. Comments a student deleted also remain for the teacher as ‘deleted by student’.</p>
+  <div class="warn"><b>If you want students only to read</b>Even after submitting, students can edit their text and submit again. Unless you want them to revise after reading classmates' writing, click [Writing allowed] to change it to ‘Close writing (lock)’ before the reading starts.</div>
+</section>
+
+<section id="co">
+  <h2><span class="n">13</span>Co-teaching (colleagues)</h2>
+  <p class="lead">A colleague enters one of your assignments with a link and a password, looks at the student writing with you, and gives feedback and scores together with you. Available from 2.2.</p>
+  <div class="note"><b>This is different from ‘sharing the program’</b>The ‘Share with colleagues’ button and the installer let another teacher make their own copy in their own Drive and use it separately. ‘Co-teaching’ means looking at the same student writing in your assignment together.</div>
+
+  <h3>Inviting (the teacher who created the assignment)</h3>
+  <figure><img src="manual-img/21.jpg" alt="The Co-teaching window. It shows the checkbox to turn it on, the password field, the link to send to a colleague, and the list of teachers who joined" loading="lazy"></figure>
+  <ol class="steps">
+    <li>Click the <span class="k">Co-teaching</span> button on the dashboard.</li>
+    <li>Tick ‘Share this assignment with a colleague’.</li>
+    <li>Set a co-teaching password. It must be at least 6 characters and different from your own teacher password.</li>
+    <li>Click <span class="k">Save</span> and a link appears. Copy it with <span class="k">Copy link</span> and send it to your colleague.</li>
+    <li>Tell them the password separately, by a different route from the link. The link alone does not let anyone in.</li>
+  </ol>
+  <ul>
+    <li>If you untick the box and save, teachers who were in are disconnected right away.</li>
+    <li>If you change the password, a new link is created too, and teachers who joined before must enter again with the new link.</li>
+    <li>See who joined and when under ‘Teachers who joined’.</li>
+  </ul>
+
+  <h3>Entering (the colleague)</h3>
+  <ol class="steps">
+    <li>Open the link you received in a browser.</li>
+    <li>Enter your name and the co-teaching password and click <span class="k">Enter</span>. Your name is used to show who edited the feedback.</li>
+    <li>To create AI feedback and scoring, install Keulgyeol Studio on your own computer and, with the program running, click <span class="k">AI sign-in</span> on the dashboard. The AI runs on that teacher's own subscription.</li>
+  </ol>
+  <p>Once you enter, the session lasts 12 hours. After that, enter the password again.</p>
+  <figure><img src="manual-img/22.jpg" alt="A co-teacher's dashboard. There is a name tag at the top, and the student roster and feedback for one assignment are shown" loading="lazy"></figure>
+
+  <h3>What a co-teacher can and cannot do</h3>
+  <table>
+    <tr><th>Can do</th><th>Cannot do</th></tr>
+    <tr><td>View student writing and writing records, the writing replay, and before · after revision<br>Change feedback settings<br>Create, edit and return AI feedback and scoring<br>Change peer reading settings and hide comments<br>Print and save CSV<br>Create a new student password</td><td>Create a new assignment<br>Change questions, writing allowed, full screen or paste settings<br>View other assignments<br>Open folders, sheets or Google Docs in Drive<br>Update, or change the deployment address<br>Change the co-teaching invitation</td></tr>
+  </table>
+  <ul>
+    <li>Student writing exists only in the Google Drive of the teacher who created the assignment. The Drive is not shared.</li>
+    <li>When a co-teacher edits or returns feedback, their name is recorded on the feedback.</li>
+    <li>If two teachers edit the same student's feedback at the same time, whichever was saved later is kept. We recommend dividing the students between you.</li>
+  </ul>
+  <div class="warn"><b>Responsibility for personal information</b>A co-teacher sees all the names and writing of the students in that assignment. Give the link and password only to teachers who teach the same students.</div>
+</section>
+
+<section id="print">
+  <h2><span class="n">14</span>Printing and exporting</h2>
+  <p class="lead">In <span class="k">Print</span> on the dashboard, choose the type and the students, then print or download a file.</p>
+  <figure><img src="manual-img/10.jpg" alt="The Print window. Choose from the feedback sheet, growth record sheet, scoring results sheet, text collection, manuscript grid and others" loading="lazy"></figure>
+  <table>
+    <tr><th>Type</th><th>Content</th></tr>
+    <tr><td>Feedback sheet</td><td>Feedback only, without scores. If there are comments by sentence, the student's underlined text is included.</td></tr>
+    <tr><td>Marked-up essay</td><td>The student's text with underlines and numbers, and the comments on the right (only for students with comments by sentence)</td></tr>
+    <tr><td>Scoring results sheet</td><td>Scores and reasons by element</td></tr>
+    <tr><td>Growth record sheet</td><td>The first text and the revised text side by side, with the changes marked</td></tr>
+    <tr><td>Text collection</td><td>Student texts only, like an anthology</td></tr>
+    <tr><td>Manuscript grid</td><td>The student's text placed on a 20×20 manuscript grid</td></tr>
+    <tr><td>Process record sheet</td><td>Writing time and paste record</td></tr>
+    <tr><td>Class score table</td><td>The whole class's scores by element in one table</td></tr>
+  </table>
+  <ul>
+    <li><b>Students</b>: the student open now, selected students, students currently shown in the roster, all students</li>
+    <li><b>Text</b>: the last text or the first text</li>
+    <li><b>Options</b>: student number only with no name, leave out scores and levels, add teacher note</li>
+    <li><b>Export</b>: <span class="k">Print · PDF</span>, <span class="k">Word file</span>, <span class="k">HTML file</span>. For the class score table, <span class="k">Save CSV</span> and <span class="k">Write to review sheet</span> (the [Scoring results] tab of the review spreadsheet) are also available.</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2><span class="n">15</span>Privacy</h2>
+  <p class="lead">Student names and student numbers are not sent to the AI.</p>
+  <ul>
+    <li><b>Where data is stored</b>: Student writing and records exist only in the teacher's Google Drive. The maker runs no server, so the maker cannot see them either.</li>
+    <li><b>Masking before sending</b>: Names and student numbers in the roster, the school name and phone numbers are replaced with marks like [Name1]. This happens inside the teacher's computer.</li>
+    <li><b>Check just before sending</b>: If even one name or student number from the roster remains, sending stops and nothing is sent.</li>
+    <li><b>Teacher check</b>: The text to be sent is shown as it is, and it is sent only when you click to confirm.</li>
+    <li><b>Restoring</b>: When the AI's answer arrives, the marks are changed back to the original words for display.</li>
+    <li><b>AI training</b>: You must confirm that you have set your writing not to be used for AI training before you can use the AI features.</li>
+  </ul>
+  <div class="warn"><b>What cannot be masked automatically</b>Words that are not in the roster, such as family stories, nicknames and neighborhood names, are not filtered out. Enter them under ‘Extra words to mask’, and read the text once more in the check window before sending.</div>
+</section>
+
+<section id="update">
+  <h2><span class="n">16</span>Updates</h2>
+  <p class="lead">When a new version is out, a notice bar appears on the dashboard. Nothing changes until you click it.</p>
+  <table>
+    <tr><th>What changed</th><th>How to update</th></tr>
+    <tr><td>Google side (dashboard, student screen, feedback and scoring settings, peer reading, co-teaching, printing)</td><td>Click <span class="k">Update</span> on the notice bar. You do not need to make a new copy or deploy again.</td></tr>
+    <tr><td>Computer side (the installed program, the instructions sent to the AI, the AI connection)</td><td>When the program tells you ‘A new version is available’, download it with <span class="k">Get the new installer</span> and install again. Assignments and student writing stay as they are.</td></tr>
+  </table>
+  <ul>
+    <li>The copy checks for a new version once an hour. So for a version that has just come out, the notice may take up to an hour to appear. To check right away, click <span class="k">Check for a new version</span> next to the version number at the very bottom of the dashboard (from 2.3.3). <span class="k">Check for updates</span> in the sheet menu does the same thing.</li>
+    <li>If a problem appears after updating, click <span class="k">Go back to the previous version</span>.</li>
+    <li>The version number is at the bottom of the dashboard screen.</li>
+  </ul>
+  <div class="note"><b>Computers where the program's new version notice does not appear</b>In places where the program's version check is blocked, such as a school network, the notice may not appear. Download the new installer yourself from the intro page and install it once. From 2.3.6, when the check is blocked the program tries once more by another method.</div>
+  <div class="note"><b>If you are using 2.0.2 or earlier</b>That version has no update button. You need to reinstall once with the new installer and make a new copy. The old copy and the writing in it stay as they are.</div>
+</section>
+
+<section id="menu">
+  <h2><span class="n">17</span>Google Sheets menu</h2>
+  <p class="lead">When you open the copy (the Google Sheet), there is a <span class="k">Keulgyeol Studio</span> menu at the top. You can do these things here even when the dashboard does not open.</p>
+  <table>
+    <tr><th>Menu</th><th>What it does</th></tr>
+    <tr><td>Dashboard · assignments</td><td>Opens the dashboard inside the sheet.</td></tr>
+    <tr><td>Show current assignment link</td><td>Shows the student link and QR code.</td></tr>
+    <tr><td>Show my dashboard address</td><td>Shows the dashboard address. Use it to reconnect after changing computers.</td></tr>
+    <tr><td>Allow writing (current assignment) / Lock writing (current assignment)</td><td>Opens and closes student writing.</td></tr>
+    <tr><td>Make a copy to share with other teachers</td><td>Creates a link that lets another teacher get an empty copy in their own Drive. Your assignments and student writing are not included.</td></tr>
+    <tr><td>Set or reset the teacher password</td><td>Sets the teacher password again.</td></tr>
+    <tr><td>Check for updates</td><td>Checks right away whether there is a new version, and updates or goes back.</td></tr>
+  </table>
+  <h3>What is created in Drive</h3>
+  <ul>
+    <li><b>Assignment folder</b>: one per assignment</li>
+    <li><b>Student docs</b>: one Google Doc per student</li>
+    <li><b>Review spreadsheet</b>: per-student summary, detailed paste records, scoring results</li>
+  </ul>
+</section>
+
+<section id="help">
+  <h2><span class="n">18</span>Troubleshooting</h2>
+  <details><summary>On a Mac, the installer says “Not Opened”</summary><p>Everyone sees this screen the first time a downloaded file is opened. Click [Done] (do not click Move to Trash), then click [Open Anyway] near the bottom of [System Settings] &gt; [Privacy &amp; Security]. If that line is not shown, open the installer again to bring up the warning, then open Settings again.</p></details>
+  <details><summary>On Windows, “Windows protected your PC” appears</summary><p>Click [More info] and the [Run anyway] button appears.</p></details>
+  <details><summary>It says “Google hasn’t verified this app”</summary><p>It appears because the copy in your Drive has not gone through Google's review. Click [Advanced], click the underlined [Go to 글결 스튜디오 v2], then click [Allow].</p></details>
+  <details><summary>I installed with a school account and got stuck partway</summary><p>With a school or district account, the administrator's settings may block making a copy, granting permission, or deploying to [Anyone]. This is the case if [Anyone] is not shown or you see a notice that “your administrator has blocked” it. Make a new copy with a personal Google account (@gmail.com) and deploy it.</p></details>
+  <details><summary>It works with my school account, but students cannot get in</summary><p>When you deploy with a school account, access is sometimes restricted to people signed in with an account from the same school. Make a copy with a personal Google account and deploy it to [Anyone].</p></details>
+  <details><summary>I pasted the address but it says it is not right</summary><p>Check that the address ends in /exec. A test address ending in /dev cannot be used. Also check that you did not paste the address of a different copy.</p></details>
+  <details><summary>When students open the link, it asks for a Google sign-in</summary><p>This happens when access was not set to [Anyone] at deployment. Fix it in Apps Script under [Deploy] &gt; [Manage deployments].</p></details>
+  <details><summary>A student entered under someone else's number, and the student with that number cannot get in</summary><p>Click the student who entered wrongly on the dashboard and correct the number with [Fix student number or name]. That frees the number so the right student can enter. If another student is already at the number you are moving to, fix that student first.</p></details>
+  <details><summary>I deleted a student in the sheet, but the student is still on the dashboard</summary><p>The dashboard reads a hidden tab of the sheet, so the student remains even if you delete the visible roster. Click that student on the dashboard and click [Remove student].</p></details>
+  <details><summary>Changing writing allowed or loading the screen takes a long time</summary><p>This happens when one assignment has many students. Create one assignment per class (20 to 30 students), and create separate ones for other classes with [Copy assignment].</p></details>
+  <details><summary>There are too many assignments to find the one I want</summary><p>Bring up an assignment that has been assessed and click [Archive assignment] to remove it from the selector. It is not deleted, and you can bring it back from [Archived assignments].</p></details>
+  <details><summary>A student forgot the password</summary><p>Click that student on the dashboard, click [Create new password], and tell the student the number shown.</p></details>
+  <details><summary>The password was entered wrongly several times and is now blocked</summary><p>After 10 wrong attempts it is blocked for a while. Try again after 3 minutes.</p></details>
+  <details><summary>Clicking [AI sign-in] does not open a window or does not connect</summary><p>The Keulgyeol Studio installed on your computer must be running. Click its icon to start it, then click again. Also check whether your browser blocked the pop-up window.</p></details>
+  <details><summary>It says the AI has reached its usage limit</summary><p>Choose another AI in the AI connection window and carry on, or try again after the limit resets.</p></details>
+  <details><summary>Sending was blocked (words that could not be masked remain)</summary><p>A name or student number from the roster remains in the text. Add that word to ‘Extra words to mask’ in Feedback settings and send again.</p></details>
+  <details><summary>I turned on peer reading but it does not show on the student screen</summary><p>The setting takes effect when the student saves their text. Have students refresh their screen. ‘Read after finishing’ opens only once that student has submitted.</p></details>
+  <details><summary>The co-teaching link says it “can no longer be used”</summary><p>The teacher who created the assignment turned off co-teaching or changed the password. Get a new link.</p></details>
+  <details><summary>The update notice does not appear</summary><p>The check runs once an hour. Click [Check for a new version] at the very bottom of the dashboard or [Check for updates] in the sheet menu to check right away. Version 2.0.2 or earlier must be reinstalled.</p></details>
+  <details><summary>Clicking the icon opens the old dashboard, or the address changes to a Google address and a report notice line appears at the very top</summary><p>The program is remembering the address of an old copy, or the address check is blocked on the school network. Download the new installer (2.3.6 or later) from the intro page and install again. If you see “The connected dashboard is an old one”, click [Set up again].</p></details>
+  <details><summary>The [Import writing] button is not shown</summary><p>Check at the bottom of the screen that the version is 2.3.2 or later. When you have no assignments at all, click [Make an assignment from collected writing] on the first screen (from 2.3.4).</p></details>
+  <details><summary>I imported writing and it says ‘Imported (not split)’</summary><p>The question titles were not found in that student's document. The student deleted or changed a title. The whole text is in the first question, so read and score it as it is.</p></details>
+  <details><summary>Import writing says it could not open the folder</summary><p>The folder must be viewable by the Google account that made this dashboard. Have the folder owner share it with you, or set it so that ‘Anyone with the link’ can view it, then try again. Also check that the address contains /folders/.</p></details>
+  <details><summary>I lost my dashboard address</summary><p>Open the [글결 스튜디오 v2] sheet in your Drive and click the menu [Keulgyeol Studio] &gt; [Show my dashboard address].</p></details>
+</section>
+
+<section id="limits">
+  <h2><span class="n">19</span>Limits to know</h2>
+  <ul>
+    <li>The AI can misread writing or give a wrong score. Before returning anything or using it for grades, the teacher must read and check it in person.</li>
+    <li>Status flags (Needs review, Suspected copy-paste) are only marks based on the record. Talk with the student to confirm.</li>
+    <li>With a school (district) Google account, installation, deployment or student access may not work, depending on the administrator's settings. In that case you need to use a personal Google account.</li>
+    <li>The Windows and Linux versions are previews.</li>
+    <li>Reading text from photos and PDFs works only on a Mac.</li>
+    <li>The English, Japanese, German and Chinese screens and the translations of this manual have not been fully reviewed by a person. The screenshots in the translated versions still show the Korean screens.</li>
+    <li>One person makes this program, so replies may be slow. Send questions and suggestions to <a href="mailto:gappaywam@hanmail.net">gappaywam@hanmail.net</a> or to Issues on GitHub.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+<footer>Keulgyeol Studio v2 Manual · Made by Lee Dongjin, Semyeong High School · All screenshots were taken with made-up students (Student A to Student H) and made-up writing.</footer>
+</body>
+</html>
